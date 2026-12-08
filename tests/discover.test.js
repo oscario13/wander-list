@@ -1,0 +1,93 @@
+/*
+  Discover's matching, run with: node tests/discover.test.js
+*/
+const assert = require("assert");
+const { search, surprise, parse, outOfScope } = require("../js/discover.js");
+const COLLECTION = require("../js/collection.js");
+
+let passed = 0;
+function test(name, fn) {
+  try { fn(); passed++; } catch (e) { console.error(`✗ ${name}\n  ${e.message}`); process.exitCode = 1; }
+}
+const ids = r => r.pieces.map(p => p.id);
+
+test("every piece has a photo file (unless marked photo: false) and tags", () => {
+  const fs = require("fs"), path = require("path");
+  COLLECTION.forEach(p => {
+    const file = fs.existsSync(path.join(__dirname, "..", "images", `${p.id}.jpg`));
+    assert.strictEqual(file, p.photo !== false, p.id);
+    assert.ok(p.tags.length > 0, p.id);
+  });
+});
+test("jade finds only jades", () => {
+  const r = search("jade");
+  assert.ok(r.pieces.length >= 8);
+  assert.ok(r.pieces.every(p => p.tags.includes("jade")));
+});
+test("Chinese 玉 finds the same jades as English jade", () => {
+  assert.deepStrictEqual(ids(search("玉")).sort(), ids(search("jade")).sort());
+});
+test("象牙 means ivory, not elephant", () => {
+  const r = search("象牙");
+  assert.strictEqual(r.pieces[0].id, "ivory-ball");
+  assert.ok(!ids(r).includes("elephant-zun"));
+});
+test("plurals and stop words fold away: 'show me tiny carvings'", () => {
+  assert.deepStrictEqual(parse("show me tiny carvings").tags.sort(), ["carving", "tiny"]);
+  const r = search("show me tiny carvings");
+  assert.ok(["ivory-ball", "bamboo-monkey-horse"].includes(r.pieces[0].id));
+});
+test("'for kids' finds kid-friendly pieces", () => {
+  const r = search("for kids");
+  assert.ok(r.pieces.length >= 6);
+  assert.ok(r.pieces.every(p => p.tags.includes("kids")));
+});
+test("pieces matching more of the words rank first", () => {
+  const r = search("gold dragon");
+  const top = r.pieces[0];
+  assert.ok(top.tags.includes("gold") || top.tags.includes("dragon"));
+  const both = r.pieces.filter(p => p.tags.includes("gold") && p.tags.includes("dragon"));
+  both.forEach(p => assert.ok(ids(r).indexOf(p.id) < ids(r).indexOf(r.pieces.find(q => !(q.tags.includes("gold") && q.tags.includes("dragon"))).id)));
+});
+test("a word that's only in a name still matches", () => {
+  assert.ok(ids(search("polo")).includes("tang-lady-polo"));
+  assert.ok(ids(search("Mao")).includes("mao-gong-ding"));
+  assert.ok(ids(search("毛公")).includes("mao-gong-ding"));
+});
+test("a typo gets nearby suggestions instead of nothing", () => {
+  const r = search("dragn");
+  assert.strictEqual(r.pieces.length, 0);
+  assert.ok(r.suggestions.includes("dragon"));
+});
+test("empty and junk queries return nothing, without throwing", () => {
+  assert.strictEqual(search("").pieces.length, 0);
+  assert.strictEqual(search("   ").pieces.length, 0);
+  assert.strictEqual(search("<zzqx>").pieces.length, 0);
+  assert.strictEqual(search(null).pieces.length, 0);
+});
+test("surprise gives distinct pieces, the number asked for", () => {
+  let seed = 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const s = surprise(7, rnd);
+  assert.strictEqual(s.length, 7);
+  assert.strictEqual(new Set(s.map(p => p.id)).size, 7);
+});
+
+test("the two famous pieces get pointed to the note about them, not 'nothing found'", () => {
+  ["cabbage", "Jadeite Cabbage", "meat", "meat-shaped stone", "jadeite", "白菜", "翠玉白菜", "肉形石"].forEach(q =>
+    assert.strictEqual(outOfScope(q), "famous", q));
+});
+test("paintings and calligraphy are said to be outside this guide", () => {
+  ["painting", "paintings", "Song paintings", "calligraphy", "書畫", "書法", "繪畫"].forEach(q =>
+    assert.strictEqual(outOfScope(q), "paintings", q));
+});
+test("ordinary searches aren't out of scope, even near those words", () => {
+  ["jade", "dragons", "painted enamel", "畫琺瑯", "inscriptions", "", null].forEach(q =>
+    assert.strictEqual(outOfScope(q), null, String(q)));
+});
+test("calligraphy no longer quietly turns into bronze inscriptions", () => {
+  assert.ok(!parse("calligraphy").tags.includes("writing"));
+  assert.ok(!parse("書法").tags.includes("writing"));
+});
+
+console.log(`${passed} passed${process.exitCode ? ", some failed" : ""}`);

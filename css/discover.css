@@ -1,0 +1,239 @@
+/*
+  Discover: the section after the ring. A question, a place to type, a row
+  of ideas, and the matching pieces hung in an even row, every photo the
+  same size, each with its wall label.
+  js/discover.js fills .discover-wall.
+*/
+
+.discover {
+  --wall-gap: clamp(18px, 2.4vw, 34px);
+  position: relative;
+  z-index: 1;
+  padding: clamp(72px, 12vh, 140px) clamp(16px, 5vw, 72px) clamp(40px, 8vh, 80px);
+  background:
+    radial-gradient(70% 40% at 50% 0%, rgba(255, 226, 170, 0.06), transparent 70%),
+    var(--ink);
+}
+
+.discover .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- the question ---- */
+
+/* an editorial heading, as good museum sites do it: a hairline rule, the
+   title on the left, a short line beside it */
+.discover-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  align-items: end;
+  gap: 16px clamp(24px, 4vw, 64px);
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-top: 22px;
+  border-top: 1px solid rgba(243, 237, 226, 0.16);
+}
+.discover-kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; color: var(--muted); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+.discover-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #fff;
+  background: var(--cinnabar);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--cinnabar), inset 0 0 0 3px rgba(255, 255, 255, 0.45);
+  font: 400 17px/1 var(--display-zh);
+  letter-spacing: 0;
+}
+.discover-title { margin: 0; font: 400 clamp(34px, 5vw, 66px)/1.04 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.discover-title-zh { margin: 12px 0 0; color: var(--paper-2); font-size: clamp(15px, 1.5vw, 19px); letter-spacing: 0.15em; }
+.discover-sub { margin: 0; color: var(--paper-2); font-size: 15.5px; line-height: 1.6; text-wrap: pretty; }
+
+/* ---- the place to type: one long underline, like a line on a label ---- */
+
+.discover-form { max-width: 40rem; margin: clamp(80px, 13vh, 130px) auto 0; }
+.discover-or { display: block; color: var(--paper); font: 400 clamp(22px, 2.4vw, 30px)/1.2 var(--display); text-align: center; }
+.discover-or span { display: inline-block; white-space: nowrap; margin-left: 8px; color: var(--paper-2); font-size: 0.7em; letter-spacing: 0.1em; }
+.discover-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  border-bottom: 1px solid rgba(201, 164, 92, 0.5);
+  transition: border-color 300ms;
+}
+.discover-field:focus-within { border-bottom-color: var(--gold); }
+.discover-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 2px 12px;
+  color: var(--paper);
+  background: transparent;
+  border: 0;
+  outline: none;
+  caret-color: var(--gold);
+  font: 400 clamp(22px, 3vw, 34px)/1.2 var(--display);
+}
+.discover-input::placeholder { color: rgba(185, 176, 163, 0.45); }
+.discover-input::-webkit-search-cancel-button { filter: invert(0.7) sepia(1) saturate(2); }
+.discover-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 6px;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid rgba(201, 164, 92, 0.55);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 250ms, color 250ms;
+}
+.discover-go svg { width: 20px; height: 20px; }
+.discover-go:hover, .discover-go:focus-visible { color: var(--ink); background: var(--gold); outline: none; }
+
+/* ---- a few ideas to tap, under the search ---- */
+
+.discover-ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 44rem; margin: 22px auto 0; }
+.discover-ideas button {
+  min-height: 44px;   /* a comfortable tap, even though the pill looks light */
+  padding: 0 16px;
+  color: var(--paper-2);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(201, 164, 92, 0.28);
+  border-radius: 999px;
+  font: 400 13.5px/1.2 var(--sans);
+  cursor: pointer;
+  transition: color 200ms, border-color 200ms, background 200ms;
+}
+.discover-ideas button span { margin-left: 4px; color: var(--gold); opacity: 0.85; }
+.discover-ideas button:hover, .discover-ideas button.open { color: var(--paper); border-color: var(--gold); }
+.discover-ideas .idea-surprise { color: var(--paper); border-color: rgba(179, 58, 36, 0.7); background: rgba(179, 58, 36, 0.14); }
+.discover-ideas .idea-surprise:hover { background: rgba(179, 58, 36, 0.3); }
+
+.chip-inline {
+  min-height: 44px;
+  padding: 0 14px;
+  margin: 2px;
+  color: var(--paper-2);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(201, 164, 92, 0.28);
+  border-radius: 999px;
+  font: 400 14px/1.2 var(--sans);
+  cursor: pointer;
+}
+.chip-inline:hover { color: var(--paper); border-color: var(--gold); }
+
+/* an honest answer for what this guide doesn't cover (js/discover.js) */
+.discover-note { max-width: 40rem; margin: 26px auto 0; padding: 14px 18px; border-left: 2px solid var(--gold); background: rgba(201, 164, 92, 0.07); color: var(--paper); }
+.discover-note[hidden] { display: none; }
+.discover-note p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; }
+.discover-note .chip-inline { margin: 0; color: var(--gold); border-color: rgba(201, 164, 92, 0.6); }
+
+/* the two famous pieces that travel */
+.famous-two { max-width: 40rem; margin: clamp(56px, 9vh, 96px) auto 0; padding: 26px 0 0; border-top: 1px solid rgba(243, 237, 226, 0.16); text-align: center; }
+.famous-two-zh { margin: 0; color: var(--paper-2); font: 400 clamp(18px, 2vw, 22px)/1.3 var(--display-zh); letter-spacing: 0.12em; }
+.famous-two h3:focus { outline: none; }
+.famous-two h3 { margin: 8px 0 0; font: 400 clamp(20px, 2vw, 26px)/1.25 var(--display); }
+.famous-two p:last-child { margin: 12px 0 0; color: var(--paper-2); font-size: 14.5px; line-height: 1.65; text-wrap: pretty; }
+
+.discover button:focus-visible, .discover-input:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.discover-status { min-height: 1.6em; margin: 34px 0 0; color: var(--muted); font-size: 13px; letter-spacing: 0.12em; text-align: center; text-transform: uppercase; }
+
+/* ---- the wall ---- */
+
+.discover-wall {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: calc(var(--wall-gap) * 1.4) var(--wall-gap);
+  max-width: 1200px;
+  margin: 28px auto 0;
+}
+.discover-wall:empty { display: none; }
+
+.work {
+  margin: 0;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 600ms var(--ease), transform 800ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+.discover-wall.hung .work { opacity: 1; transform: none; }
+
+.work-frame {
+  position: relative;
+  aspect-ratio: 1;
+  background: #16120e;
+  /* flush, no frame: the photograph is enough */
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+  transition: border-color 300ms, transform 500ms var(--ease), box-shadow 500ms var(--ease);
+}
+/* a little light falling from above, as if each one had its own lamp */
+.work-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(80% 50% at 50% 0%, rgba(255, 226, 170, 0.12), transparent 70%);
+  pointer-events: none;
+}
+.work-frame img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }
+/* the studio grey sinks into shadow at the edges, like a lit niche */
+.work-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(120% 95% at 50% 45%, transparent 62%, rgba(12, 9, 6, 0.45) 100%);
+  pointer-events: none;
+}
+.work:hover .work-frame { transform: translateY(-4px); box-shadow: 0 32px 60px rgba(0, 0, 0, 0.6); }
+
+/* the wall label */
+.work-label { padding: 16px 2px 0; }
+.work-where { margin: 0 0 8px; color: var(--muted); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
+.work-name { margin: 0; font: 400 clamp(17px, 1.6vw, 21px)/1.25 var(--display); text-wrap: balance; }
+.work-name-date { display: block; margin-top: 4px; color: var(--muted); font: 400 12.5px/1.4 var(--sans); }
+.work-zh { margin: 6px 0 0; color: var(--paper-2); font-size: 15px; letter-spacing: 0.12em; }
+.work-date { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+.work-line { margin: 10px 0 0; color: var(--paper-2); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+.work-line.zh { font-size: 14px; letter-spacing: 0.04em; }
+/* "+ Want to see" is the shared pill (css/visit.css) */
+.work-label .want { margin-top: 8px; }
+
+.discover-none { grid-column: 1 / -1; color: var(--paper-2); text-align: center; }
+.discover-none p { margin: 0 0 10px; }
+
+.discover-credit { max-width: 60em; margin: clamp(60px, 10vh, 110px) auto 0; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; text-wrap: balance; }
+
+/* ---- tablets: three across ---- */
+@media (max-width: 960px) {
+  .discover-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---- phones: two across ---- */
+@media (max-width: 640px) {
+  .discover-head { grid-template-columns: 1fr; }
+  .discover-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 14px; }
+  .work-line { font-size: 13px; }
+  .work-name { font-size: 16px; }
+  /* two across is narrow: the labels keep just floor and room */
+  .work-ex { display: none; }
+  .discover-input { font-size: 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work { opacity: 1; transform: none; transition: none; }
+  .work-frame, .work:hover .work-frame { transition: none; transform: none; }
+}

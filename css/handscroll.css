@@ -1,0 +1,206 @@
+/*
+  On wide screens the introduction is a handscroll (手卷), laid out
+  sideways the way you'd unroll one on a table. A thin stave holds the
+  right end; the thick roller at the left sweeps right as you scroll,
+  winding the paper onto itself (--roll, from js/intro.js), and the two
+  ends meet in the middle. The closed scroll carries on at the same speed
+  (--lift) and dissolves (--gone). On tall screens the hanging scroll
+  (css/scroll.css) is used instead.
+*/
+.hand {
+  --roll: 0;
+  --lift: 0;
+  --gone: 0;
+  --w: min(1120px, 86vw);
+  --h: min(440px, 58svh);
+  --roller: 26px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  width: var(--w);
+  height: var(--h);
+  /* while it winds, the whole scroll slides left at half the roller's speed,
+     so both ends close in on the middle; the closed scroll then carries on
+     at that same speed (0.5 x 0.18/0.34 = 0.265) and dissolves */
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--w) * (var(--lift) * 0.265 - var(--roll) * 0.5)))
+    translateY(calc(var(--lift) * -18px));
+  opacity: calc(1 - var(--gone));
+  filter: blur(calc(var(--gone) * 8px));
+  will-change: transform, opacity, filter;
+}
+@media (min-aspect-ratio: 1/1) {
+  .hand { display: block; }
+  .hanging { display: none; }
+}
+
+/* the silk mount: brocade bands above and below the painting */
+.hand-mount {
+  position: absolute;
+  inset: 0;
+  padding: clamp(16px, 4.5%, 26px) 2.4% clamp(16px, 4.5%, 26px) 0;
+  background: var(--silk);
+  clip-path: inset(0 0 0 calc(var(--roll) * 100%));
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+}
+/* thin gold edges where the silk meets the paper */
+.hand-mount::before, .hand-mount::after { content: ""; position: absolute; left: 0; right: 2.4%; height: 2px; background: rgba(201, 164, 92, 0.5); }
+.hand-mount::before { top: calc(clamp(16px, 4.5%, 26px) - 5px); }
+.hand-mount::after { bottom: calc(clamp(16px, 4.5%, 26px) - 5px); }
+
+.hand-paper {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  color: #2a2520;
+  background:
+    radial-gradient(60% 55% at 55% 0%, rgba(255, 251, 240, 0.5), transparent 70%),
+    radial-gradient(120% 110% at 60% 40%, transparent 55%, rgba(120, 90, 50, 0.22) 100%),
+    var(--grain),
+    #eee4cf;
+  box-shadow: inset 0 0 0 1px rgba(201, 164, 92, 0.45);
+}
+/* where the paper curls onto the roller it falls into shadow */
+.hand-paper::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--roll) * 100% / 0.976);  /* the paper is 97.6% of the mount's width */
+  z-index: 2;
+  width: 46px;
+  background: linear-gradient(90deg, rgba(40, 28, 16, 0.38), rgba(40, 28, 16, 0.1) 45%, transparent);
+  opacity: calc(var(--roll) * 8);
+  pointer-events: none;
+}
+
+.hand-land {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44%;
+  height: 100%;
+  /* the painting fades out into blank paper before the words */
+  -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, #000 70%, transparent);
+}
+
+.hand-words {
+  position: absolute;
+  top: 50%;
+  left: 47%;
+  right: 17%;
+  transform: translateY(-50%);
+}
+.hand-words .intro-name { font-size: clamp(30px, 6.6vh, 46px); }
+.hand-words .intro-line { max-width: 30em; }
+
+.hand-title {
+  position: absolute;
+  top: 10%;
+  right: 5%;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.hand-title .vertical { grid-column: auto; grid-row: auto; font-size: clamp(30px, 6.4vh, 52px); }
+.hand .seal {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #fff;
+  background: var(--cinnabar);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--cinnabar), inset 0 0 0 3px rgba(255, 255, 255, 0.5);
+  font: 400 19px/1 var(--display-zh);
+}
+.hand .intro-note { left: auto; right: 5%; bottom: 12px; width: max-content; max-width: 50%; text-align: right; }
+/* the words, a little tighter so they sit comfortably on the paper */
+.hand-words .intro-name { margin-bottom: 10px; }
+.hand-words .intro-line { margin-bottom: 6px; }
+
+/* the stave at the right end */
+.stave {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  right: -6px;
+  width: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #24170c, #6e4c2c 40%, #a27a4e 52%, #4a321c 75%, #1f140a);
+  box-shadow: 4px 0 10px rgba(0, 0, 0, 0.45);
+}
+
+/* the roller: turned wood, shaded round, with glossy jade knobs top and bottom */
+.hand-roller {
+  position: absolute;
+  top: -14px;
+  bottom: -14px;
+  --thick: calc(var(--roller) * (1 + var(--roll) * 0.9));
+  left: calc(var(--thick) / -2);
+  width: var(--thick);
+  border-radius: 8px;
+  background: linear-gradient(90deg, #1f140a, #5a3d22 22%, #9c7448 42%, #c9a274 49%, #7a5634 62%, #3a2716 84%, #1a1008);
+  box-shadow: 12px 0 18px rgba(0, 0, 0, 0.42), 0 10px 20px rgba(0, 0, 0, 0.4);
+  transform: translateX(calc(var(--w) * var(--roll)));
+  will-change: transform;
+}
+.hand-roller i {
+  position: absolute;
+  left: -22%;
+  right: -22%;
+  height: 16px;
+  border-radius: 7px;
+  background:
+    linear-gradient(90deg, transparent 30%, rgba(255, 255, 255, 0.55) 44%, transparent 56%),
+    linear-gradient(90deg, #7f7a62, #c9c4a6 35%, #eeead6 50%, #b3ad8e 70%, #6f6a54);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.hand-roller i:first-of-type { top: -10px; }
+.hand-roller i:last-of-type { bottom: -10px; }
+
+/* the paper and silk wound round the roller: silk bands at the top and
+   bottom, paper between, gold strips at the seams, shaded round */
+.hand-roller b { position: absolute; top: 14px; bottom: 14px; left: 0; right: 0; border-radius: 4px; }
+.hand-roller .wound {
+  --band: clamp(16px, calc(var(--w) * 0.045), 26px);
+  background: linear-gradient(#2f3e38 0 calc(var(--band) - 5px), #b8975a calc(var(--band) - 5px) calc(var(--band) - 3px), #2f3e38 calc(var(--band) - 3px) var(--band), #e9dfc8 var(--band) calc(100% - var(--band)), #2f3e38 calc(100% - var(--band)) calc(100% - var(--band) + 3px), #b8975a calc(100% - var(--band) + 3px) calc(100% - var(--band) + 5px), #2f3e38 calc(100% - var(--band) + 5px));
+  opacity: min(1, calc(var(--roll) * 10));
+}
+/* closed, the outermost turn of silk wraps it, with the title on a paper slip,
+   the way a handscroll sits rolled up in a cabinet */
+.hand-roller .wrap {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-top: 14%;
+  background: var(--silk);
+  opacity: clamp(0, calc((var(--roll) - 0.82) * 6), 1);
+}
+.hand-roller .slip {
+  padding: 10px 2px;
+  color: #2a2520;
+  background: var(--grain), #e8dcc1;
+  box-shadow: 0 0 0 1px rgba(184, 151, 90, 0.8);
+  font: 400 11px/1 var(--display-zh);
+  letter-spacing: 0.35em;
+  writing-mode: vertical-rl;
+}
+.hand-roller .shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.08) 30%, rgba(255, 240, 210, 0.3) 45%, rgba(0, 0, 0, 0.04) 58%, rgba(0, 0, 0, 0.62));
+  opacity: min(1, calc(var(--roll) * 10));
+}
+
+/* the soft shadow the scroll casts on the dark behind it */
+.hand::after {
+  content: "";
+  position: absolute;
+  inset: 8% 2% -8% calc(var(--roll) * 100% - 3%);
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent);
+  filter: blur(22px);
+}

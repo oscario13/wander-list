@@ -1,0 +1,257 @@
+/*
+  The introduction as a hanging scroll (立軸): paper mounted on dark silk,
+  a rod and cord at the top, and a wooden roller with pale jade ends at the
+  bottom. js/intro.js sets --roll on .hanging from 0 (hanging open) to 1
+  (rolled up to the top rod) as you scroll, and --gone from 0 to 1 as the
+  rolled scroll dissolves away and the gallery comes into focus behind it.
+  Both scrolls carry the "How long do you have?" question (js/nav.js),
+  styled here as ink on the paper.
+*/
+
+/* the materials both scrolls are made of: paper with grain and long fibres,
+   and silk brocade woven with a small gold lattice, with a sheen across it */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.2 0 0 0 0.16 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.32' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.4 0 0 0 0 0.25 0 0 0 0.1 -0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --brocade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cg fill='none' stroke='%23d6b46c' stroke-width='0.9'%3E%3Cpath d='M13 3 L23 13 L13 23 L3 13Z' stroke-opacity='0.22'/%3E%3Cpath d='M13 8 L18 13 L13 18 L8 13Z' stroke-opacity='0.3'/%3E%3C/g%3E%3Ccircle cx='13' cy='13' r='1.4' fill='%23d6b46c' fill-opacity='0.4'/%3E%3Ccircle cx='0' cy='0' r='1.2' fill='%23d6b46c' fill-opacity='0.28'/%3E%3Ccircle cx='26' cy='0' r='1.2' fill='%23d6b46c' fill-opacity='0.28'/%3E%3Ccircle cx='0' cy='26' r='1.2' fill='%23d6b46c' fill-opacity='0.28'/%3E%3Ccircle cx='26' cy='26' r='1.2' fill='%23d6b46c' fill-opacity='0.28'/%3E%3C/svg%3E");
+  --silk:
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.07) 45%, rgba(255, 255, 255, 0) 60%),
+    var(--brocade) 0 0 / 13px 13px,
+    linear-gradient(#36463f, #24312d 50%, #2f3e38);
+}
+
+/* the scene is tall so there's room to scroll; what you see stays pinned.
+   Tall enough that the scroll takes about a screen of scrolling to wind
+   up and most of another to leave, so it doesn't vanish too fast. */
+.scene { position: relative; height: 340vh; height: 340svh; }
+.frame {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  /* the first screen: dark lacquer, with one soft pool of light where the scroll hangs */
+  background:
+    radial-gradient(46% 42% at 50% 50%, rgba(255, 222, 168, 0.13), rgba(255, 222, 168, 0.04) 60%, transparent 80%),
+    radial-gradient(120% 90% at 50% 40%, #1d1712, #0d0a08 75%);
+}
+
+.hanging {
+  --roll: 0;
+  --lift: 0;
+  --gone: 0;
+  --w: min(430px, 84vw);                 /* the mount's width */
+  --h: min(76svh, 720px);                /* the mount's height when hanging open */
+  --rod: 14px;
+  --roller: 22px;
+  --cord: 46px;
+  --above: calc(var(--nav-h, 64px) + var(--cord));  /* the top bar, then the cord */
+  position: absolute;
+  left: 50%;
+  /* centred in the room below the top bar and the cord */
+  top: calc(var(--above) + (100svh - var(--above) - var(--h) - var(--rod) - var(--roller)) / 2);
+  z-index: 2;
+  width: var(--w);
+    /* the top rod comes down at half the roller's speed so the ends meet mid-screen;
+     the closed scroll then rises at that same speed and dissolves */
+  transform: translateX(-50%) translateY(calc(var(--h) * (var(--roll) * 0.5 - var(--lift) * 0.265)));
+  opacity: calc(1 - var(--gone));
+  filter: blur(calc(var(--gone) * 8px));
+  will-change: transform, opacity, filter;
+}
+
+/* the soft shadow it casts on the wall behind */
+.hanging::after {
+  content: "";
+  position: absolute;
+  inset: 4% -6% -4%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+  filter: blur(18px);
+}
+
+/* the cord it hangs from */
+.cord {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 34%;
+  height: var(--cord);
+  transform: translateX(-50%);
+  border: 1.5px solid #6b5a3f;
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+/* the rods: a thin one at the top, the roller at the bottom */
+.rod {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  border-radius: 3px;
+  background: linear-gradient(#6a4a2c, #3a2716 55%, #24180d);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.rod.top { top: 0; height: var(--rod); left: -1%; right: -1%; }
+.rod.bottom {
+  left: -9%;
+  right: -9%;
+  top: calc(var(--rod) + var(--h) * (1 - var(--roll)) - var(--roller) / 2);
+  /* thicker as the paper winds onto it */
+  --thick: calc(var(--roller) * (1 + var(--roll) * 0.7));
+  height: var(--thick);
+  margin-top: calc((var(--roller) - var(--thick)) / 2);
+  border-radius: 11px;
+  /* turned wood, shaded round, casting a shadow up onto the paper */
+  background: linear-gradient(#1f140a, #5a3d22 22%, #9c7448 42%, #c9a274 49%, #7a5634 62%, #3a2716 84%, #1a1008);
+  box-shadow: 0 -10px 16px rgba(0, 0, 0, 0.4), 0 8px 14px rgba(0, 0, 0, 0.5);
+}
+/* the roller's pale jade ends */
+.rod.bottom i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 7%;
+  border-radius: 6px;
+  background:
+    linear-gradient(transparent 30%, rgba(255, 255, 255, 0.55) 44%, transparent 56%),
+    linear-gradient(#7f7a62, #c9c4a6 35%, #eeead6 50%, #b3ad8e 70%, #6f6a54);
+}
+.rod.bottom i:first-of-type { left: -2%; }
+.rod.bottom i:last-of-type { right: -2%; }
+/* the paper and silk wound round the roller: silk at the sides, paper in
+   the middle, gold strips between, all shaded round like a cylinder */
+.rod.bottom b { position: absolute; top: 0; bottom: 0; left: 7.63%; right: 7.63%; border-radius: inherit; }
+.rod.bottom .wound {
+  background: linear-gradient(90deg, #2f3e38 0 7%, #b8975a 7% 7.6%, #e9dfc8 7.6% 92.4%, #b8975a 92.4% 93%, #2f3e38 93%);
+  opacity: min(1, calc(var(--roll) * 10));
+}
+/* once it's closed, the outermost turn of silk wraps it */
+.rod.bottom .wrap { display: grid; justify-items: end; align-items: center; padding-right: 12%; background: var(--silk); opacity: clamp(0, calc((var(--roll) - 0.82) * 6), 1); }
+.rod.bottom .slip { padding: 1px 9px; color: #2a2520; background: var(--grain), #e8dcc1; box-shadow: 0 0 0 1px rgba(184, 151, 90, 0.8); font: 400 10px/1.3 var(--display-zh); letter-spacing: 0.3em; }
+.rod.bottom .shade {
+  background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.08) 30%, rgba(255, 240, 210, 0.32) 46%, rgba(0, 0, 0, 0.05) 60%, rgba(0, 0, 0, 0.6));
+  opacity: min(1, calc(var(--roll) * 10));
+}
+
+/* the silk mount, and the paper inside it; the roller winds both up from the bottom */
+.mount {
+  position: absolute;
+  top: var(--rod);
+  left: 0;
+  right: 0;
+  height: var(--h);
+  padding: 13% 7% 9%;
+  background: var(--silk);
+  clip-path: inset(0 0 calc(var(--roll) * 100%) 0);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+}
+/* the thin gold strips silk mounts have above and below the painting */
+.mount::before, .mount::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: rgba(201, 164, 92, 0.45); }
+.mount::before { top: 7%; }
+.mount::after { bottom: 5%; }
+
+.paper {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  color: #2a2520;
+  background:
+    radial-gradient(70% 45% at 50% 0%, rgba(255, 251, 240, 0.5), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(120, 90, 50, 0.2) 100%),
+    var(--grain),
+    #eee4cf;
+  box-shadow: inset 0 0 0 1px rgba(201, 164, 92, 0.5);
+}
+/* the words keep clear of the vertical title in the top right */
+.paper-inner { --vfont: clamp(34px, 5.4vh, 56px); --vgap: 18px; --pad-top: 34px; position: relative; height: 100%; padding: var(--pad-top) 8% 0; }
+.words { position: relative; z-index: 1; }
+.paper-inner .words > * { margin-right: calc(var(--vfont) * 1.15 + var(--vgap)); }
+.vertical {
+  margin: 0;
+  color: #1d1914;
+  font: 400 clamp(34px, 5.4vh, 56px)/1.15 var(--display-zh);
+  letter-spacing: 0.22em;
+  writing-mode: vertical-rl;
+}
+.hanging .vertical { position: absolute; top: var(--pad-top); right: 8%; font-size: var(--vfont); }
+.hanging .seal {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 18px;
+  color: #fff;
+  background: var(--cinnabar);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--cinnabar), inset 0 0 0 3px rgba(255, 255, 255, 0.5);
+  font: 400 20px/1 var(--display-zh);
+}
+.intro-name { margin: 0 0 14px; font: 400 clamp(26px, 3.8vh, 36px)/1.05 var(--display); }
+.intro-line { margin: 0 0 10px; color: #4a4239; font-size: clamp(13px, 1.9vh, 15.5px); line-height: 1.55; }
+.intro-line { text-wrap: pretty; }
+/* the Chinese line breaks only between phrases, never mid-phrase or before a lone character */
+.intro-line.zh { letter-spacing: 0.05em; }
+.intro-line .ph { display: inline-block; }
+.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26%; }
+/* who made this: on the first screen, and big and dark enough to read
+   (12px, about 9:1 on the paper) */
+.intro-note { position: absolute; left: 8%; right: 8%; bottom: 10px; margin: 0; color: #3d362e; font-size: 12px; line-height: 1.35; letter-spacing: 0.03em; text-align: center; text-wrap: balance; }
+/* on the hanging scroll it sits on the foot of the hills: a halo of paper keeps it clear of the ink */
+.hanging .intro-note { text-shadow: 0 0 2px #efe6d3, 0 0 6px #efe6d3, 0 0 12px #efe6d3; }
+
+/* the gallery behind: hidden on the first screen, coming in soft as the scroll leaves */
+.gallery { --show: 0; --haze: 0; --front: 0; --head: 0; --head-zh: 0; opacity: var(--show); filter: blur(calc((1 - var(--show)) * 12px)); transform: scale(calc(1.06 - var(--show) * 0.06)); }
+/* the headline starts below the top bar, not under it */
+.gallery .stage { padding-top: calc(var(--nav-h, 64px) + clamp(8px, 3vh, 32px)); }
+/* a warm haze that swells while the gallery is still out of focus, then lifts */
+.gallery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(42% 48% at 50% 50%, rgba(255, 220, 160, 0.85), rgba(214, 170, 96, 0.32) 50%, rgba(201, 164, 92, 0.08) 75%, transparent 90%);
+  opacity: var(--haze);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.scroll-cue { position: absolute; bottom: 18px; left: 0; right: 0; z-index: 3; display: grid; justify-items: center; gap: 8px; margin: 0; color: var(--paper-2); font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; transition: opacity 400ms; }
+/* with picks saved the tray sits where the cue was, and lifting the cue
+   would put it on the scroll's roller and its note: the tray (and the
+   scroll's own buttons) already say there's more below, so it steps aside */
+body.has-tray .scroll-cue { visibility: hidden; }
+.scroll-cue i { display: block; width: 1px; height: 34px; background: linear-gradient(var(--gold), transparent); transform-origin: top; animation: cue 2s var(--ease) infinite; }
+
+/* ---- "How long do you have?": ink-outlined choices on the paper ---- */
+
+/* the one you picked is inked in; cinnabar stays for the seal and the "My visit" button */
+/* "Just looking": no plan, so no box */
+
+@media (max-width: 640px) {
+  .hanging { --w: 84vw; --h: min(78svh, 640px); --cord: 30px; }
+  .mount { padding: 10% 6% 7%; }
+  .mount::before { top: 5%; }
+  .mount::after { bottom: 3.5%; }
+  .paper-inner { --vfont: 30px; --vgap: 12px; --pad-top: 20px; padding: var(--pad-top) 5% 0 6%; }
+  .hanging .vertical { right: 5%; }
+  .hanging .seal { width: 32px; height: 32px; margin-bottom: 10px; font-size: 18px; }
+  .hanging .intro-name { margin-bottom: 8px; font-size: 28px; }
+  .intro-line { margin-bottom: 6px; font-size: 13px; line-height: 1.45; }
+  /* the cue would sit on the roller */
+  .scroll-cue { display: none; }
+}
+
+/* ---- reduced motion: nothing pinned, no scrolling through emptiness ----
+   The scroll hangs open on the first screen, below the top bar, and the
+   gallery, already settled, is simply the next screen down. */
+@media (prefers-reduced-motion: reduce) {
+  .scene { height: auto; }
+  .frame {
+    position: relative;
+    display: grid;
+    grid-template-rows: var(--nav-h, 64px) calc(100vh - var(--nav-h, 64px)) auto;
+    grid-template-rows: var(--nav-h, 64px) calc(100svh - var(--nav-h, 64px)) auto;
+    height: auto;
+  }
+  /* .frame in front so this wins over css/handscroll.css, which loads later */
+  .frame > .hanging, .frame > .hand { position: relative; left: auto; top: auto; grid-row: 2; grid-column: 1; align-self: center; justify-self: center; transform: none; filter: none; will-change: auto; }
+  .hanging { height: calc(var(--rod) + var(--h) + var(--roller)); margin-top: var(--cord); }
+  .gallery { position: relative; grid-row: 3; grid-column: 1; }
+  .scroll-cue { top: calc(100svh - 70px); bottom: auto; }
+}

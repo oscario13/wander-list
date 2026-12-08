@@ -1,0 +1,112 @@
+/*
+  The top bar (js/nav.js). Over the intro it floats with nothing behind
+  it, so the scene stays one dark room; once you scroll it gets an ink
+  backing, blurred, with a gold hairline, so it reads over anything.
+  Every link and button is at least 44px tall to tap.
+*/
+:root { --nav-h: 64px; --tap: 44px; }
+
+.topnav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--nav-h);
+  padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+  border-bottom: 1px solid transparent;
+  transition: background-color 300ms, border-color 300ms, backdrop-filter 300ms;
+}
+.topnav.solid {
+  background: rgba(14, 12, 10, 0.78);
+  border-bottom-color: rgba(201, 164, 92, 0.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.topnav a, .topnav button { min-height: var(--tap); }
+.topnav a { display: inline-flex; align-items: center; color: var(--paper); text-decoration: none; }
+
+.topnav-home { gap: 12px; padding-right: 6px; }
+.topnav-seal {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #fff;
+  background: var(--cinnabar);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--cinnabar), inset 0 0 0 3px rgba(255, 255, 255, 0.5);
+  font: 400 18px/1 var(--display-zh);
+}
+.topnav-name { font: 400 21px/1 var(--display); letter-spacing: 0.01em; }
+
+.topnav-links { display: flex; align-items: center; gap: 6px; }
+.topnav-links a {
+  padding: 0 14px;
+  color: var(--paper-2);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  transition: color 200ms;
+}
+.topnav-links a:hover { color: var(--gold); }
+
+/* the one filled button: your plan (outlined while it's empty) */
+#nav-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+  padding: 0 8px 0 18px;
+  color: #fff;
+  background: var(--cinnabar);
+  border: 0;
+  border-radius: 999px;
+  font: 500 14px/1 var(--sans);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 200ms, transform 200ms var(--ease);
+}
+#nav-visit:hover { background: #c4452d; }
+/* nothing picked yet: an outline, like "+ Want to see", so it doesn't shout over the seal */
+#nav-visit.empty { color: var(--gold); background: transparent; box-shadow: inset 0 0 0 1px var(--gold); }
+#nav-visit.empty:hover { background: rgba(201, 164, 92, 0.14); }
+#nav-visit.empty #nav-visit-count { color: var(--ink); background: var(--gold); }
+#nav-visit:active { transform: scale(0.97); }
+#nav-visit-count {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  color: var(--cinnabar);
+  background: var(--paper);
+  border-radius: 999px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.topnav a:focus-visible, .topnav button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+#nav-visit:focus-visible { border-radius: 999px; }
+
+/* what the bar's links jump to lands below the bar, not under it */
+#discover-form { scroll-margin-top: calc(var(--nav-h) + 12px); }
+/* Discover's own top padding (css/discover.css) would be an empty band under the bar: land on its heading */
+#discover { scroll-margin-top: calc(var(--nav-h) + 28px - clamp(72px, 12vh, 140px)); }
+
+/* phones: the seal, the name and your plan; the scroll itself has the ways on */
+@media (max-width: 640px) {
+  :root { --nav-h: 56px; }
+  .topnav { padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+  .topnav-links a { display: none; }
+  .topnav-name { font-size: 19px; }
+  #nav-visit { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topnav, .topnav-links a, #nav-visit { transition: none; }
+}
