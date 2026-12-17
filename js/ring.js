@@ -3,29 +3,37 @@
   It spins slowly round on its own, all the time you're not holding it,
   once the opening scroll has rolled up and gone (while the scroll is
   still open on the first screen, it holds still). It stops once you've
-  scrolled on toward Discover and picks up again when you come back.
+  scrolled on down the page and picks up again when you come back.
   Drag it and it follows your hand; let go and it carries on with your
   flick, which slows back into the same easy spin, in whichever direction
-  you sent it. Scrolling itself never turns it. The ring leans a little
-  toward the pointer.
+  you sent it. Scrolling on from the opening turns it too, about a piece
+  for each notch of the wheel; then the ring opens out and you pass
+  through it to the page below. The ring leans a little toward the pointer.
 
   The piece facing you is lit and sharp; the ones round the back sink into
   shadow and out of focus, and a sheen slides across each glass as it
   turns. The motion itself is in js/motion.js. For anyone who asks their
   device for less motion, it never turns by itself.
 
-  Tapping the front piece (a press that hardly moves) opens it in its
-  gallery (Galleries.openPiece). Under the caption is a slot for the
+  Tapping the front piece (a press that hardly moves) opens "About this
+  piece" (js/piece-sheet.js). Under the caption is a slot for the
   front piece's "Want to see" button: js/visit-view.js fills it, told
   which piece is in front by the "wander:front" event.
+
+  Under that are three buttons: back, pause and forward. Back and forward
+  turn it one piece and leave it paused there; the left and right arrow
+  keys do the same while one of the three has the focus. A screen reader
+  hears the new name only when you turned it yourself, never from the slow
+  spin.
 */
 (function () {
+  const L = window.WanderLang;   // English or Chinese
   const ring = document.getElementById("ring");
   const viewport = document.getElementById("viewport");
   const stage = viewport.parentElement;
   const caption = document.getElementById("caption");
   const pieces = window.PIECES;
-  const { nearestSlot, spring, project } = window.WanderMotion;
+  const { nearestSlot, spring, project, walked, leaving } = window.WanderMotion;
   const n = pieces.length;
   const STEP = 360 / n;
 
@@ -35,6 +43,9 @@
   const TAP_PX = 6;            // a press that moves less than this is a tap, not a drag
   const SPIN = 5;              // degrees per second it spins by itself (a new piece every ~6 s)
   const EASE = 2.2;            // per second: how quickly a flick (or a standstill) eases into that spin
+  const WALK_REST_MS = 450;    // scrolling stopped this long ago: settle on the piece in front, then spin on
+  const WALK_AHEAD = 3;        // pieces: a hard flick turns it briskly, never in a blur
+  const THROUGH_SPREAD = 1.5;  // how much wider the ring opens as you pass through it
   const PAST_END = 0.3;        // scrolled past the ring by more than this much of a screen: it holds still
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -78,17 +89,71 @@
   caption.after(wantSlot);
   window.WanderRing = { front: null };
 
+  // ---- back, pause and forward, and what a screen reader hears ----
+
+  const SPEAK_MS = 350;        // wait for it to settle, so passing pieces aren't all read out
+  const say = document.createElement("p");
+  say.className = "sr-only";
+  say.setAttribute("role", "status");
+  let byHand = false;          // whether the visitor, not the slow spin, is turning it
+  let sayTimer = 0;
+  function announce(p) {
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(() => { say.textContent = L.t(`${p.name}, ${p.floor}F, Room ${p.room}`, `${p.zh}，${L.floor(p.floor)}${L.room(p.room)}`); }, SPEAK_MS);
+  }
+
+  let paused = false;
+  function control(label, text, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ring-btn";
+    b.setAttribute("aria-label", label);
+    const mark = document.createElement("span");
+    mark.textContent = text;
+    mark.setAttribute("aria-hidden", "true");
+    b.append(mark);
+    b.addEventListener("click", onClick);
+    return b;
+  }
+  const pauseButton = control(L.t("Pause the ring", "暫停轉動"), "", () => setPaused(!paused));
+  const controls = document.createElement("div");
+  controls.className = "ring-controls";
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", L.t("Turn the ring", "轉動文物"));
+  controls.append(control(L.t("Previous piece", "上一件"), "←", () => stepBy(-1)), pauseButton, control(L.t("Next piece", "下一件"), "→", () => stepBy(1)), say);
+  controls.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    stepBy(e.key === "ArrowLeft" ? -1 : 1);
+  });
+  wantSlot.after(controls);
+
+  function setPaused(on) {
+    paused = on;
+    if (!on) byHand = false;
+    pauseButton.classList.toggle("paused", on);
+    pauseButton.setAttribute("aria-label", on ? L.t("Play: let the ring turn", "繼續轉動") : L.t("Pause the ring", "暫停轉動"));
+  }
+  // one piece along, and it stays there
+  function stepBy(by) {
+    setPaused(true);
+    byHand = true;
+    goal = nearestSlot(spinning ? turn.x : goal, STEP) - by * STEP;
+    spinning = false;
+  }
+
   function showCaption(p) {
     const name = document.createElement("strong");
-    name.textContent = p.name;
-    const zh = document.createElement("span");
-    zh.lang = "zh-Hant";
-    zh.textContent = p.zh;
+    const { main, sub, subLang } = L.names(p);
+    name.textContent = main;
+    const under = document.createElement("span");
+    under.lang = subLang;
+    under.textContent = sub;
     const hook = document.createElement("em");
-    hook.textContent = p.hook || "";
+    hook.textContent = L.t(p.hook, p.hookZh);
     const where = document.createElement("small");
-    where.textContent = `${p.floor}F · Room ${p.room}`;
-    caption.replaceChildren(name, zh, hook, where);
+    where.textContent = L.where(p.floor, p.room);
+    caption.replaceChildren(name, under, hook, where);
     // play the arrival again for the new name
     caption.classList.remove("swap");
     void caption.offsetWidth;
@@ -107,6 +172,10 @@
 
   function paint() {
     const angle = turn.x;
+    // passing through: the ring opens out round you, and its words go ahead of it
+    const through = still.matches ? 0 : leaving(screensDown(), sceneEnd());
+    const r = radius * (1 + through * THROUGH_SPREAD);
+    stage.style.setProperty("--through", through.toFixed(3));
     ring.style.transform =
       `translateZ(${-radius * 0.9}px) rotateX(${-4 + tilt.x}deg) rotateY(${angle + tilt.y}deg)`;
     // the close-up is a camera zoom on the whole picture, so the circle keeps
@@ -128,13 +197,14 @@
       s.setProperty("--side", Math.sin(rad).toFixed(3));
       s.setProperty("--face", Math.pow(near, 6).toFixed(3));
       // the piece facing you steps forward a little out of the ring
-      s.transform = `rotateY(${f.angle}deg) translateZ(${radius + Math.pow(near, 6) * radius * 0.08}px)`;
+      s.transform = `rotateY(${f.angle}deg) translateZ(${r + Math.pow(near, 6) * radius * 0.08}px)`;
       s.zIndex = String(Math.round(facing * 100) + 100);
       if (facing > best) { best = facing; front = i; }
     });
     if (front !== lastFront) {
       lastFront = front;
       showCaption(frames[front].piece);
+      if (byHand) announce(frames[front].piece);
       frames.forEach((f, i) => f.fig.classList.toggle("front", i === front));
       window.WanderRing = { front: frames[front].piece.id };
       document.dispatchEvent(new CustomEvent("wander:front", { detail: { id: frames[front].piece.id } }));
@@ -174,16 +244,37 @@
   // ---- turning by itself, while you're just looking ----
 
   const scene = document.getElementById("scene");
-  // well past the end of the pinned scene means you've moved on toward
-  // Discover (a wheel or a flick often carries a little past, which doesn't count)
+  // well past the end of the pinned scene means you've moved on
+  // down the page (a wheel or a flick often carries a little past, which doesn't count)
   const movedOn = () => scene &&
     window.scrollY > scene.offsetTop + scene.offsetHeight - window.innerHeight * (1 - PAST_END);
+
+  // Keyboard focus holds it; a mouse click's leftover focus doesn't, or the
+  // ring would stop for good after one "Want to see" click.
+  const keyboardIn = () => {
+    const a = document.activeElement;
+    return Boolean(a && wantSlot.contains(a) && a.matches(":focus-visible"));
+  };
+  const held = () => wantSlot.matches(":hover") || caption.matches(":hover") || keyboardIn();
 
   // spin slowly round whenever nobody's holding it; a flick eases back into
   // the spin. When it may not spin, it settles on the piece just ahead.
   // Returns whether it spun this frame.
   function spin(dt) {
-    const free = !dragging && !still.matches && scrollGone() && !movedOn();
+    // scrolling is turning it: it follows the scroll, then settles on a piece
+    if (walking) {
+      if (performance.now() - walkedAt < WALK_REST_MS) return false;
+      walking = false;
+      goal = nearestSlot(goal, STEP);
+    }
+    // reaching for its buttons holds it on the piece in front, so "Want to
+    // see" can't change to the next piece under the pointer or the focus
+    if (!dragging && held()) {
+      if (spinning) goal = nearestSlot(turn.x, STEP);
+      spinning = false;
+      return false;
+    }
+    const free = !dragging && !paused && !still.matches && scrollGone() && !movedOn();
     if (!free) {
       if (spinning && !dragging) goal = nearestSlot(turn.x - STEP * 0.3, STEP);
       spinning = false;
@@ -193,16 +284,49 @@
     const v = turn.v + (way * SPIN - turn.v) * Math.min(1, dt * EASE);
     turn = { x: turn.x + v * dt, v };
     goal = turn.x;
+    // your flick has died away into the slow spin: from here on it turns by itself
+    if (Math.abs(v - way * SPIN) < 1) byHand = false;
     return true;
   }
 
+  // ---- scrolling on walks you round it ----
+
+  // how far down the pinned scene you are, and where it lets go, in screens
+  const screensDown = () => (scene ? (window.scrollY - scene.offsetTop) / window.innerHeight : 0);
+  const sceneEnd = () => (scene ? scene.offsetHeight / window.innerHeight - 1 : 0);
+  let walking = false;
+  let walkedAt = 0;
+  let lastWalk = walked(screensDown(), sceneEnd());
+  window.addEventListener("scroll", () => {
+    const now = walked(screensDown(), sceneEnd());
+    const by = now - lastWalk;
+    lastWalk = now;
+    if (!by || still.matches || dragging || !scrollGone()) return;
+    if (!walking) goal = spinning ? turn.x : goal;
+    walking = true;
+    spinning = false;
+    byHand = false;
+    walkedAt = performance.now();
+    goal = Math.max(turn.x - WALK_AHEAD * STEP, Math.min(turn.x + WALK_AHEAD * STEP, goal - by * STEP));
+  }, { passive: true });
+
+  // reaching for its buttons, or tabbing to them, stops a walk on the piece in front
+  const stopWalk = () => {
+    if (!walking) return;
+    walking = false;
+    goal = nearestSlot(turn.x, STEP);
+  };
+  [wantSlot, caption].forEach(node => node.addEventListener("pointerenter", stopWalk));
+  wantSlot.addEventListener("focusin", stopWalk);
 
   // drag it round; let go and it carries on with your flick
   let lastX = 0, lastT = 0, velocity = 0;
   let downAt = null;           // where the press began, to tell a tap from a drag
   viewport.addEventListener("pointerdown", e => {
     dragging = true;
+    byHand = true;
     spinning = false;
+    walking = false;
     downAt = { x: e.clientX, y: e.clientY };
     lastX = e.clientX;
     lastT = performance.now();
@@ -227,7 +351,7 @@
     // a hand held still before letting go means no throw
     fling(performance.now() - lastT > 80 ? 0 : velocity);
   };
-  // a tap on the front piece opens it in its gallery
+  // a tap on the front piece opens its story
   function tapped(e) {
     const start = downAt;
     downAt = null;
@@ -236,7 +360,7 @@
     const fig = hit && hit.closest(".piece");
     const f = fig && frames.find(x => x.fig === fig);
     if (!f || lastFront < 0 || f !== frames[lastFront]) return;
-    if (window.Galleries && window.Galleries.openPiece) window.Galleries.openPiece(f.piece.id);
+    if (window.WanderPiece && window.WanderPiece.open) window.WanderPiece.open(f.piece.id, null, false, f.fig);
   }
   viewport.addEventListener("pointerup", e => { release(); tapped(e); });
   viewport.addEventListener("pointercancel", () => { downAt = null; release(); });

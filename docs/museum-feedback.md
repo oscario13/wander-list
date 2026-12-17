@@ -25,14 +25,16 @@ A draft for Oscar to send himself. Nothing here has been sent.
 >
 > 我是 [學校] 的學生 [姓名]。我做了一個免費、非營利的小網站「漫遊清單 Wander List」，
 > 幫第一次來故宮的觀眾在出發前先看看常設展的68件重要文物、讀一點每件的故事與「找找看」的看點，
-> 挑選想看的作品，再依樓層與展間排出參觀順序：[網址]
+> 挑選想看的作品，再依樓層與展間排出參觀順序：[網址]/?lang=zh
 >
 > 網站上的圖片皆來自貴院 Open Data（CC BY 4.0，已註明出處），
-> 並在首頁清楚標示「學生個人作品，與國立故宮博物院無關」。
+> 並在首頁清楚標示「學生獨立製作 · 與國立故宮博物院無關」。
 >
 > 想請教貴院幾個問題，任何一題的回覆都對我很有幫助：
 >
-> 1. 網站上標示的展間位置（例如毛公鼎在 305 室）是否正確？有沒有我應該修正的地方？
+> 1. 網站上標示的展間位置（例如毛公鼎在 305 室）是否正確？
+>    另外，貴院的文物介紹頁目前沒有標示「汝窯 青瓷無紋水仙盆」和「青花人物紋如意耳扁壺」的陳列室，
+>    這兩件現在還在 205 室展出嗎？
 > 2. 文物會輪展或借展（例如翠玉白菜前往南部院區）。觀眾要確認某件文物「現在是否展出」，
 >    最可靠的官方查詢方式是什麼？我希望在網站上直接連結過去。
 > 3. 我的圖片使用與標示方式是否符合貴院 Open Data 的規範？每件文物的介紹是依貴院網站上的說明，
@@ -60,7 +62,9 @@ A draft for Oscar to send himself. Nothing here has been sent.
 > I'd be grateful for an answer to any of these:
 >
 > 1. Are the room locations correct (for example, the Mao Gong Ding in
->    Room 305)? Is there anything I should fix?
+>    Room 305)? Your pages currently list no room for the Ru narcissus
+>    basin and the blue-and-white flask with figures: are they still in
+>    Room 205?
 > 2. Pieces rotate or travel (the Jadeite Cabbage goes to the Southern
 >    Branch). What is the most reliable official way for a visitor to check
 >    whether a piece is on display right now? I'd like to link to it.
@@ -86,6 +90,9 @@ What already helps a visitor:
   museum's own page about it
 - picking pieces and getting a route by floor
 - sharing a plan by link
+- the whole site in English or Chinese (`?lang=zh` opens it in Chinese)
+- the date the rooms were last checked, and a note on the two pieces whose
+  museum page lists no room
 - a note that the Jadeite Cabbage and Meat-shaped Stone rotate to the
   Southern Branch
 
@@ -97,10 +104,6 @@ Gaps worth closing before or alongside the message:
   official page to link to.
 - **Six pieces have no open photo.** They show their Chinese name in an
   empty frame. Matching them to open-data records would fill the gap.
-- **No date on the data.** A line such as "Rooms last checked [date]"
-  tells people how far to trust it.
-- **Buttons and menus are in English only.** Names and every piece's story
-  are in both languages, but many NPM visitors read Chinese first.
 - **Doesn't work offline.** Signal inside the galleries can be poor, and
   that is exactly where the route is needed.
 - **No print view of the route.**

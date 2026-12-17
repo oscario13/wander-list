@@ -184,6 +184,61 @@ test("a huge share link is cut down to the collection's size", () => {
   assert.deepStrictEqual(V.parseShare(hash, COLLECTION), ["pig-dragon"]);
 });
 
+// ---- walking it: ticking pieces off ----
+
+test("with nothing seen, the next stop is the first on the route and all the time is left", () => {
+  const picks = ["ivory-ball", "mao-gong-ding", "pig-dragon"];
+  const p = V.progress(picks, [], COLLECTION, GALLERIES);
+  const plan = V.plan(picks, COLLECTION, GALLERIES);
+  assert.strictEqual(p.total, 3);
+  assert.strictEqual(p.seen, 0);
+  assert.strictEqual(p.next.piece.id, plan.stops[0].piece.id);
+  assert.strictEqual(p.next.n, 1);
+  assert.strictEqual(p.minutesLeft, plan.minutes);
+  assert.strictEqual(p.done, false);
+});
+test("ticking the first stop moves next on, and the time left shrinks", () => {
+  const picks = ["ivory-ball", "mao-gong-ding", "pig-dragon"];
+  const plan = V.plan(picks, COLLECTION, GALLERIES);
+  const first = plan.stops[0].piece.id;
+  const p = V.progress(picks, [first], COLLECTION, GALLERIES);
+  assert.strictEqual(p.seen, 1);
+  assert.strictEqual(p.next.n, 2);
+  assert.ok(p.minutesLeft < plan.minutes);
+  assert.strictEqual(p.minutesLeft, V.plan(picks.filter(id => id !== first), COLLECTION, GALLERIES).minutes);
+});
+test("next is the first stop not yet seen, even if a later one was ticked first", () => {
+  const picks = ["ivory-ball", "mao-gong-ding", "pig-dragon"];
+  const plan = V.plan(picks, COLLECTION, GALLERIES);
+  const p = V.progress(picks, [plan.stops[1].piece.id], COLLECTION, GALLERIES);
+  assert.strictEqual(p.next.n, 1);
+});
+test("seeing everything means done, nothing next and no time left", () => {
+  const picks = ["ivory-ball", "pig-dragon"];
+  const p = V.progress(picks, picks, COLLECTION, GALLERIES);
+  assert.strictEqual(p.done, true);
+  assert.strictEqual(p.next, null);
+  assert.strictEqual(p.minutesLeft, 0);
+});
+test("ticks for pieces no longer in the visit, or not real, don't count", () => {
+  const p = V.progress(["pig-dragon"], ["ivory-ball", "nope", "pig-dragon", "pig-dragon"], COLLECTION, GALLERIES);
+  assert.strictEqual(p.seen, 1);
+  assert.strictEqual(p.total, 1);
+});
+test("a room is finished once every stop in it is seen", () => {
+  const picks = ["mao-gong-ding", "pig-dragon"];
+  const [a, b] = picks.map(byId);
+  assert.notStrictEqual(a.room, b.room, "the test needs two rooms");
+  const p = V.progress(picks, ["mao-gong-ding"], COLLECTION, GALLERIES);
+  assert.deepStrictEqual(p.roomsDone, [a.room]);
+});
+test("an empty visit is not done and has nothing next", () => {
+  const p = V.progress([], [], COLLECTION, GALLERIES);
+  assert.strictEqual(p.total, 0);
+  assert.strictEqual(p.done, false);
+  assert.strictEqual(p.next, null);
+});
+
 // ---- names ----
 
 test("a name nobody else has stays as it is", () => {

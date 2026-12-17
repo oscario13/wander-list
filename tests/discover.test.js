@@ -65,6 +65,26 @@ test("empty and junk queries return nothing, without throwing", () => {
   assert.strictEqual(search("<zzqx>").pieces.length, 0);
   assert.strictEqual(search(null).pieces.length, 0);
 });
+test("a dynasty finds the pieces whose date names it, in English and Chinese", () => {
+  const dated = re => COLLECTION.filter(p => re.test(p.date)).map(p => p.id).sort();
+  [["Qing", /\bQing\b/], ["清", /\bQing\b/], ["Ming dynasty", /\bMing\b/], ["明朝", /\bMing\b/], ["Shang", /\bShang\b/], ["商", /\bShang\b/], ["宋", /\bSong\b/]]
+    .forEach(([q, re]) => assert.deepStrictEqual(ids(search(q)).sort(), dated(re), q));
+  assert.ok(!ids(search("周")).includes("bovet-watch"), "周圍 isn't the Zhou dynasty");
+});
+test("English matches whole words, and short names count", () => {
+  assert.ok(!ids(search("Ming")).includes("qianlong-vase"), "swimming isn't Ming");
+  assert.deepStrictEqual(ids(search("Ru")), ["ru-narcissus-bowl"]);
+});
+test("a piece that answers every word comes before one that answers some", () => {
+  assert.strictEqual(ids(search("chicken cup"))[0], "doucai-chicken-cup");
+  assert.strictEqual(ids(search("Tang horse"))[0], "tang-lady-polo");
+});
+test("Chinese words aren't split into unrelated characters", () => {
+  ["白菜", "翠玉白菜", "肉形石", "山水畫"].forEach(q => assert.deepStrictEqual(ids(search(q)), [], q));
+  assert.strictEqual(ids(search("金魚"))[0], "qianlong-vase");
+  assert.ok(search("金魚").pieces.every(p => p.tags.includes("fish")));
+  assert.ok(search("白瓷").pieces.every(p => p.tags.includes("white") && p.tags.includes("ceramics")));
+});
 test("surprise gives distinct pieces, the number asked for", () => {
   let seed = 1;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

@@ -4,8 +4,6 @@
   bottom. js/intro.js sets --roll on .hanging from 0 (hanging open) to 1
   (rolled up to the top rod) as you scroll, and --gone from 0 to 1 as the
   rolled scroll dissolves away and the gallery comes into focus behind it.
-  Both scrolls carry the "How long do you have?" question (js/nav.js),
-  styled here as ink on the paper.
 */
 
 /* the materials both scrolls are made of: paper with grain and long fibres,
@@ -19,10 +17,18 @@
     linear-gradient(#36463f, #24312d 50%, #2f3e38);
 }
 
-/* the scene is tall so there's room to scroll; what you see stays pinned.
-   Tall enough that the scroll takes about a screen of scrolling to wind
-   up and most of another to leave, so it doesn't vanish too fast. */
-.scene { position: relative; height: 340vh; height: 340svh; }
+/* The scene is taller than the screen, and what you see stays pinned. The
+   opening plays by itself over the first half screen of it (js/intro.js);
+   over the rest, scrolling walks you round the ring and then through it
+   (js/ring.js), so there is always something answering your scroll. */
+.scene { position: relative; height: 290vh; height: 290svh; }
+/* While the opening plays the page holds still. This goes on the body, not
+   the html: with it on the html, the body's own overflow turns it into a
+   separate scroll box and the pinned scene comes unpinned. The gutter stops
+   a scrollbar's width from shifting everything sideways. */
+html.opening { scrollbar-gutter: stable; }
+html.opening body { overflow: hidden; }
+
 .frame {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   /* the first screen: dark lacquer, with one soft pool of light where the scroll hangs */
@@ -217,11 +223,6 @@
    scroll's own buttons) already say there's more below, so it steps aside */
 body.has-tray .scroll-cue { visibility: hidden; }
 .scroll-cue i { display: block; width: 1px; height: 34px; background: linear-gradient(var(--gold), transparent); transform-origin: top; animation: cue 2s var(--ease) infinite; }
-
-/* ---- "How long do you have?": ink-outlined choices on the paper ---- */
-
-/* the one you picked is inked in; cinnabar stays for the seal and the "My visit" button */
-/* "Just looking": no plan, so no box */
 
 @media (max-width: 640px) {
   .hanging { --w: 84vw; --h: min(78svh, 640px); --cord: 30px; }

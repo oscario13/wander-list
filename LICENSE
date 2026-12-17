@@ -1,3 +1,7 @@
+This licence covers the code in this repository only. The photographs in
+images/ and the stories in js/stories.js are not covered by it: see the end
+of this file.
+
 MIT License
 
 Copyright (c) 2026 Oscar
@@ -20,7 +24,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The artifact photographs in images/ are not covered by this licence. They
-come from the National Palace Museum's Open Data
-(https://digitalarchive.npm.gov.tw/opendata) and stay under the museum's
-terms: CC0 for low-resolution images, CC BY 4.0 for the others.
+----------------------------------------------------------------------
+
+Not covered by the licence above:
+
+Photographs (images/): (c) National Palace Museum, Taipei, from its Open Data
+(https://digitalarchive.npm.gov.tw/opendata), under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). If you reuse them, credit the
+museum.
+
+Piece descriptions (js/stories.js, and the names, dates and lines in
+js/collection.js and js/pieces.js): adapted from the National Palace Museum's
+own descriptions, whose rights stay with the museum. They are not offered
+under the MIT License. Ask the museum before reusing them.

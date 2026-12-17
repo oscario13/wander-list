@@ -1,6 +1,6 @@
 // node tests/motion.test.js — the ring's motion: it comes to rest squarely on a piece
 const assert = require("assert");
-const { nearestSlot, spring, project } = require("../js/motion.js");
+const { nearestSlot, spring, project, walked, leaving } = require("../js/motion.js");
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; };
@@ -35,6 +35,16 @@ test("the spring returns a new state and leaves the old one alone", () => {
   spring(s, 30, 1 / 60);
   assert.deepStrictEqual(s, { x: 0, v: 0 });
 });
+
+test("scrolling on from where the opening rests turns the ring from the first notch", () => {
+  close(walked(0.5, 1.9), 0);
+  assert.ok(walked(0.6, 1.9) > 0.8);
+});
+test("no stretch of the pinned scene does nothing: it walks, or it passes through", () => {
+  for (let y = 0.5; y < 1.9; y += 0.12) assert.ok(walked(y + 0.12, 1.9) > walked(y, 1.9) || leaving(y + 0.12, 1.9) > leaving(y, 1.9), `nothing moved at ${y}`);
+});
+test("the opening's own scroll to its resting place doesn't turn the ring", () => close(walked(0, 1.9), walked(0.5, 1.9)));
+test("you're wholly at the ring until the walk is over, and through it after", () => { close(leaving(1.5, 1.9), 0); close(leaving(2.4, 1.9), 1); });
 
 test("a flick carries on in the direction you threw it", () => assert.ok(project(0, 200) > 0));
 test("a harder flick carries further", () => assert.ok(project(0, 400) > project(0, 200)));

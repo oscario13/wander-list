@@ -1,0 +1,62 @@
+/*
+  Going from one page to the other unrolls a handscroll. A wooden roller
+  crosses the screen and the next page opens out behind it: to the
+  must-sees from right to left, the way a handscroll is read, and back to
+  the front page from left to right, rolling it up again. The top bar and
+  the tray stay where they are.
+
+  It's the browser's own cross-page view transition. Where that isn't
+  supported, or you've asked for less motion, the page simply changes.
+  js/page-turn.js puts the roller there for the turn and takes it away.
+*/
+.turn-roller { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  .topnav { view-transition-name: topnav; }
+  .tray { view-transition-name: tray; }
+
+  :root {
+    --turn-ms: 900ms;
+    --turn-ease: cubic-bezier(0.6, 0.02, 0.2, 1);   /* picks up, then settles */
+    --turn-w: 34px;
+  }
+
+  /* the same turned wood and jade as the scroll on the front page (css/handscroll.css) */
+  :root.turning .turn-roller {
+    display: block;
+    position: fixed;
+    z-index: 90;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--turn-w);
+    pointer-events: none;
+    view-transition-name: turn-roller;
+    background:
+      linear-gradient(#eeead6, #8d886d) top / 100% 12px no-repeat,
+      linear-gradient(#eeead6, #8d886d) bottom / 100% 12px no-repeat,
+      linear-gradient(90deg, #1f140a, #5a3d22 22%, #9c7448 42%, #c9a274 49%, #7a5634 62%, #3a2716 84%, #1a1008);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  }
+
+  ::view-transition { background: var(--ink); }
+  ::view-transition-old(root) { animation: page-leave var(--turn-ms) ease-out both; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: unroll var(--turn-ms) var(--turn-ease) both; mix-blend-mode: normal; }
+  ::view-transition-group(turn-roller) { z-index: 1; animation: roll-by var(--turn-ms) var(--turn-ease) both; }
+  ::view-transition-new(turn-roller) { animation: none; }
+  ::view-transition-group(topnav), ::view-transition-group(tray) { z-index: 2; animation-duration: 300ms; }
+
+  /* back to the front: the other way */
+  :root[data-page="home"]::view-transition-new(root) { animation-name: unroll-back; }
+  :root[data-page="home"]::view-transition-group(turn-roller) { animation-name: roll-back; }
+  :root[data-page="home"]::view-transition-old(root) { --away: 40px; }
+}
+/* the page you're leaving sinks into shadow ahead of the roller */
+@keyframes page-leave { to { opacity: 0.25; transform: translateX(var(--away, -40px)); } }
+/* the edge of the new page stays under the middle of the roller all the way */
+@keyframes unroll { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes roll-by { from { transform: translateX(calc(100vw - var(--turn-w) / 2)); } to { transform: translateX(calc(var(--turn-w) * -1.5)); } }
+@keyframes unroll-back { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes roll-back { from { transform: translateX(calc(var(--turn-w) / -2)); } to { transform: translateX(calc(100vw + var(--turn-w) / 2)); } }

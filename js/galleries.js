@@ -1,5 +1,5 @@
 /*
-  The must-sees, gallery by gallery. The museum's four permanent galleries
+  The must-sees, gallery by gallery. Four of the museum's permanent galleries
   pop out as you reach them. Open one and its must-sees come one at a time,
   large, the best known first: step through them with the numbered row,
   the arrows, the arrow keys or a swipe. A gold tick on the row marks the
@@ -8,8 +8,7 @@
   room: tap a picture to add it. Piece details come from js/collection.js.
 
   Picking goes through the shared visit store (js/visit.js), so a piece
-  picked here is picked everywhere. Galleries.openPiece(id) opens a piece's
-  gallery at that piece (the ring uses it when you tap the front piece).
+  picked here is picked everywhere.
 */
 (function (root) {
   const GALLERIES = [
@@ -77,6 +76,7 @@
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.Galleries = api;
   if (typeof document === "undefined") return;
+  const L = root.WanderLang;   // English or Chinese
 
   // ---- the page ----
 
@@ -88,7 +88,6 @@
   const SWIPE_PX = 40;      // a sideways drag this long turns to the next piece
   const LEAVE_MS = 450;     // how long the old piece takes to fade out
 
-  const FLASH_MS = 1600;     // how long a piece you jumped to stays highlighted
   const visit = root.WanderVisit || null;
   const pickedNow = () => (visit ? visit.list() : []);
 
@@ -98,9 +97,11 @@
     if (text != null) node.textContent = text;
     return node;
   }
-  function zhEl(tag, cls, text) {
-    const node = el(tag, cls, text);
-    node.lang = "zh-Hant";
+  // the name in the other language, small under the first; one gallery or piece, whichever it is
+  function subEl(tag, cls, p) {
+    const { sub, subLang } = L.names(p);
+    const node = el(tag, cls, sub);
+    node.lang = subLang;
     return node;
   }
   const two = n => String(n).padStart(2, "0");
@@ -111,7 +112,7 @@
     const b = el("button", cls, label);
     b.type = "button";
     b.dataset.about = p.id;
-    b.setAttribute("aria-label", `About ${p.name}`);
+    b.setAttribute("aria-label", `${label}${L.t(": ", "：")}${nameOf(p)}`);
     return b;
   }
 
@@ -130,10 +131,10 @@
 
     const text = el("span", "hall-text");
     text.append(
-      el("span", "hall-where", `${g.floor}F · Room ${g.rooms}`),
-      el("span", "hall-name", g.name),
-      zhEl("span", "hall-zh", g.zh),
-      el("span", "hall-count", `${info.mustPieces.length} must-sees`)
+      el("span", "hall-where", L.where(g.floor, g.rooms)),
+      el("span", "hall-name", L.names(g).main),
+      subEl("span", "hall-zh", g),
+      el("span", "hall-count", L.t(`${info.mustPieces.length} must-sees`, `${info.mustPieces.length}件必看`))
     );
     b.append(cover, text);
     return b;
@@ -141,28 +142,30 @@
 
   // the shared "Want to see" (js/visit.js); nothing if the planner didn't load
   const wantButton = (p, cls) => (root.WanderVisit ? root.WanderVisit.wantButton(p, cls) : document.createTextNode(""));
-  const nameOf = p => (root.WanderVisit ? root.WanderVisit.name(p) : p.name);
+  const nameOf = p => (root.WanderVisit ? root.WanderVisit.name(p) : L.names(p).main);
 
   // one must-see, large, with its label beside it
   function spotPiece(p, n, count) {
-    // the same first lines as "About this piece" (js/stories.js), in both languages
+    // the same first lines as "About this piece" (js/stories.js): both languages on the English page, Chinese alone on the Chinese one
     const story = (root.STORIES || {})[p.id] || {};
+    const lineZh = story.introZh || p.lineZh;
+    const both = el("p", "spot-line zh", lineZh);
+    both.lang = "zh-Hant";
     const fig = el("figure", "spot-piece");
     const frame = el("div", "spot-photo");
-    frame.append(...Photo.framed(p, `${p.name} (${p.zh})`, true));
+    frame.append(...Photo.framed(p, L.t(`${p.name} (${p.zh})`, p.zh), true));
 
     const cap = el("figcaption", "spot-label");
     const num = el("p", "spot-n");
     num.append(el("span", null, two(n)), el("span", "spot-of", ` / ${two(count)}`));
     cap.append(
       num,
-      el("h4", "spot-name", p.name),
-      zhEl("p", "spot-zh", p.zh),
-      el("p", "spot-line", story.intro || p.line),
-      zhEl("p", "spot-line zh", story.introZh || p.lineZh),
-      el("p", "spot-where", `${p.floor}F · Room ${p.room} · ${p.date}`),
+      el("h3", "spot-name", L.names(p).main),
+      subEl("p", "spot-zh", p),
+      ...(L.isZh() ? [el("p", "spot-line", lineZh)] : [el("p", "spot-line", story.intro || p.line), both]),
+      el("p", "spot-where", `${L.where(p.floor, p.room)} · ${L.t(p.date, p.dateZh)}`),
       wantButton(p, "want-big"),
-      aboutButton(p, "spot-about", "About this piece")
+      aboutButton(p, "spot-about", L.t("About this piece", "看介紹"))
     );
     fig.append(frame, cap);
     return fig;
@@ -175,12 +178,12 @@
     const b = el("button", "pick");
     b.type = "button";
     b.dataset.pickId = p.id;
-    b.setAttribute("aria-label", `Add to my visit: ${nameOf(p)} (${p.zh})`);
+    b.setAttribute("aria-label", L.t(`${nameOf(p)} ${p.zh}, in my visit`, `${nameOf(p)}，加入行程`));
     const frame = el("span", "pick-photo");
     frame.append(...Photo.framed(p), el("span", "pick-mark"));
     frame.lastChild.setAttribute("aria-hidden", "true");
-    b.append(frame, el("span", "pick-name", nameOf(p)), zhEl("span", "pick-zh", p.zh));
-    li.append(b, aboutButton(p, "pick-about", "About"));
+    b.append(frame, el("span", "pick-name", nameOf(p)), subEl("span", "pick-zh", p));
+    li.append(b, aboutButton(p, "pick-about", L.t("About", "介紹")));
     return li;
   }
 
@@ -189,13 +192,13 @@
     const box = el("section", "pick-wall");
     box.setAttribute("aria-labelledby", "pick-title");
     const head = el("header", "pick-head");
-    const title = el("h4", "pick-title", "Also in this gallery");
+    const title = el("h3", "pick-title", L.t("Also in this gallery", "同一展覽的其他文物"));
     title.id = "pick-title";
-    head.append(title, el("p", "pick-hint", "Tap any piece to add it to your visit."));
+    head.append(title, el("p", "pick-hint", L.t("Tap any piece to add it to your visit.", "點一下圖片，就能加入行程。")));
     box.append(head);
     byRoom(g.rest).forEach(({ room, pieces }) => {
       const group = el("div", "pick-room");
-      group.append(el("p", "pick-room-name", `Room ${room} · ${pieces.length} ${pieces.length === 1 ? "piece" : "pieces"}`));
+      group.append(el("p", "pick-room-name", `${L.room(room)} · ${L.pieces(pieces.length)}`));
       const grid = el("ul", "pick-grid");
       pieces.forEach((p, i) => {
         const card = pickCard(p);
@@ -233,9 +236,13 @@
     const ids = pickedNow();
     const on = new Set(ids);
     const n = pickedIn(view.g, ids);
-    view.count.textContent = n.all ? `${n.all} of ${n.total} picked here` : `${n.total} pieces here · none picked yet`;
+    view.count.textContent = n.all
+      ? L.t(`${n.all} of ${n.total} picked here`, `這個展覽${n.total}件，已選${n.all}件`)
+      : L.t(`${n.total} pieces here · none picked yet`, `這個展覽${n.total}件，還沒選`);
     const allIn = n.must === view.g.mustPieces.length;
-    view.all.textContent = allIn ? `✓ All ${n.must} must-sees added` : `+ Add all ${view.g.mustPieces.length} must-sees`;
+    view.all.textContent = allIn
+      ? L.t(`✓ All ${n.must} must-sees added`, `✓ ${n.must}件必看都加入了`)
+      : L.t(`+ Add all ${view.g.mustPieces.length} must-sees`, `＋ ${view.g.mustPieces.length}件必看全部加入`);
     view.all.setAttribute("aria-pressed", String(allIn));
     view.all.hidden = !visit;
     view.thumbs.forEach((t, i) => t.classList.toggle("picked", on.has(view.g.mustPieces[i].id)));
@@ -252,38 +259,45 @@
     const { g, stage, thumbs } = view;
     view.at = at;
     const old = stage.querySelector(".spot-piece:not(.leave)");
+    const focused = old && old.contains(document.activeElement) ? document.activeElement : null;
     const next = spotPiece(g.mustPieces[at], at + 1, g.mustPieces.length);
     next.style.setProperty("--dir", String(dir));
     if (old && !still.matches) {
       old.classList.add("leave");
       old.setAttribute("aria-hidden", "true");
+      old.inert = true;
       old.style.setProperty("--dir", String(dir));
       setTimeout(() => old.remove(), LEAVE_MS);
     } else if (old) {
       old.remove();
     }
     stage.append(next);
+    // you were on this piece's "Want to see" or "About": stay on the next one's
+    if (focused) {
+      const same = next.querySelector(focused.matches(".want") ? ".want" : ".spot-about");
+      if (same) same.focus({ preventScroll: true });
+    }
     thumbs.forEach((t, i) => t.setAttribute("aria-current", String(i === at)));
   }
   const go = by => show(step(view.at, by, view.g.mustPieces.length), by);
 
   function thumbRow(g) {
     const nav = el("nav", "spot-nav");
-    nav.setAttribute("aria-label", `${g.name}: the must-sees`);
+    nav.setAttribute("aria-label", L.t(`${g.name}: the must-sees`, `${g.zh}：必看`));
     const prev = el("button", "spot-arrow", "←");
     prev.type = "button";
-    prev.setAttribute("aria-label", "Previous must-see");
+    prev.setAttribute("aria-label", L.t("Previous must-see", "上一件必看"));
     prev.addEventListener("click", () => go(-1));
     const next = el("button", "spot-arrow", "→");
     next.type = "button";
-    next.setAttribute("aria-label", "Next must-see");
+    next.setAttribute("aria-label", L.t("Next must-see", "下一件必看"));
     next.addEventListener("click", () => go(1));
 
     const list = el("ol", "spot-thumbs");
     const thumbs = g.mustPieces.map((p, i) => {
       const b = el("button", "spot-thumb");
       b.type = "button";
-      b.setAttribute("aria-label", `${two(i + 1)}: ${p.name}`);
+      b.setAttribute("aria-label", `${two(i + 1)}${L.t(": ", "：")}${L.names(p).main}`);
       const tick = el("span", "spot-thumb-tick", "✓");
       tick.setAttribute("aria-hidden", "true");
       b.append(Photo.thumb(p), tick, el("span", "spot-thumb-n", two(i + 1)));
@@ -297,10 +311,10 @@
     return { nav, thumbs };
   }
 
-  // a sideways swipe on the piece turns to the next one
+  // a sideways swipe on the piece turns to the next one (a finger or pen: with a mouse, a drag selects the text)
   function swipe(stage) {
     let x0 = null;
-    stage.addEventListener("pointerdown", e => { x0 = e.clientX; });
+    stage.addEventListener("pointerdown", e => { x0 = e.pointerType === "mouse" ? null : e.clientX; });
     stage.addEventListener("pointerup", e => {
       if (x0 == null) return;
       const dx = e.clientX - x0;
@@ -310,7 +324,7 @@
     stage.addEventListener("pointercancel", () => { x0 = null; });
   }
 
-  function open(id, button, at, scroll) {
+  function open(id, button) {
     const g = gallery(id, COLLECTION);
     if (!g) return;
     halls.querySelectorAll(".hall").forEach(h => {
@@ -321,11 +335,11 @@
     halls.classList.add("chosen");
 
     const head = el("header", "must-head");
-    const title = el("h3", "must-title", g.name);
+    const title = el("h2", "must-title", L.names(g).main);
     title.id = "must-title";
     const left = el("div");
-    left.append(el("p", "must-kicker", `${g.floor}F · Room ${g.rooms}`), title, zhEl("p", "must-title-zh", g.zh));
-    head.append(left, el("p", "must-intro", g.line));
+    left.append(el("p", "must-kicker", L.where(g.floor, g.rooms)), title, subEl("p", "must-title-zh", g));
+    head.append(left, el("p", "must-intro", L.t(g.line, g.lineZh)));
 
     const stage = el("div", "spot");
     stage.setAttribute("aria-live", "polite");
@@ -335,52 +349,39 @@
     const { bar, count, all } = pickBar(g);
     const rest = g.rest.length ? wall(g) : document.createTextNode("");
     view = { g, stage, thumbs, count, all, at: 0 };
+    const picker = el("div", "spot-picker");
+    picker.append(nav, bar);
     must.setAttribute("aria-labelledby", "must-title");
-    must.replaceChildren(head, stage, nav, bar, rest);
-    show(Math.max(0, Math.min(at || 0, g.mustPieces.length - 1)), 1);
+    must.replaceChildren(head, stage, picker, rest);
+    show(0, 1);
     paintPicks();
-    if (scroll !== false) reveal(head, bar);
+    reveal(head, bar);
+    if (root.WanderGlide) root.WanderGlide.rise(must.querySelectorAll(".pick-room"));
   }
 
   /*
-    Always bring the open gallery into view with the numbered row and its
-    "Add all" button showing, so you can pick without hunting: the heading
-    goes to the top if everything fits under it; if not, the page scrolls
-    just far enough to show the row, but never past the top of the photograph.
+    Always bring the open gallery into view with its controls showing (the
+    numbered row, "Add all" and the piece's own "Want to see"), so you can
+    pick without hunting: the heading goes to the top if everything fits
+    under it; if not, the page scrolls just far enough to show them, but
+    never past the top of the photograph (or the row, where that's above it).
   */
   function reveal(head, bar) {
     const behavior = still.matches ? "auto" : "smooth";
     const css = getComputedStyle(document.body);
     const navH = (parseFloat(css.getPropertyValue("--nav-h")) || 0) + 16;
-    const trayH = parseFloat(css.paddingBottom) || 0;
+    // room for the tray even when it isn't up yet: the first piece you pick brings it up
+    const tray = document.getElementById("visit-tray");
+    const trayH = tray ? tray.offsetHeight : 0;
     const room = window.innerHeight - navH - trayH;
     const y = window.scrollY;
     const headTop = head.getBoundingClientRect().top + y - navH;
-    const spotTop = view.stage.getBoundingClientRect().top + y - navH;
-    const barBottom = bar.getBoundingClientRect().bottom + y + 16;
-    const top = Math.min(spotTop, Math.max(headTop, barBottom - navH - room));
+    const firstTop = Math.min(...[view.stage, bar.parentElement].map(x => x.getBoundingClientRect().top)) + y - navH;
+    const want = view.stage.querySelector(".want");
+    const lowest = Math.max(...[bar, want].filter(Boolean).map(x => x.getBoundingClientRect().bottom)) + y + 16;
+    const top = Math.min(firstTop, Math.max(headTop, lowest - navH - room));
     window.scrollTo({ top, behavior });
   }
-
-  // open the gallery a piece is in, at that piece: a must-see in the
-  // spotlight, anything else highlighted on the wall underneath
-  function openPiece(id) {
-    const p = COLLECTION.find(x => x.id === id);
-    const g = p && GALLERIES.find(x => gallery(x.id, COLLECTION).mustPieces[0].ex === p.ex);
-    if (!g) return false;
-    const button = halls.querySelector(`.hall[data-gallery="${g.id}"]`);
-    const at = g.must.indexOf(id);
-    if (at >= 0) { open(g.id, button, at); return true; }
-    open(g.id, button, 0, false);
-    const li = must.querySelector(`li[data-piece="${id}"]`);
-    if (li) {
-      li.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "center", inline: "center" });
-      li.classList.add("flash");
-      setTimeout(() => li.classList.remove("flash"), FLASH_MS);
-    }
-    return true;
-  }
-  root.Galleries = { ...api, openPiece };
 
   GALLERIES.forEach((g, i) => halls.append(hall(g, i)));
   // a picture on the wall goes into your visit, or back out

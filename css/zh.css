@@ -1,0 +1,40 @@
+/*
+  The Chinese pages (js/lang.js sets <html lang="zh-Hant">). Chinese needs
+  its own type: Songti where English has Didot, PingFang for the small
+  words, more air between the lines, and no tight or wide tracking made for
+  Latin letters. English names become the small line under each piece.
+*/
+:root[lang^="zh"] {
+  --display: "Didot", "Bodoni 72", "Songti TC", "STSong", "Noto Serif TC", "PMingLiU", Georgia, serif;
+  --sans: "Helvetica Neue", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+}
+:root[lang^="zh"] body { line-height: 1.75; }
+:root[lang^="zh"] :is(.headline-en, .about-title, .discover-title, .must-title, .spot-name, .sheet-name, .work-name, .hall-name, .discover-or) { letter-spacing: 0.04em; line-height: 1.3; }
+:root[lang^="zh"] .headline-en { font-size: clamp(38px, 5.6vw, 80px); }
+:root[lang^="zh"] :is(.about-title, .discover-title) { font-size: clamp(32px, 4.4vw, 58px); }
+:root[lang^="zh"] :is(.about-why, .step > p, .discover-sub, .spot-line, .work-line, .famous-two p) { line-height: 1.85; }
+/* Chinese has no italics: a slanted 宋體 only looks broken */
+:root[lang^="zh"] .map-note { font-style: normal; }
+:root[lang^="zh"] .caption em { font-style: normal; line-height: 1.7; }
+/* never break a phrase badly: keep punctuation where Chinese readers expect it */
+:root[lang^="zh"] body { line-break: strict; }
+
+/* headings and small print break between phrases, and never leave a word or two alone */
+.ph { display: inline-block; }
+:root[lang^="zh"] :is(.credit, .about-limits, .about-why, .sheet-check, .map-note, .route-rough) { text-wrap: pretty; }
+
+/* on the scrolls the Chinese line has the paper to itself: large enough to fill it */
+:root[lang^="zh"] .intro-line { font-size: clamp(16px, 2.5vh, 21px); line-height: 1.9; }
+:root[lang^="zh"] .hand-words .intro-line { max-width: 22em; }
+
+/* the English name, small under the Chinese one */
+:root[lang^="zh"] :is(.spot-zh, .work-zh, .hall-zh, .must-title-zh, .sheet-zh, .stop-zh, .pick-zh, .caption span) { font-family: var(--sans); letter-spacing: 0.01em; line-height: 1.4; }
+:root[lang^="zh"] :is(.spot-zh, .sheet-zh) { font-size: 15px; }
+:root[lang^="zh"] :is(.work-zh, .hall-zh, .must-title-zh) { font-size: 14px; }
+
+/* words that had an English one beside them now stand alone */
+:root[lang^="zh"] .discover-or [lang] { margin-left: 0; color: inherit; font-size: 1em; }
+:root[lang^="zh"] .discover-ideas button [lang] { margin-left: 0; color: inherit; opacity: 1; font-family: var(--sans); }
+
+/* on a phone the name fits on one line; narrower, it would break after every character */
+:root[lang^="zh"] .topnav-name { width: auto; white-space: nowrap; letter-spacing: 0.04em; }

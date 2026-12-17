@@ -1,6 +1,6 @@
 // node tests/entrance.test.js — the intro never leaves an empty screen
 const assert = require("assert");
-const { frameAt, STILL_FRAME, ROLL_END, LIFT_END, ZOOM_FROM } = require("../js/intro.js");
+const { frameAt, wantOpen, SETTLED, STILL_FRAME, ROLL_END, LIFT_END, ZOOM_FROM } = require("../js/intro.js");
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; };
@@ -74,6 +74,26 @@ test("reduced motion: the scroll is open and the gallery already settled, togeth
 test("the scroll no longer asks how long you have", () => {
   const html = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
   assert.ok(!/data-time=/.test(html));
+});
+
+// the opening plays by itself; on an 800px screen:
+test("it stops where everything has arrived", () => {
+  const f = frameAt(SETTLED);
+  for (const k of ["show", "head", "headZh", "front", "zoom", "gone"]) assert.ok(Math.abs(f[k] - 1) < 1e-9, k);
+  assert.ok(f.hidden);
+});
+test("a small scroll down opens it; a pixel or two doesn't", () => {
+  assert.strictEqual(wantOpen(false, 2, 0, 800), false);
+  assert.strictEqual(wantOpen(false, 20, 0, 800), true);
+});
+test("it stays open as you scroll about, and plays back only near the top", () => {
+  assert.strictEqual(wantOpen(true, 400, 900, 800), true);
+  assert.strictEqual(wantOpen(true, 100, 60, 800), true, "going down never plays it back");
+  assert.strictEqual(wantOpen(true, 100, 400, 800), false);
+});
+test("once it's playing back, going on up doesn't open it again", () => {
+  assert.strictEqual(wantOpen(false, 60, 100, 800), false);
+  assert.strictEqual(wantOpen(false, 0, 60, 800), false);
 });
 
 console.log(`entrance: ${passed} passed`);

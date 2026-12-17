@@ -33,7 +33,7 @@
     wine: "wine drink drinking alcohol cup cups", food: "food eat eating feast grain cooking",
     water: "water wash washing basin", music: "music musical bell bells sound instrument",
     people: "people person figure figures woman women lady ladies man men dancer dancers",
-    sports: "sport sports polo game games", emperor: "emperor emperors imperial court qianlong yongzheng",
+    sports: "sport sports polo game games", emperor: "emperor emperors imperial court",
     royal: "royal king kings",
     gold: "gold golden gilt gilded", silver: "silver", turquoise: "turquoise inlay",
     blue: "blue sky", green: "green celadon", red: "red", white: "white", black: "black", yellow: "yellow",
@@ -54,10 +54,10 @@
   const ZH = {
     bronze: "青銅 銅器 銅", jade: "玉器 玉", ceramics: "陶瓷 瓷器 陶器 瓷 陶 窯 瓶 碗", crafts: "珍玩 工藝",
     animal: "動物", dragon: "龍", phoenix: "鳳", bird: "鳥 鷹", duck: "鴨", elephant: "大象 象",
-    horse: "馬", monkey: "猴", deer: "鹿", fish: "魚", beast: "神獸 獸", ram: "羊", buffalo: "牛", chicken: "雞",
+    horse: "馬", monkey: "猴", deer: "鹿", fish: "金魚 魚", beast: "神獸 獸", ram: "羊", buffalo: "牛", chicken: "雞",
     tiny: "小巧 迷你 精巧 小", huge: "巨大 大型 大", writing: "銘文 文字 字",
     wine: "酒", food: "食物 吃", water: "水", music: "音樂 鐘", people: "人物 仕女 人",
-    sports: "運動 馬球", emperor: "皇帝 皇家 宮廷 乾隆 雍正", gold: "黃金 金", silver: "銀",
+    sports: "運動 馬球", emperor: "皇帝 皇家 宮廷", gold: "黃金 金", silver: "銀",
     turquoise: "綠松石", blue: "藍 青花", green: "綠 青瓷", red: "紅", white: "白", black: "黑", yellow: "黃",
     trick: "機關 秘密 祕密 轉", kids: "小孩 兒童 孩子 可愛 好玩", famous: "國寶 有名 必看 名品",
     ancient: "史前 新石器 古老 最早", ritual: "祭祀 禮器", weapon: "武器 兵器", measure: "度量 科學 量",
@@ -66,21 +66,62 @@
     tea: "茶", flower: "花", mirror: "鏡"
   };
 
+  /*
+    Dynasties, from each piece's own date rather than hand-picked tags:
+    [tag, how its date says it, the words for it]. 春秋 and 戰國 are the
+    later part of the Zhou, so 周 finds them too.
+  */
+  const ERAS = [
+    ["neolithic", /neolithic|(hongshan|liangzhu|longshan) culture/i, "hongshan liangzhu longshan", "紅山 良渚 龍山"],
+    ["shang", /\bshang\b/i, "shang", "商朝 商代 商"],
+    ["zhou", /\bzhou\b|spring and autumn|warring states/i, "zhou chou", "周朝 周代 西周 東周 周"],
+    ["autumn", /spring and autumn/i, "", "春秋"],
+    ["warring", /warring states/i, "warring", "戰國"],
+    ["qin", /\bqin\b/i, "qin", "秦朝 秦代 秦"],
+    ["han", /\bhan\b/i, "han", "漢朝 漢代 西漢 東漢 漢"],
+    ["xin", /\bxin\b/i, "xin", "新莽"],
+    ["tang", /\btang\b/i, "tang", "唐朝 唐代 唐"],
+    ["five", /five dynasties/i, "", "五代"],
+    ["song", /\bsong\b/i, "song sung", "宋朝 宋代 北宋 南宋 宋"],
+    ["yuan", /\byuan\b/i, "yuan", "元朝 元代 元"],
+    ["ming", /\bming\b/i, "ming", "明朝 明代 明"],
+    ["qing", /\bqing\b/i, "qing ching", "清朝 清代 清"]
+  ];
+  const eraTag = era => `era:${era}`;
+  const eraCache = new WeakMap();
+  // a piece's hand-picked tags, and the dynasties its date names
+  function tagsOf(p) {
+    if (!eraCache.has(p)) {
+      eraCache.set(p, [...p.tags, ...ERAS.filter(([, date]) => date.test(p.date || "")).map(([era]) => eraTag(era))]);
+    }
+    return eraCache.get(p);
+  }
+
   // a broad tag also matches the narrower ones under it: "animals" finds the dragons and ducks too
   const BROADER = {
     animal: ["dragon", "phoenix", "bird", "duck", "elephant", "horse", "monkey", "deer", "fish", "beast", "ram", "buffalo", "chicken"],
     bird: ["phoenix", "duck", "chicken"]
   };
-  const has = (p, tag) => p.tags.includes(tag) || (BROADER[tag] || []).some(t => p.tags.includes(t));
+  const has = (p, tag) => tagsOf(p).includes(tag) || (BROADER[tag] || []).some(t => p.tags.includes(t));
 
   // words that carry no meaning here ("show me things for kids" → kids)
-  const STOP = new Set("a an the of for and or with to in on at me my i we want see show find look looking some something things thing stuff objects object pieces piece like about from that this is are any all".split(" "));
+  const STOP = new Set("a an the of for and or with to in on at me my i we want see show find look looking some something things thing stuff objects object pieces piece like about from that this is are any all dynasty dynasties period era reign century".split(" "));
 
   const WORD_TAG = new Map();
   Object.entries(WORDS).forEach(([tag, list]) => list.split(" ").forEach(w => WORD_TAG.set(w, tag)));
+  ERAS.forEach(([era, , words]) => words.split(" ").filter(Boolean).forEach(w => WORD_TAG.set(w, eraTag(era))));
   const ZH_KEYS = Object.entries(ZH)
     .flatMap(([tag, list]) => list.split(" ").map(w => [w, tag]))
+    .concat(ERAS.flatMap(([era, , , words]) => words.split(" ").map(w => [w, eraTag(era)])))
     .sort((a, b) => b[0].length - a[0].length);
+  const ZH_ONE = new Map(ZH_KEYS.filter(([w]) => w.length === 1));
+  // Chinese words that carry no meaning here (我想看有龍的 → 龍)
+  const ZH_STOP = /我們|我|想|看|找|給|有|的|和|與|跟|什麼|東西|文物/g;
+  // names this guide can't answer with pieces: they get a note (outOfScope), not a search for 白, 肉 or "stone"
+  const NOT_HERE = /翠玉白菜|白菜|肉形石|\bjadeite cabbages?\b|\bmeat-shaped stones?\b|\bcabbages?\b/g;
+  const MAX_QUERY = 120;     // as long as the search box allows
+  // words of one or two letters count only if a piece is called that: "ru", "ge"
+  const NAME_WORDS = new Set(COLLECTION.flatMap(p => `${p.name} ${p.label || ""}`.toLowerCase().split(/[^a-z]+/)).filter(w => w.length === 2));
 
   // fold simple English plurals and endings: "carvings" → "carving", "dragons" → "dragon"
   function stems(word) {
@@ -91,27 +132,41 @@
     return out;
   }
 
-  // the query, as the tags it names and the leftover words to look for in names
-  function parse(query) {
-    const tags = new Set();
-    const loose = [];
-    let rest = String(query || "").toLowerCase().slice(0, 120);
+  // the query, as a list of terms. Each is { word, tags, loose }: the tags it
+  // names (all of them, for a Chinese run like 白瓷), and whether to look for
+  // the word itself in the pieces' own text.
+  function termsOf(query) {
+    const terms = [];
+    let rest = String(query || "").toLowerCase().slice(0, MAX_QUERY).replace(NOT_HERE, " ");
 
-    // Chinese first: take out each known word, longest first
+    // Chinese first: take out each known word of two characters or more, longest first
     for (const [w, tag] of ZH_KEYS) {
-      if (rest.includes(w)) { tags.add(tag); rest = rest.split(w).join(" "); }
+      if (w.length > 1 && rest.includes(w)) { terms.push({ word: w, tags: [tag] }); rest = rest.split(w).join(" "); }
     }
-    // any Chinese left over is looked for in the pieces' Chinese names
-    (rest.match(/[㐀-鿿]+/g) || []).forEach(z => loose.push(z));
+    // What's left is kept whole. One character's meaning only counts when every
+    // character in the run has one: 白瓷 is white and ceramics, but 水墨 isn't water.
+    (rest.replace(ZH_STOP, " ").match(/[㐀-鿿]+/g) || []).forEach(run => {
+      const tags = [...run].map(c => ZH_ONE.get(c));
+      terms.push({ word: run, tags: tags.every(Boolean) ? [...new Set(tags)] : [], loose: true });
+    });
     rest = rest.replace(/[㐀-鿿]+/g, " ");
 
     rest.split(/[^a-z-]+/).filter(Boolean).forEach(word => {
       if (STOP.has(word)) return;
       const tag = stems(word).map(s => WORD_TAG.get(s)).find(Boolean);
-      if (tag) tags.add(tag);
-      else if (word.length > 2) loose.push(word);
+      if (tag) terms.push({ word, tags: [tag] });
+      else if (word.length > 2 || NAME_WORDS.has(word)) terms.push({ word, tags: [], loose: true });
     });
-    return { tags: [...tags], loose };
+    return terms;
+  }
+
+  // the same, as the tags it names and the words left over
+  function parse(query) {
+    const terms = termsOf(query);
+    return {
+      tags: [...new Set(terms.flatMap(t => t.tags))],
+      loose: terms.filter(t => !t.tags.length).map(t => t.word)
+    };
   }
 
   // edit distance, for "did you mean" when nothing matches
@@ -143,32 +198,50 @@
     return [...found].slice(0, 4);
   }
 
+  // whether a text has this word: a whole word in English ("ming" isn't in "swimming"), anywhere in Chinese
+  const escaped = w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const says = (text, word) => (/[a-z]/.test(word)
+    ? stems(word).some(s => new RegExp(`\\b${escaped(s)}\\b`).test(text))
+    : text.includes(word));
+
+  const SCORE = { TAG: 3.5, UNDER: 3, NAME: 2, TEXT: 1, FAMOUS: 0.5 };
+
+  // how well one piece answers one term; 0 if it doesn't
+  function scoreTerm(p, term) {
+    let score = 0;
+    // the tag itself counts a little more than a narrower one under it
+    if (term.tags.length && term.tags.every(t => has(p, t))) {
+      score += term.tags.reduce((sum, t) => sum + (tagsOf(p).includes(t) ? SCORE.TAG : SCORE.UNDER), 0);
+    }
+    if (says(`${p.name} ${p.label || ""} ${p.zh}`.toLowerCase(), term.word)) score += SCORE.NAME;
+    // a single Chinese character turns up in unrelated words (周 in 周圍), so it's only looked for in names
+    else if (term.loose && term.word.length > 1 && says(`${p.date} ${p.dateZh} ${p.line} ${p.lineZh}`.toLowerCase(), term.word)) score += SCORE.TEXT;
+    return score;
+  }
+
   /*
-    Search the collection. Each piece scores 3 per tag it has (3.5 for the tag itself rather than one under it), 2 per loose
-    word in its name and 1 per loose word in its first line; with several
-    tags, a piece must have at least one. Famous pieces win ties.
-    Returns { pieces, tags, suggestions }.
+    Search the collection. Pieces that answer every word you typed come
+    first, then the ones that answer some of them; among those, the best
+    score (a tag, then a word in the name, then one in its first line or
+    date). Famous pieces win ties. Returns { pieces, tags, suggestions }.
   */
   function search(query, collection) {
     const items = collection || COLLECTION;
-    const { tags, loose } = parse(query);
-    if (!tags.length && !loose.length) return { pieces: [], tags, suggestions: [] };
-    const scored = items.map(p => {
-      let score = 0;
-      // the tag itself counts a little more than a narrower one under it
-      tags.forEach(t => { if (p.tags.includes(t)) score += 3.5; else if (has(p, t)) score += 3; });
-      const name = `${p.name} ${p.zh}`.toLowerCase();
-      const line = `${p.line} ${p.lineZh}`.toLowerCase();
-      loose.forEach(w => {
-        if (name.includes(w)) score += 2;
-        else if (line.includes(w)) score += 1;
-      });
-      if (score && p.tags.includes("famous")) score += 0.5;
-      return { p, score };
-    }).filter(s => s.score > 0);
-    scored.sort((a, b) => b.score - a.score);
-    const pieces = scored.map(s => s.p);
-    return { pieces, tags, suggestions: pieces.length ? [] : nearby(loose) };
+    const terms = termsOf(query);
+    const tags = [...new Set(terms.flatMap(t => t.tags))];
+    const rank = list => items.map(p => {
+      const scores = list.map(t => scoreTerm(p, t));
+      return {
+        p,
+        answered: scores.filter(Boolean).length,
+        score: scores.reduce((a, b) => a + b, 0) + (p.tags.includes("famous") ? SCORE.FAMOUS : 0)
+      };
+    }).filter(s => s.answered).sort((a, b) => b.answered - a.answered || b.score - a.score);
+    // nothing has every meaning in a Chinese run (明清: no piece is both), so take them one at a time
+    const apart = terms.flatMap(t => (t.tags.length > 1 ? t.tags.map(tag => ({ word: t.word, tags: [tag] })) : [t]));
+    const found = rank(terms);
+    const pieces = (found.length ? found : rank(apart)).map(s => s.p);
+    return { pieces, tags, suggestions: pieces.length ? [] : nearby(terms.map(t => t.word)) };
   }
 
   /*
@@ -203,6 +276,7 @@
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.Discover = api;
   if (typeof document === "undefined") return;
+  const L = root.WanderLang;   // English or Chinese
 
   // ---- the page ----
 
@@ -214,6 +288,7 @@
   if (!form || !input || !wall || !status) return;
 
   const SURPRISE_COUNT = 7;
+  const FIRST_SHOWN = 12;   // results shown at first; "Show all" brings the rest
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -228,55 +303,97 @@
     fig.dataset.piece = p.id;
     fig.style.setProperty("--i", String(i));
     const frame = el("div", "work-frame");
-    frame.append(...root.WanderPhoto.framed(p, `${p.name} (${p.zh})`));
+    frame.append(...root.WanderPhoto.framed(p, L.t(`${p.name} (${p.zh})`, p.zh)));
 
     const label = el("figcaption", "work-label");
-    const where = el("p", "work-where", `${p.floor}F · Room ${p.room}`);
-    where.append(el("span", "work-ex", ` · ${p.ex}`));
+    const where = el("p", "work-where", L.where(p.floor, p.room));
+    where.append(el("span", "work-ex", ` · ${L.t(p.ex, p.exZh)}`));
     const visit = root.WanderVisit;
     // a name two pieces share gets what's carved on it (or its date), small, so the two can be told apart
-    const name = el("h3", "work-name", p.name);
-    if (visit && visit.name(p) !== p.name) name.append(el("span", "work-name-date", p.twin || p.date));
-    const zh = el("p", "work-zh", p.zh);
-    zh.lang = "zh-Hant";
-    const date = el("p", "work-date", p.date);
-    const line = el("p", "work-line", p.line);
-    label.append(where, name, zh, date, line);
+    const names = L.names(p);
+    const name = el("h2", "work-name", names.main);
+    if (visit && visit.name(p) !== names.main) name.append(el("span", "work-name-date", visit.twin(p)));
+    const sub = el("p", "work-zh", names.sub);
+    sub.lang = names.subLang;
+    const date = el("p", "work-date", L.t(p.date, p.dateZh));
+    const line = el("p", "work-line", L.t(p.line, p.lineZh));
+    label.append(where, name, sub, date, line);
     const act = el("div", "work-act");
     if (visit) act.append(visit.wantButton(p, "work-want"));
-    const about = el("button", "work-about", "About");
+    const about = el("button", "work-about", L.t("About", "介紹"));
     about.type = "button";
     about.dataset.about = p.id;
-    about.setAttribute("aria-label", `About ${p.name}`);
+    about.setAttribute("aria-label", L.t(`About ${p.name}`, `介紹：${visit ? visit.name(p) : p.zh}`));
     act.append(about);
     label.append(act);
     fig.append(frame, label);
     return fig;
   }
 
-  function show(pieces, message) {
-    wall.replaceChildren(...pieces.map(card));
+  function hang() {
     wall.classList.remove("hung");
     // let the browser lay them out, then hang them (the CSS staggers each one in)
     requestAnimationFrame(() => requestAnimationFrame(() => wall.classList.add("hung")));
+  }
+
+  function show(pieces, message) {
+    wall.replaceChildren(...pieces.map(card));
+    hang();
     status.textContent = message;
+  }
+
+  // the first FIRST_SHOWN results, and a button for the rest
+  function showResults(pieces, q) {
+    const n = pieces.length;
+    const all = L.t(`${L.pieces(n)} for “${q}”.`, `「${q}」共有${n}件。`);
+    if (n <= FIRST_SHOWN) { show(pieces, all); return; }
+    show(pieces.slice(0, FIRST_SHOWN), L.t(`${n} pieces for “${q}”, showing the first ${FIRST_SHOWN}.`, `「${q}」共有${n}件，先顯示前${FIRST_SHOWN}件。`));
+    const more = el("button", "chip-inline discover-more", L.t(`Show all ${n}`, `顯示全部${n}件`));
+    more.type = "button";
+    more.addEventListener("click", () => {
+      const rest = pieces.slice(FIRST_SHOWN).map((p, i) => card(p, i));
+      rest.forEach(f => f.classList.add("unhung"));
+      more.replaceWith(...rest);
+      status.textContent = all;
+      requestAnimationFrame(() => requestAnimationFrame(() => rest.forEach(f => f.classList.remove("unhung"))));
+      // keep your place: the first new piece takes the focus
+      const first = rest[0].querySelector("button");
+      if (first) first.focus({ preventScroll: true });
+    });
+    wall.append(more);
   }
 
   function suggest(words) {
     const box = el("div", "discover-none");
     if (words.length) {
-      const p = el("p", "", "Did you mean ");
+      const p = el("p", "", L.t("Did you mean ", "你是不是要找："));
       words.forEach((w, i) => {
         const b = el("button", "chip-inline", w);
         b.type = "button";
-        b.addEventListener("click", () => run(w));
-        p.append(b, document.createTextNode(i < words.length - 1 ? ", " : "?"));
+        b.addEventListener("click", () => runFromHere(w));
+        p.append(b, document.createTextNode(i < words.length - 1 ? L.t(", ", "、") : L.t("?", "？")));
       });
       box.append(p);
     } else {
-      box.append(el("p", "", "Try jade, dragons or tiny things."));
+      box.append(el("p", "", L.t("Try jade, dragons or tiny things.", "試試看「玉」、「龍」或「小巧」。")));
     }
     wall.replaceChildren(box);
+  }
+
+  // bring the results into view, unless they're already on screen
+  function reveal() {
+    const top = status.getBoundingClientRect().top;
+    if (top > window.innerHeight * 0.6 || top < 0) {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      status.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    }
+  }
+  // a search started by a button inside the results: that button is gone, so the new count takes the focus
+  function runFromHere(q) {
+    run(q);
+    status.tabIndex = -1;
+    status.focus({ preventScroll: true });
+    reveal();
   }
 
   // ---- honest answers for what this guide doesn't cover ----
@@ -290,20 +407,20 @@
     if (!famousAside) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     famousAside.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
-    const head = famousAside.querySelector("h3");
+    const head = famousAside.querySelector("h2");
     if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
   }
 
   const NOTES = {
     famous: {
-      text: "The Jadeite Cabbage and the Meat-shaped Stone aren't among this guide's photos, but there's a note about them below.",
-      action: "Read about the two everyone asks about ↓",
+      text: L.t("The Jadeite Cabbage and the Meat-shaped Stone aren't among this guide's pieces, but there's a note about them below.", "這份導覽沒有收錄翠玉白菜和肉形石，不過下面有它們的說明。"),
+      action: L.t("Read about the two everyone asks about ↓", "看看這兩件在哪裡 ↓"),
       go: goToFamous
     },
     paintings: {
-      text: "Paintings and calligraphy aren't in this guide. It covers the four permanent galleries of objects: bronzes, jade, ceramics and curios.",
-      action: "See pieces with writing cast or carved in them",
-      go: () => run("inscriptions")
+      text: L.t("Paintings and calligraphy aren't in this guide. It covers four of the permanent galleries: bronzes, jade, ceramics and curios.", "這份導覽沒有收錄書畫，只介紹四個常設展：銅器、玉器、陶瓷和珍玩。"),
+      action: L.t("See pieces with writing cast or carved in them", "看看有銘文的文物"),
+      go: () => runFromHere(L.t("inscriptions", "銘文"))
     }
   };
 
@@ -326,25 +443,37 @@
     input.value = query;
     const q = query.trim();
     setNote(null);
-    if (!q) { status.textContent = "Type something you're curious about."; return; }
+    if (!q) { status.textContent = L.t("Type something you're curious about.", "輸入你想找的東西。"); return; }
     const scope = outOfScope(q);
     const { pieces, suggestions } = search(q);
     setNote(scope);
     if (!pieces.length && scope) {
       wall.replaceChildren();
-      status.textContent = scope === "famous" ? `About “${q}”` : `“${q}” isn't in this guide.`;
+      status.textContent = scope === "famous"
+        ? L.t(`About “${q}”`, `關於「${q}」`)
+        : L.t(`“${q}” isn't in this guide.`, `這份導覽沒有收錄「${q}」。`);
       return;
     }
     if (!pieces.length) {
       suggest(suggestions);
-      status.textContent = `Nothing found for “${q}”.`;
+      status.textContent = L.t(`Nothing found for “${q}”.`, `找不到「${q}」。`);
       return;
     }
-    const n = pieces.length;
-    show(pieces.slice(0, 12), `${n} ${n === 1 ? "piece" : "pieces"} for “${q}”${n > 12 ? ", showing the first 12" : ""}.`);
+    showResults(pieces, q);
   }
 
-  form.addEventListener("submit", e => { e.preventDefault(); run(input.value); });
+  // a sentence with an end date (data-until, Taipei time) goes once that day is over
+  document.querySelectorAll("[data-until]").forEach(node => {
+    if (Date.now() >= Date.parse(`${node.dataset.until}T24:00:00+08:00`)) node.remove();
+  });
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    run(input.value);
+    // on a phone the keyboard covers the results: put it away
+    if (window.matchMedia("(pointer: coarse)").matches) input.blur();
+    reveal();
+  });
   if (chips) {
     const ideas = [...chips.querySelectorAll("button[data-q]")];
     // the chosen idea stays lit; typing a search clears it
@@ -352,22 +481,13 @@
     lightIdea = pick;
     input.addEventListener("input", () => pick(null));
 
-    // bring the results into view, unless they're already on screen
-    const reveal = () => {
-      const top = status.getBoundingClientRect().top;
-      if (top > window.innerHeight * 0.6 || top < 0) {
-        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        status.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
-      }
-    };
-
     chips.addEventListener("click", e => {
       const b = e.target.closest("button[data-q]");
       if (!b) return;
       if (b.dataset.q === "*") {
         input.value = "";
         setNote(null);
-        show(surprise(SURPRISE_COUNT), `${SURPRISE_COUNT} pieces, picked at random.`);
+        show(surprise(SURPRISE_COUNT), L.t(`${SURPRISE_COUNT} pieces, picked at random.`, `隨機挑選${SURPRISE_COUNT}件。`));
       } else run(b.dataset.q);
       pick(b);   // after run(), which puts every idea out first
       reveal();

@@ -1,0 +1,90 @@
+/*
+  The small movements between things (js/glide.js): pictures that travel to
+  where they end up, panels that leave as gently as they arrive, and the
+  page coming up as you reach it. One curve for all of it (--ease), short,
+  and never in the way: you can press the next thing at any point.
+  With reduced motion, css/style.css turns all of this off.
+*/
+
+/* a picture on its way somewhere */
+.flying { position: fixed; z-index: 60; pointer-events: none; }
+.flying-what { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); will-change: transform; }
+img.flying-what { object-fit: cover; }
+.away { visibility: hidden; }        /* its place is kept until it lands */
+
+/* ---- the tray catches what you picked ---- */
+.tray-thumb.caught { animation: caught 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: calc(var(--n, 0) * 60ms); }
+@keyframes caught { from { transform: scale(0.5); } }
+#nav-visit-count.bump { animation: bump 420ms var(--ease); }
+@keyframes bump { 35% { transform: scale(1.35); } }
+
+/* ---- things come up as you reach them ---- */
+.rise-wait { opacity: 0; }
+.risen { animation: rise 800ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 110ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+
+/* the three steps on the front page each do, once, what they describe */
+.step.rise-wait, .step.risen { --at: calc(var(--i, 0) * 110ms + 260ms); }
+/* look: the two behind slide out from under the one in front */
+.step.risen .step-look img:nth-child(1) { animation: fan 900ms var(--at) var(--ease) backwards; --from: 60%; }
+.step.risen .step-look img:nth-child(2) { animation: fan 900ms var(--at) var(--ease) backwards; --from: -60%; }
+@keyframes fan { from { transform: translateX(var(--from)); } }
+/* pick: the button is pressed into place */
+.step.risen .step-pill { animation: caught 480ms calc(var(--at) + 260ms) cubic-bezier(0.34, 1.56, 0.64, 1) backwards, fade 160ms calc(var(--at) + 260ms) backwards; }
+/* walk: the stops are filled in, one after the other */
+.step.risen .step-walk p { animation: fade 400ms calc(var(--at) + var(--n, 0) * 200ms) backwards; }
+.step.risen .step-walk p:nth-child(2) { --n: 1; }
+.step.risen .step-walk p:nth-child(3) { --n: 2; }
+.step.risen .step-walk b { animation: stamp 380ms calc(var(--at) + var(--n, 0) * 200ms) var(--ease) backwards; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.7) rotate(-8deg); } }
+
+/* the wall in an open gallery hangs room by room as you get to it */
+.pick-room.risen { animation: none; }
+.pick-room.risen .pick-item { animation: rise 600ms var(--ease) backwards; animation-delay: min(calc(var(--n, 0) * 45ms), 400ms); }
+
+/* opening a gallery: its heading and the numbered row come up with the first piece */
+.must-head, .spot-picker { animation: fade 600ms var(--ease) backwards; }
+
+/* ---- the panels ---- */
+
+/* the words settle in after the panel; the photo is already on its way */
+.sheet[data-turn="open"] .sheet-body > * { animation: settle 520ms var(--ease) backwards; animation-delay: calc(80ms + var(--n, 0) * 32ms); }
+.sheet[data-turn="step"] .sheet-body > :not(.sheet-steps, .sheet-indie) { animation: turn 440ms var(--ease) backwards; }
+.sheet[data-turn="words"] .sheet-story { animation: fade 360ms ease-out backwards; }
+@keyframes settle { from { opacity: 0; transform: translateY(12px); } }
+@keyframes turn { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 22px)); } }
+/* a photo flying up into the panel: the panel only fades, so the photo's place doesn't move */
+.sheet[open][data-from="picture"] { animation-name: fade; }
+.sheet .flying { z-index: 2; }           /* under the close button */
+/* stepping to the next piece: the last photo melts into the new one */
+.sheet-ghost { position: absolute; inset: 0; z-index: 2; background: #0f0b08; transition: opacity 380ms ease-out; }
+.sheet-ghost.gone { opacity: 0; }
+
+.route[data-turn="open"] .stop { animation: settle 480ms var(--ease) backwards; animation-delay: min(calc(100ms + var(--n, 0) * 40ms), 600ms); }
+.route[data-turn="open"] .map-seals .seal { animation: stamp 340ms var(--ease) backwards; animation-delay: min(calc(160ms + var(--n, 0) * 50ms), 900ms); }
+/* ticking a stop: its seal is pressed down, like a stamp */
+.stop-tick .seal.stamped { animation: stamp 320ms var(--ease); }
+
+.sheet::backdrop, .route::backdrop { animation: fade 280ms ease-out; }
+
+/* Leaving: the panel and the dimming fade, where the browser can keep a
+   closed dialog on top while it does. Elsewhere it simply closes. */
+@supports (overlay: auto) {
+  .sheet, .route, .sheet::backdrop, .route::backdrop {
+    opacity: 0;
+    transition: opacity 200ms ease-in, transform 200ms ease-in, overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+  .sheet, .route { transform: translateY(10px); }
+  .sheet[open], .route[open] { opacity: 1; transform: none; }
+  .sheet[open]::backdrop, .route[open]::backdrop { opacity: 1; }
+  /* on its way out it's already out of your way */
+  .sheet:not([open]), .route:not([open]), .sheet:not([open])::backdrop, .route:not([open])::backdrop { pointer-events: none; }
+}
+
+/* changing language: the page dims, then comes back in the other one */
+.changing-language body { opacity: 0; transition: opacity 140ms ease-in; }
+
+@media print {
+  .rise-wait { opacity: 1; }
+}

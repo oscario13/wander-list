@@ -1,9 +1,9 @@
 /*
   Wander List, version 2. A museum at night: deep ink walls, one warm
   spotlight, the pieces in their photographs glowing out of the dark, and
-  a cinnabar seal for the name. For now, one scene: the introduction on a
+  a cinnabar seal for the name. The opening: the introduction on a
   hanging scroll (css/scroll.css), and behind it the gallery, with the
-  pieces turning in a ring.
+  pieces turning in a ring. Shared by both pages.
 */
 :root {
   --ink: #0e0c0a;
@@ -24,6 +24,9 @@
 html { background: var(--ink); color-scheme: dark; }
 body { margin: 0; background: var(--ink); color: var(--paper); font: 400 16px/1.6 var(--sans); overflow-x: hidden; }
 [lang="zh-Hant"] { font-family: var(--display-zh); }
+
+/* words written in pairs: only the page's language shows (js/lang.js) */
+:root:not([lang^="zh"]) [data-l="zh"], :root[lang^="zh"] [data-l="en"] { display: none !important; }
 
 /* ---- the gallery: behind the hanging scroll (css/scroll.css) ---- */
 
@@ -47,13 +50,14 @@ body { margin: 0; background: var(--ink); color: var(--paper); font: 400 16px/1.
 
 .headline { position: relative; z-index: 2; margin: 0; text-align: center; pointer-events: none; }
 /* both lines rise in with the scroll (js/intro.js sets --head and --head-zh) */
-.headline-en { display: block; opacity: var(--head); transform: translateY(calc((1 - var(--head)) * 34px)); }
-.headline-zh { display: block; opacity: var(--head-zh); transform: translateY(calc((1 - var(--head-zh)) * 22px)); }
+.headline-en { display: block; opacity: calc(var(--head) * (1 - var(--through, 0) * 2.2)); transform: translateY(calc((1 - var(--head)) * 34px - var(--through, 0) * 60px)); }
+.headline-zh { display: block; opacity: calc(var(--head-zh) * (1 - var(--through, 0) * 2.2)); transform: translateY(calc((1 - var(--head-zh)) * 22px - var(--through, 0) * 48px)); }
 .headline-en { font: 400 clamp(40px, 6.6vw, 96px)/1 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
 .headline-zh { margin-top: 14px; color: var(--gold); font-size: clamp(16px, 1.8vw, 22px); letter-spacing: 0.5em; padding-left: 0.5em; }
 
-/* the ring of pieces, in 3D */
+/* the ring of pieces, in 3D. Scrolling on passes through it (js/ring.js sets --through) */
 .viewport {
+  opacity: calc(1 - (var(--through, 0) - 0.55) * 2.4);
   position: relative;
   z-index: 1;
   width: 100%;
@@ -130,8 +134,11 @@ body { margin: 0; background: var(--ink); color: var(--paper); font: 400 16px/1.
   pointer-events: none;
 }
 
-/* the name and the hint arrive once the ring is sharp (js/intro.js sets --front on the gallery) */
-.caption, .drag-hint { opacity: var(--front, 1); }
+/* said by a screen reader, not shown */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the name and the buttons arrive once the ring is sharp (js/intro.js sets --front on the gallery) */
+.caption, .ring-controls { opacity: calc(var(--front, 1) * (1 - var(--through, 0) * 2.2)); }
 .caption { position: relative; z-index: 2; display: grid; justify-items: center; gap: 4px; min-height: 110px; margin: 0; text-align: center; }
 .caption strong { font: 400 clamp(22px, 2.4vw, 30px)/1.2 var(--display); }
 .caption span { color: var(--gold); letter-spacing: 0.15em; }
@@ -143,8 +150,14 @@ body { margin: 0; background: var(--ink); color: var(--paper); font: 400 16px/1.
 .caption.swap > :nth-child(3) { animation-delay: 120ms; }
 .caption.swap > :nth-child(4) { animation-delay: 180ms; }
 @keyframes caption-in { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
-.drag-hint { position: relative; z-index: 2; margin: 10px 0 0; color: var(--muted); font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; }
-body.turned .drag-hint { opacity: 0; transition: opacity 600ms; }
+/* back, pause, forward (js/ring.js) */
+.ring-controls { position: relative; z-index: 2; display: flex; justify-content: center; gap: 6px; }
+.ring-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--paper-2); background: none; border: 0; border-radius: 50%; font: 400 18px/1 var(--sans); cursor: pointer; transition: color 200ms, background 200ms; }
+.ring-btn:hover { color: var(--gold); background: rgba(201, 164, 92, 0.12); }
+.ring-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+/* two bars while it turns, a triangle while it's paused: drawn, so no phone swaps in an emoji */
+.ring-btn:nth-child(2) span { width: 10px; height: 13px; background: linear-gradient(to right, currentColor 3px, transparent 3px 7px, currentColor 7px); }
+.ring-btn.paused span { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
@@ -153,35 +166,63 @@ body.turned .drag-hint { opacity: 0; transition: opacity 600ms; }
   .headline-en { font-size: 40px; }
 }
 
+/* short screens (small phones, a low laptop window): fewer words, so the name stays clear of the ring */
+@media (max-height: 680px) {
+  .stage { min-height: 0; }
+  .viewport { min-height: 170px; }
+  .headline-en { font-size: clamp(26px, 6.4vh, 40px); }
+  .headline-zh { margin-top: 6px; font-size: 14px; }
+  .caption { min-height: 0; gap: 0; }
+  .caption em { display: none; }
+}
+/* a phone on its side: the name alone, and the buttons in one row under the ring */
+@media (max-height: 480px) {
+  .headline, .caption span, .caption small { display: none; }
+  .viewport { min-height: 120px; }
+  .ring-controls { justify-self: end; margin-top: -44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; }
   .headline-en, .headline-zh { transform: none; }
+  /* it never turns by itself here, so there's nothing to pause */
+  .ring-btn:nth-child(2) { display: none; }
 }
 
 /* every photo frame is the same size: the piece sits whole in the middle
-   (object-fit: contain) and a soft, blurred copy of its own photo fills the
-   edges, so wide and tall pieces are never cropped (js/discover.js, js/galleries.js) */
+   (object-fit: contain), and the colours of the photo's own edges carry on
+   to the edges of the frame, so wide and tall pieces are never cropped.
+   --a is the top edge (or the left, for a tall photo), --b the one opposite
+   (js/photo.js) */
 .photo-fill {
   position: absolute;
-  inset: -6%;
-  /* stretched to the frame, so each edge carries on the colour of the
-     photo's own edge and there's no seam where the photo ends */
-  background: center / 100% 100% no-repeat;
-  filter: blur(18px);
+  inset: 0;
+  background:
+    linear-gradient(to right, var(--a, transparent, transparent)) top / 100% 50% no-repeat,
+    linear-gradient(to right, var(--b, transparent, transparent)) bottom / 100% 50% no-repeat;
   pointer-events: none;
+}
+.photo-fill.tall {
+  background:
+    linear-gradient(to bottom, var(--a, transparent, transparent)) left / 50% 100% no-repeat,
+    linear-gradient(to bottom, var(--b, transparent, transparent)) right / 50% 100% no-repeat;
 }
 /* the photo's own edges fade softly into the fill (js sets --py / --px to
    where the photo's edges fall inside the square) */
 .photo-fit {
   --py: 0%;
   --px: 0%;
-  --soft: 7%;
+  --soft-y: 7%;
+  --soft-x: 7%;
   -webkit-mask-image:
-    linear-gradient(to bottom, transparent var(--py), #000 calc(var(--py) + var(--soft)), #000 calc(100% - var(--py) - var(--soft)), transparent calc(100% - var(--py))),
-    linear-gradient(to right, transparent var(--px), #000 calc(var(--px) + var(--soft)), #000 calc(100% - var(--px) - var(--soft)), transparent calc(100% - var(--px)));
+    linear-gradient(to bottom, transparent var(--py), #000 calc(var(--py) + var(--soft-y)), #000 calc(100% - var(--py) - var(--soft-y)), transparent calc(100% - var(--py))),
+    linear-gradient(to right, transparent var(--px), #000 calc(var(--px) + var(--soft-x)), #000 calc(100% - var(--px) - var(--soft-x)), transparent calc(100% - var(--px)));
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to bottom, transparent var(--py), #000 calc(var(--py) + var(--soft)), #000 calc(100% - var(--py) - var(--soft)), transparent calc(100% - var(--py))),
-    linear-gradient(to right, transparent var(--px), #000 calc(var(--px) + var(--soft)), #000 calc(100% - var(--px) - var(--soft)), transparent calc(100% - var(--px)));
+    linear-gradient(to bottom, transparent var(--py), #000 calc(var(--py) + var(--soft-y)), #000 calc(100% - var(--py) - var(--soft-y)), transparent calc(100% - var(--py))),
+    linear-gradient(to right, transparent var(--px), #000 calc(var(--px) + var(--soft-x)), #000 calc(100% - var(--px) - var(--soft-x)), transparent calc(100% - var(--px)));
   mask-composite: intersect;
 }
+
+/* the photo credit and the disclaimer, at the foot of both pages */
+.credit { max-width: 60em; margin: clamp(60px, 10vh, 110px) auto 0; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; text-wrap: balance; }

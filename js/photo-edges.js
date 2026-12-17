@@ -1,0 +1,75 @@
+/*
+  The colours along each photo's edges, so the square frames can carry the
+  photo's own background on past where it ends (js/photo.js). Measured once
+  from images/<id>.jpg: three along one long edge, then three along the
+  other: left to right along the top and the bottom for a wide photo, top
+  to bottom down the left and the right for a tall one.
+*/
+(function (root) {
+  const PHOTO_EDGES = {
+    "baby-pillow": "#262626 #2c2c2c #292929 #dcdcdc #e3e3e3 #d6d6d6",
+    "bamboo-monkey-horse": "#6c6c6b #717171 #6a686a #e0e1e4 #e3e3e5 #e2e2e4",
+    "bi-xie": "#272729 #29292b #262628 #e7e5e8 #eae6ea #e4e2e4",
+    "black-stem-cup": "#3d3b3c #7b797a #eceaeb #404040 #787777 #d9d9db",
+    "blue-white-flask": "#3f403b #4a4947 #3f3f3d #b8b8b3 #bdbcb9 #b5b3ae",
+    "bo-ding-he": "#3c3b39 #60605e #e4e4e4 #3a3938 #646462 #dedede",
+    "boshan-zun": "#484745 #4e4e4a #464742 #c6c6c6 #cecece #cccccc",
+    "bovet-watch": "#19191b #19191b #1a1a1b #141416 #151517 #161718",
+    "cocoon-jar": "#858585 #8e8e8e #88888a #bbbbbd #b1b1b3 #b4b2b3",
+    "coiled-dragon-pan": "#555555 #575757 #4f4f4f #dedede #e3e3e3 #e8e8e8",
+    "double-dragon-gui": "#575654 #5a5a58 #545552 #dadbdb #d7d9d8 #d9dbd8",
+    "doucai-chicken-cup": "#1c1a1b #1e1c1d #1f1d1e #e1dedf #e7e3e4 #ece8e9",
+    "dragon-phoenix-jade": "#5d5d5f #bcbcbe #c3c3c5 #616163 #bfbfc1 #c8c8ca",
+    "duck-censer": "#3c3c3e #444247 #444247 #c8c6c9 #d2cdd0 #cec9ce",
+    "eagle-gui": "#242424 #434345 #dfdfe1 #272627 #3d3d3f #dfdfdf",
+    "elephant-zun": "#1c1c1c #242426 #242426 #dadadc #cccccc #b4b4b4",
+    "enamel-dragon-vase": "#1e1e1e #2a2a2a #c0c0c2 #1b1b1b #292929 #bababa",
+    "falangcai-teapot": "#282828 #2a2a2a #2a2a2a #9c9a9b #a19fa2 #a1a1a1",
+    "fish-dragon-vase": "#383838 #505050 #aba9aa #3a3a3a #505050 #b2b2b4",
+    "flint-case": "#656366 #595959 #5d5c5b #b6b4b7 #b6b6b6 #b8b8b8",
+    "ge-stem-bowl": "#2a2a2b #8a8b8d #eaeae9 #242427 #98989a #eaeaea",
+    "guan-washer": "#2d2d2d #303030 #2c2c2c #c8c8c8 #d0d0d0 #c5c5c5",
+    "hooked-cloud-pei": "#dcdce6 #e5e6eb #e3e4e9 #bbbdc7 #c8c9d0 #c5c6cd",
+    "hundred-deer-zun": "#535353 #6a6869 #a8a6a9 #4e4e4e #656567 #a7a5aa",
+    "hunting-hu": "#484745 #5f5f5d #afafae #464445 #5a5957 #91918f",
+    "ivory-ball": "#252422 #4e4e4e #737373 #242426 #4a4a4c #747476",
+    "jade-cong": "#343635 #4d4e50 #f9f4fa #3f4140 #515556 #f8f8f8",
+    "jade-duck": "#383838 #3a3a3a #3d3d3d #c5c5c5 #cacaca #c8c8c8",
+    "jade-gui": "#595959 #818181 #dfdfdf #4f4f4d #787976 #dfdfdd",
+    "jia-liang": "#555555 #5d5d5d #555555 #dfdfdf #dddddd #d0d0d0",
+    "jun-pillow": "#2d2d2d #333333 #292929 #d0d0d0 #d5d5d5 #cfcfcf",
+    "kang-hou-ding": "#353334 #3b3a3b #353535 #efeff0 #efefef #ebebeb",
+    "kui-dragon-pan": "#43443f #51524b #4a4b45 #f3f3f3 #f9f9f9 #fafafa",
+    "le-ji-xian-xu": "#474548 #4d4d4f #484848 #b8b8ba #cdcdcf #d0d0d0",
+    "longquan-vase": "#303131 #5e5e5d #a3a5a1 #2f3130 #5f5f5f #a5a6a6",
+    "mao-gong-ding": "#434443 #6e706d #dee0dd #525252 #797b78 #dbddda",
+    "ming-lacquer-cabinet": "#444440 #4f4f4f #4e4f51 #fafafa #fcfcfa #dddcda",
+    "phoenix-gui": "#383938 #454745 #3f413e #e8e8e8 #f1f1f1 #ebebeb",
+    "pig-dragon": "#202022 #28292c #292a2c #ebebeb #f0f0f0 #ededee",
+    "qianlong-vase": "#3c3d3f #9d9ca1 #e5e3e6 #3f3f41 #979898 #ededed",
+    "qin-measure": "#0e0e0f #0d0d0f #08080a #eaeaea #f7f5f8 #fdfbfe",
+    "ram-lei": "#454545 #4d4b4c #434343 #f6f6f6 #f6f6f6 #f4f4f4",
+    "red-gold-jar": "#242424 #5b5b5d #d7d8da #262626 #5f6160 #dddddd",
+    "ru-narcissus-bowl": "#3e3e3e #444245 #434144 #cecdd2 #d3d2d7 #dad8dd",
+    "sanshi-pan": "#53545a #4e4e56 #4a4a53 #d7d4db #d9d6dd #ebe8ef",
+    "silver-raft-cup": "#515350 #51554e #454942 #e8e8e8 #e7e7e7 #e2e2e2",
+    "song-hu": "#464646 #646263 #d3d3d3 #494949 #5f5d5e #bdbdbd",
+    "tang-lady": "#504f55 #626167 #6d6b6c #6a6468 #5a5058 #a6a1a8",
+    "tang-lady-polo": "#141414 #323232 #b2b0b1 #121212 #30312f #ababa9",
+    "tlv-mirror": "#535355 #a8a8a8 #d6d6d6 #525354 #afafaf #d9d9d9",
+    "turquoise-yue": "#2b2b2d #2e2e30 #241c25 #f6f6f8 #fcfcfd #f8f5f8",
+    "white-gui-pitcher": "#1a1a1a #414141 #959595 #181818 #3e3e3e #8d8d8c",
+    "xi-zun": "#585858 #5d5d5d #545452 #939395 #949494 #9a9a9a",
+    "xing-flask": "#333333 #404040 #9a9a9a #313131 #3a3a3a #9b9b9b",
+    "xuan-ji-gui": "#343434 #363636 #343434 #f1f1f1 #efefef #eaeaea",
+    "ya-chou-fang-zun": "#373739 #727071 #f3f3f3 #404040 #7b797a #eaeaea",
+    "ya-chou-gui": "#2e2e2e #323232 #323231 #efefef #f6f6f6 #f5f5f5",
+    "ya-qin-zun": "#343436 #595959 #f4f4f4 #333333 #5e5e5e #efefef",
+    "yue-washer": "#4f4d4d #5c5b59 #50504e #dfdfdf #dfdfdf #e2e2e2",
+    "zhou-bell": "#656567 #989898 #dbdbdc #585858 #878787 #cacaca",
+    "zifan-bells": "#7a7b7f #a2a2a2 #6c6d6d #8c8e90 #b2b2b2 #818384",
+    "zu-yi-zun": "#373737 #6f6f6f #f4f4f4 #393939 #6e6e6e #e1e1e1"
+  };
+  if (typeof module !== "undefined" && module.exports) { module.exports = PHOTO_EDGES; return; }
+  root.PHOTO_EDGES = PHOTO_EDGES;
+})(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,0 +1,124 @@
+/*
+  The front page below the ring: what Wander List is for, how it works in
+  three steps, and the way on to the must-sees (discover.html). Each step
+  shows a small picture of the thing itself: pieces to look through, one
+  that's been picked, and a short route.
+*/
+.about {
+  position: relative;
+  z-index: 1;
+  padding: clamp(72px, 12vh, 140px) clamp(20px, 5vw, 72px) clamp(40px, 8vh, 80px);
+  background:
+    radial-gradient(70% 30% at 50% 0%, rgba(255, 226, 170, 0.06), transparent 70%),
+    var(--ink);
+}
+.about > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+
+/* ---- what it's for ---- */
+
+.about-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 20px clamp(24px, 5vw, 80px);
+}
+.about-title { margin: 0; font: 400 clamp(34px, 5vw, 66px)/1.06 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.about-title-zh { margin: 14px 0 0; color: var(--gold); font-size: clamp(16px, 1.6vw, 20px); letter-spacing: 0.15em; }
+.about-why { margin: 0; color: var(--paper-2); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.65; text-wrap: pretty; }
+
+/* ---- the three steps ---- */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 64px);
+  margin-top: clamp(48px, 8vh, 88px);
+  padding: 0;
+  list-style: none;
+}
+.step-name { display: flex; align-items: baseline; gap: 12px; margin: 24px 0 0; font: 400 clamp(22px, 2vw, 27px)/1.2 var(--display); }
+.step-name > [aria-hidden] { color: var(--gold); font-size: 1.25em; line-height: 1; }
+.step > p { margin: 10px 0 0; color: var(--paper-2); font-size: 15px; line-height: 1.65; text-wrap: pretty; }
+
+.step-pic { position: relative; height: clamp(190px, 19vw, 240px); }
+.step-pic img { display: block; object-fit: cover; border-radius: 2px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55); }
+
+/* look: three pieces overlapping, the middle one in front */
+.step-look img { position: absolute; top: 10%; width: 42%; height: 80%; filter: brightness(0.6); }
+.step-look img:nth-child(1) { left: 0; }
+.step-look img:nth-child(2) { right: 0; }
+.step-look img:nth-child(3) { top: 0; left: 24%; width: 52%; height: 100%; filter: none; }
+
+/* pick: one piece, with the button as it looks once it's in your visit */
+.step-pick img { width: 100%; height: 100%; }
+.step-pill {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 9px 16px;
+  color: var(--ink);
+  background: var(--gold);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  font: 500 13px/1 var(--sans);
+  letter-spacing: 0.04em;
+}
+
+/* walk: the same three pieces as a route, with its numbered seals */
+.step-walk { display: grid; grid-template-rows: repeat(3, 1fr); border-top: 1px solid rgba(243, 237, 226, 0.16); }
+.step-walk p { display: flex; align-items: center; gap: 14px; margin: 0; border-bottom: 1px solid rgba(243, 237, 226, 0.16); font: 400 17px/1.25 var(--display); }
+.step-walk b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: var(--cinnabar);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--cinnabar), inset 0 0 0 2.5px rgba(255, 255, 255, 0.45);
+  font: 500 13px/1 var(--sans);
+}
+.step-walk p > span { flex: 1; min-width: 0; }
+.step-walk small { flex: none; color: var(--muted); font: 400 12.5px/1 var(--sans); letter-spacing: 0.06em; }
+
+/* ---- the way on ---- */
+
+.about-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; margin-top: clamp(56px, 9vh, 96px); }
+.about-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 32px;
+  color: #fff;
+  background: var(--cinnabar);
+  border-radius: 999px;
+  font: 500 17px/1 var(--sans);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color 200ms, transform 200ms var(--ease);
+}
+.about-btn [aria-hidden] { transition: transform 250ms var(--ease); }
+.about-btn:hover { background: #c4452d; }
+.about-btn:hover [aria-hidden] { transform: translateX(5px); }
+.about-btn:active { transform: scale(0.98); }
+.about-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--paper); text-decoration-color: rgba(201, 164, 92, 0.7); text-underline-offset: 5px; }
+.about-link:hover { color: var(--gold); }
+.about a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+
+.about-limits { max-width: 40rem; margin-top: clamp(56px, 9vh, 96px); color: var(--paper-2); font-size: 14.5px; line-height: 1.65; text-align: center; text-wrap: pretty; }
+.about-limits a { color: var(--gold); text-underline-offset: 3px; }
+.about .credit { margin-top: 28px; }
+
+@media (max-width: 860px) {
+  .about-head { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; gap: 52px; max-width: 30rem; }
+  .step-pic { height: min(56vw, 260px); }
+  .step-walk { height: 186px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-btn, .about-btn [aria-hidden] { transition: none; }
+  .about-btn:hover [aria-hidden], .about-btn:active { transform: none; }
+}

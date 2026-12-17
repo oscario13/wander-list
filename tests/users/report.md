@@ -1,6 +1,6 @@
 # What the test visitors said
 
-Run 2026-12-08 12:27. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
+Run 2026-12-17 06:28. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
 (a button you can't reach, a step that takes too long, a search that comes back empty), not taste.
 
 | Visitor | Device | Got there? | Awkward bits |
@@ -13,6 +13,10 @@ Run 2026-12-08 12:27. These are scripted visitors in headless Chrome, not real p
 | Jun | phone | ✅ yes | 0 |
 | Lin | phone | ✅ yes | 0 |
 | Sam | laptop | ✅ yes | 0 |
+| Ravi | laptop | ✅ yes | 0 |
+| Grace | phone | ✅ yes | 0 |
+| Noa (laptop) | laptop | ✅ yes | 0 |
+| Noa (phone) | phone | ✅ yes | 0 |
 
 ## Mei: Pick a couple of things and see her route.
 
@@ -20,10 +24,12 @@ Run 2026-12-08 12:27. These are scripted visitors in headless Chrome, not real p
 
 - ✅ I could see straight away it's a student project, not the museum's own site.
 - ✅ While the scroll was still open, the ring behind it held still.
-- ✅ I reached the galleries in 3 swipes.
+- ✅ I reached what the site is for in 5 swipes.
+- ✅ It told me what it's for in three steps, then took me to the must-sees.
 - ✅ Tapping a gallery opened it, with pieces to pick.
 - ✅ Both picks showed up in My visit straight away.
 - ✅ My route lists both pieces and says it takes ≈ 10 min.
+- ✅ Back on the front page, my picks were still there.
 
 [mei-1-first-screen](shots/mei-1-first-screen.png) · [mei-2-gallery](shots/mei-2-gallery.png) · [mei-3-route](shots/mei-3-route.png)
 
@@ -41,11 +47,11 @@ Run 2026-12-08 12:27. These are scripted visitors in headless Chrome, not real p
 
 *Uses only the keyboard.*
 
-- ✅ My first Tab went to “遊Wander List” and I could see where I was.
+- ✅ My first Tab went to “遊Wander List漫遊清單” and I could see where I was.
 - ✅ “Search” in the top bar took me straight into the search box.
 - ✅ “jade” found 9 pieces.
 - ✅ I reached a “Want to see” in 9 Tabs and Space added it.
-- ✅ “See my route” was 19 Tabs away.
+- ✅ “See my route” was 20 Tabs away.
 - ✅ Escape closed it and put me back where I was.
 
 ## Ken: Look around without things moving by themselves.
@@ -54,7 +60,7 @@ Run 2026-12-08 12:27. These are scripted visitors in headless Chrome, not real p
 
 - ✅ The ring stayed still on its own.
 - ✅ Nothing kept looping on the page.
-- ✅ The galleries were 2 scrolls further on.
+- ✅ My empty visit pointed me to the must-sees, and took me there.
 
 ## Lily: Find animals and dragons to look at.
 
@@ -62,7 +68,7 @@ Run 2026-12-08 12:27. These are scripted visitors in headless Chrome, not real p
 
 - ✅ “for kids” showed 11 pieces.
 - ✅ “dragns” found nothing, but it asked “Did you mean dragons, dragon?” and tapping that found 8 pieces.
-- ✅ Typing 龍 found 8 pieces.
+- ✅ Typing 龍 found 9 pieces.
 - ✅ “pizza” got a clear answer: “Nothing found for “pizza”.”
 - ✅ “Surprise me” put up 7 pieces.
 
@@ -81,9 +87,9 @@ Run 2026-12-08 12:27. These are scripted visitors in headless Chrome, not real p
 
 *Standing in Room 305 with her plan open, wants to know what she's looking at.*
 
-- ✅ Tapping Ding cauldron of Duke Mao told me where it is (3F · Room 305) and what to look for: “The writing is cast inside the bowl, so step close and look …”
+- ✅ Tapping Ding of Duke Mao told me where it is (3F · Room 305) and what to look for: “The writing is cast inside the bowl, so step close and look …”
 - ✅ 中文 switched the story to Chinese, so my mother could read it too.
-- ✅ “Next” took me on to Pan water vessel of San in the same gallery, still in Chinese.
+- ✅ “Next” took me on to Basin of San in the same gallery, still in Chinese.
 - ✅ Closing it put me straight back on my route.
 - ✅ The piece with no open photo still showed its name in my route, not a broken picture.
 
@@ -94,6 +100,47 @@ Run 2026-12-08 12:27. These are scripted visitors in headless Chrome, not real p
 *Scrolls with a mouse wheel and likes to just watch for a bit.*
 
 - ✅ Once the scroll had gone, the ring spun round by itself.
-- ✅ Clicking Pan water vessel of San opened it in its gallery.
+- ✅ Clicking Basin of San opened its story, right there.
 
 [sam-1-opened](shots/sam-1-opened.png)
+
+## Ravi: Add the piece he's pointing at on the ring, see every animal, and hop between pieces fast.
+
+*Clicks quickly and wants to see everything there is.*
+
+- ✅ The ring held still while I reached for “Want to see”, and the piece I was looking at went into my visit.
+- ✅ When I moved the pointer away, the ring went back to turning.
+- ✅ “animals” showed 12 first, and “Show all” brought in the rest: 29 in all.
+- ✅ Closing one piece and opening the next straight away showed the right one, and it still switched to 中文.
+- ✅ Back closed it, as on any page.
+
+## Grace: Tick off pieces as she sees them, always know what's next, and not lose her place.
+
+*Is standing in the galleries with her phone, partway through her plan.*
+
+- ✅ My plan told me which piece to see first, and how to tick pieces off.
+- ✅ Tapping a stop's number ticked it off: “3 of 11 seen”, with stop 4 next.
+- ✅ “Go to it” scrolled straight to the next piece.
+- ✅ After a reload my ticks were still there, and the tray showed how far along I was.
+- ✅ Removing a ticked piece took its tick with it.
+- ✅ “Clear ticks” started the walk over and kept my plan.
+
+[grace-1-ticked](shots/grace-1-ticked.png)
+
+## Noa (laptop): Pause at the ring, go back up and see the scroll again, then carry on down.
+
+*Scrolls down to the ring, then wants another look at the opening.*
+
+- ✅ One small scroll played the whole opening by itself.
+- ✅ Scrolling back up brought the opening scroll back.
+- ✅ A hard scroll didn't carry me past the ring.
+- ✅ When I scrolled on, the ring let me go.
+
+## Noa (phone): Pause at the ring, go back up and see the scroll again, then carry on down.
+
+*Scrolls down to the ring, then wants another look at the opening.*
+
+- ✅ One small scroll played the whole opening by itself.
+- ✅ Scrolling back up brought the opening scroll back.
+- ✅ A hard scroll didn't carry me past the ring.
+- ✅ When I scrolled on, the ring let me go.

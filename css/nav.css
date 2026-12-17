@@ -54,6 +54,11 @@
   transition: color 200ms;
 }
 .topnav-links a:hover { color: var(--gold); }
+/* the page you're on */
+.topnav-links a[aria-current="page"] { color: var(--paper); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 8px; }
+
+/* the switch to the other language: 中文, or EN on the Chinese pages */
+.topnav-links .nav-lang { justify-content: center; min-width: var(--tap); padding: 0 8px; color: var(--gold); }
 
 /* the one filled button: your plan (outlined while it's empty) */
 #nav-visit {
@@ -94,17 +99,40 @@
 #nav-visit:focus-visible { border-radius: 999px; }
 
 /* what the bar's links jump to lands below the bar, not under it */
-#discover-form { scroll-margin-top: calc(var(--nav-h) + 12px); }
+#discover-form, #discover-status { scroll-margin-top: calc(var(--nav-h) + 12px); }
+#discover-status:focus { outline: none; }   /* focus lands on it after a search; its words say what happened */
+#discover-q { scroll-margin-top: calc(var(--nav-h) + 72px); }   /* its question shows above it */
 /* Discover's own top padding (css/discover.css) would be an empty band under the bar: land on its heading */
 #discover { scroll-margin-top: calc(var(--nav-h) + 28px - clamp(72px, 12vh, 140px)); }
 
-/* phones: the seal, the name and your plan; the scroll itself has the ways on */
+/* phones: the seal and the name, the must-sees, search and your plan */
+.nav-search-icon { display: none; }
 @media (max-width: 640px) {
   :root { --nav-h: 56px; }
   .topnav { padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
-  .topnav-links a { display: none; }
-  .topnav-name { font-size: 19px; }
+  /* the name on two short lines, so it still fits: it says whose site this is */
+  .topnav-name { width: min-content; font-size: 15px; line-height: 1.05; }
+  .topnav-home { gap: 8px; min-width: var(--tap); padding: 0; }
+  .topnav { gap: 6px; }
+  .topnav-links a:not(#nav-search) { padding: 0 8px; letter-spacing: 0.04em; white-space: nowrap; }
+  /* on a phone, Search is a magnifier so it still fits beside My visit */
+  #nav-search { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+  .nav-search-text { display: none; }
+  .topnav-links a.nav-lang { padding: 0 4px; }
+  .nav-search-icon { display: block; width: 22px; height: 22px; }
+  #nav-visit { white-space: nowrap; }
   #nav-visit { margin-left: 0; }
+}
+/* phones: the seal gives its place to the language switch; the name beside it stays */
+@media (max-width: 420px) {
+  .topnav-seal { display: none; }
+  .topnav-links { gap: 2px; }
+}
+/* the smallest phones: a little tighter, so nothing breaks onto two lines */
+@media (max-width: 360px) {
+  .topnav-links { gap: 0; }
+  #nav-search { display: none; }   /* the must-sees page has its own link to the search */
+  #nav-visit { gap: 6px; padding-left: 12px; letter-spacing: 0.01em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

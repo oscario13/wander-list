@@ -164,7 +164,7 @@
 }
 /* the same square frame for every piece, so turning through them doesn't jump */
 .spot-photo {
-  --side: clamp(320px, 62vh, 580px);
+  --side: clamp(280px, 50vh, 580px);
   position: relative;
   justify-self: center;
   width: min(100%, var(--side));
@@ -192,9 +192,6 @@
 .spot-line.zh { margin-top: 8px; color: var(--paper-2); font-size: 14.5px; letter-spacing: 0.04em; }
 .spot-where { margin: 16px 0 0; color: var(--muted); font-size: 12.5px; }
 /* the one thing to do here, so it reads as a button and not a footnote */
-.want-big { margin-top: 22px; font-size: 15px; }
-.want-big .want-pill { height: 48px; padding: 0 26px; }
-.want-big:not([aria-pressed="true"]) .want-pill { background: rgba(201, 164, 92, 0.1); }
 
 /* turning: the new one slides in from the side you're heading, the old one
    drifts off the other way */
@@ -204,6 +201,8 @@
 .spot-piece.leave { pointer-events: none; }
 .spot-piece.leave .spot-photo, .spot-piece.leave .spot-label { animation: spot-out 420ms var(--ease) forwards; }
 @keyframes spot-out { to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -36px)); } }
+
+/* the numbered row and the picking bar, under the piece */
 
 /* the numbered row: which one you're on, and the way to the others */
 .spot-nav { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 22px); margin-top: clamp(28px, 5vh, 48px); }
@@ -285,7 +284,6 @@
   padding: 0;
   list-style: none;
 }
-.pick-item { animation: spot-in 600ms var(--ease) backwards; animation-delay: min(calc(var(--n, 0) * 40ms), 400ms); }
 .pick {
   display: block;
   width: 100%;
@@ -354,8 +352,6 @@
 }
 .pick-zh { display: block; margin-top: 3px; color: var(--muted); font-size: 12.5px; letter-spacing: 0.08em; }
 .pick:hover .pick-name, .pick[aria-pressed="true"] .pick-name { color: var(--paper); }
-/* the piece you jumped to from the ring */
-.pick-item.flash .pick-photo { outline: 2px solid var(--gold); outline-offset: 4px; }
 
 /* ---- tablets ---- */
 @media (max-width: 960px) {
@@ -366,6 +362,19 @@
 
 /* ---- phones ---- */
 @media (max-width: 640px) {
+  /* the numbered row and "Add all" come above the piece, and its button right
+     under its name, so they're all on the screen with the photo */
+  .must { display: flex; flex-direction: column; }
+  .must-head, .spot-picker { order: -1; }
+  .spot-picker { margin-top: 20px; }
+  .spot-picker .spot-nav { margin-top: 0; }
+  .spot { margin-top: 16px; }
+  .spot-label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .spot-label > * { grid-column: 1 / -1; }
+  .spot-label > .spot-n { display: none; }   /* the row above says which one this is */
+  .spot-label > .spot-name { margin-top: 0; }
+  .spot-label > .want { grid-column: 1; grid-row: 3; margin-top: 8px; }
+  .spot-label > .spot-about { grid-column: 2; grid-row: 3; margin: 8px 0 0 16px; justify-self: start; }
   .halls { gap: 30px 14px; margin-top: 36px; }
   .hall::after { bottom: -10px; }
   .hall-text { padding-top: 10px; }
@@ -375,20 +384,23 @@
   .hall-count { margin-top: 6px; font-size: 12px; }
   .must-head { grid-template-columns: 1fr; }
   .spot-piece { grid-template-columns: 1fr; gap: 18px; align-items: start; }
-  .spot-photo { --side: 44vh; }
+  .spot-photo { --side: 36vh; }
   .spot-n { font-size: 40px; }
-  .spot-name { margin-top: 8px; font-size: 24px; }
+  .spot-name { font-size: 24px; }
   .spot-line { font-size: 15px; }
   .spot-nav { gap: 4px; }
   .spot-thumbs { gap: 4px; }
   .spot-thumb { width: 44px; }
   .spot-arrow { width: 44px; height: 44px; font-size: 15px; }
   .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
-  .pick-all { width: 100%; }
+  .pick-bar { flex-wrap: nowrap; justify-content: space-between; margin-top: 10px; gap: 8px; }
+  .pick-count { font-size: 12.5px; }
+  .pick-all { flex: none; padding: 0 14px; font-size: 13px; }
 }
 
 /* ---- the smallest phones: the numbered row still fits on one line ---- */
 @media (max-width: 360px) {
+  .spot-photo { --side: 29vh; }
   .spot-thumb { width: 36px; }
   .spot-arrow { width: 40px; height: 40px; }
 }
@@ -396,5 +408,5 @@
 @media (prefers-reduced-motion: reduce) {
   .halls.in .hall { animation: none; }
   .hall, .hall-cover img, .hall::after, .spot-thumb::after, .spot-thumb-tick, .pick-photo img, .pick-mark { transition: none; }
-  .spot-piece .spot-photo, .spot-piece .spot-label, .pick-item { animation: none; }
+  .spot-piece .spot-photo, .spot-piece .spot-label { animation: none; }
 }

@@ -9,26 +9,65 @@ National Palace Museum.**
 
 ## What's here
 
+Two pages: the front page (`index.html`) introduces it and says what it's
+for; the must-sees and the search are on `discover.html`. My visit works
+on both, and keeps the same picks.
+
 1. **The opening**: the introduction on a hanging scroll (a handscroll on
-   wide screens). As you scroll it rolls up and lifts away, and a ring of
-   twelve of the museum's best-known pieces comes into focus behind it and
-   slowly turns. Drag it, or click the piece in front to open it.
-2. **Discover**: the four permanent galleries, five must-sees in each, one
-   at a time in a spotlight, then everything else in the gallery hung room
-   by room. Below that, a bilingual search ("jade", "dragons", "玉").
-3. **About this piece**: every one of the 68 pieces has a short story, its
+   wide screens). One small scroll and it plays by itself: the scroll rolls
+   up and lifts away, and a ring of twelve of the museum's best-known
+   pieces comes into focus behind it and slowly turns. Scroll on and you
+   walk round the ring, about a piece a notch, then pass through it to the
+   page below. Scroll back to the top and it plays backwards. Drag the ring, use the ← ❚❚ → buttons under it, or click the piece in front
+   to read its story; it holds still while your pointer or focus is on its
+   buttons.
+2. **What it's for**: below the ring, the purpose in a few lines and how it
+   works in three steps (look, pick, walk), then the way on to the
+   must-sees (css/about.css).
+3. **Must-sees and search** (`discover.html`): four of the museum's permanent galleries, five
+   must-sees in each, one at a time in a spotlight, then everything else in the gallery hung room
+   by room. Below that, a bilingual search ("jade", "dragons", "玉"): the
+   first 12 results, then "Show all".
+4. **About this piece**: every one of the 68 pieces has a short story, its
    background and "Look for" (what to notice when you're standing in front
    of it), in English or 中文, with a link to the museum's own page about it
    (js/stories.js, js/piece-sheet.js). Six pieces have no openly licensed
    photo yet; they show their Chinese name in an empty frame (js/photo.js).
-4. **My visit**: "Want to see" collects pieces in a tray; the route view
+5. **My visit**: "Want to see" collects pieces in a tray; the route view
    sorts them by floor and room with a rough time estimate, and can be
-   shared as a link. Tap a stop to read about it.
+   shared as a link. Tap a stop to read about it. In the galleries, tap a
+   stop's number once you've seen it: the route keeps your place (how many
+   seen, about how long is left, what's next, rooms finished on the floor
+   diagram). Ticks stay on your device and never go into a share link.
+
+**English and 中文.** The whole site is in both. The switch in the top bar
+changes it and remembers; a browser set to Chinese opens in Chinese by
+itself; and `?lang=zh` (or `?lang=en`) on the address opens it in that
+language for someone else. Words in the pages are written in pairs
+(`data-l="en"` / `data-l="zh"`), words made by the scripts go through
+`WanderLang.t(english, chinese)` (js/lang.js), and the Chinese type is in
+css/zh.css.
+
+**Rooms** were last checked against the museum's pages on 15 December 2026.
+Check them again before sharing widely, and change the date in the small
+print of both pages. Two pieces had no room on the museum's page that day
+(`roomUnlisted` in js/collection.js) and say so.
 
 Plain HTML, CSS and JavaScript, no libraries. The 3D is CSS 3D transforms:
 there are no 3D models of these pieces, so the museum's own photographs
 hang in the ring. Reduced motion is respected (the ring holds still until
 dragged).
+
+Going between the two pages unrolls a handscroll: a wooden roller crosses
+the screen with the next page behind it, right to left going in, left to
+right coming back (css/page-turn.css, js/page-turn.js). It's the
+browser's own page transition; older browsers just change page.
+
+The small movements are in js/glide.js and css/glide.css: a picked piece
+flies into the tray, the picture you tapped grows into the "About" panel,
+panels fade out when closed, the route slides and its bar fills when you
+tick or remove a stop, and the front page comes up as you reach it.
+Nothing waits for a movement to finish, and with reduced motion none runs.
 
 ## Running it
 
@@ -50,4 +89,5 @@ docs/museum-feedback.md.
 ## Checking it
 
 - `for t in tests/*.test.js; do node $t; done`: the unit tests.
-- `node tests/users/run.js`: eight scripted test visitors (phone first-timer, two-hour planner, keyboard-only, reduced motion, a kid searching, a friend opening a share link, a visitor reading about a piece in the gallery, a ring watcher) drive the real page in headless Chrome and write what worked and what was awkward to `tests/users/report.md`, with screenshots in `tests/users/shots/`. It exits 1 if anyone gets stuck. Needs Google Chrome and python3. `node tests/users/run.js mei ana` runs just those two.
+- `node tests/users/regressions.js`: does again, in headless Chrome, each bug a review found on 2026-12-13, so it stays fixed. It also walks the whole site in Chinese at three sizes and fails if any English is left.
+- `node tests/users/run.js`: twelve scripted test visitors (phone first-timer, two-hour planner, keyboard-only, reduced motion, a kid searching, a friend opening a share link, a visitor reading about a piece in the gallery, a ring watcher, a fast clicker, someone ticking pieces off in the galleries, and someone scrolling back up to the opening on a laptop and on a phone) drive the real page in headless Chrome and write what worked and what was awkward to `tests/users/report.md`, with screenshots in `tests/users/shots/`. It exits 1 if anyone gets stuck. Needs Google Chrome and python3. `node tests/users/run.js mei ana` runs just those two.

@@ -66,6 +66,11 @@ function makeVisitor(client, device, shotDir, who) {
     await wait(250);
   }
 
+  // rest the mouse pointer somewhere, without clicking
+  async function hover(x, y) {
+    await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+  }
+
   // tap/click the thing a person would aim at; stuck if it isn't there or something covers it
   async function tap(selector, what) {
     const spot = await aim(selector);
@@ -126,7 +131,7 @@ function makeVisitor(client, device, shotDir, who) {
     return { name, id: a.id, cls: typeof a.className === "string" ? a.className : "", visible: r.width > 0 && r.height > 0, ring };
   })()`);
 
-  return { notes, shots, good, meh, stuck, look, wait, tap, pressAt, aim, scroll, scrollUntil, key, type, shot, focused, device };
+  return { notes, shots, good, meh, stuck, look, wait, tap, pressAt, hover, aim, scroll, scrollUntil, key, type, shot, focused, device };
 }
 
 module.exports = { makeVisitor, Stuck };

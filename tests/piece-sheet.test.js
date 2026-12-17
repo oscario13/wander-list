@@ -52,6 +52,20 @@ test("six pieces have no open photo, and they're the six from v1", () => {
   assert.deepStrictEqual(none, ["cloisonne-lotus-box", "coral-kuixing", "eight-trigram-vase", "hui-snake-ding", "lotus-leaf-wash", "red-glaze-zun"]);
 });
 
+test("the ring and the rest of the site call a piece the same thing, in the same room", () => {
+  global.window = {};
+  require("../js/pieces.js");
+  window.PIECES.forEach(r => {
+    const p = COLLECTION.find(x => x.id === r.id);
+    ["name", "zh", "floor", "room"].forEach(k => assert.strictEqual(String(r[k]), String(p[k]), `${r.id}.${k}`));
+  });
+  delete global.window;
+});
+test("every photo has its edge colours, measured", () => {
+  const EDGES = require("../js/photo-edges.js");
+  COLLECTION.filter(p => p.photo !== false).forEach(p => assert.match(EDGES[p.id] || "", /^(#[0-9a-f]{6} ?){6}$/, p.id));
+});
+
 test("text() picks the language", () => {
   assert.strictEqual(text("mao-gong-ding", "en").intro, STORIES["mao-gong-ding"].intro);
   assert.strictEqual(text("mao-gong-ding", "zh").look, STORIES["mao-gong-ding"].lookZh);

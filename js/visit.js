@@ -15,6 +15,7 @@
   The tray and the route view are in js/visit-view.js.
 */
 (function (root) {
+  const L = root.WanderLang || require("./lang.js");   // English or Chinese
   // A rough model by this guide, not museum data: minutes spent at each
   // piece, walking to the next room, and taking the stairs or a lift.
   const TIME = Object.freeze({ PER_PIECE: 4, BETWEEN_ROOMS: 3, FLOOR_CHANGE: 5 });
@@ -93,19 +94,44 @@
     return { stops, floors, minutes: floors.reduce((t, f) => t + f.minutes, 0) };
   }
 
+  /*
+    Walking it: which stops you've ticked off as seen. Only ticks for
+    pieces still in the visit count. `next` is the first stop on the route
+    not yet seen; the time left is the rough time of the stops still to go;
+    a room is done once every stop in it is seen.
+  */
+  function progress(ids, seenIds, collection, galleries) {
+    const whole = plan(ids, collection, galleries);
+    const inVisit = new Set(whole.stops.map(s => s.piece.id));
+    const seen = new Set(sanitize(seenIds, collection).filter(id => inVisit.has(id)));
+    const left = whole.stops.filter(s => !seen.has(s.piece.id));
+    const rooms = [...new Set(whole.stops.map(s => s.piece.room))];
+    return {
+      total: whole.stops.length,
+      seen: seen.size,
+      next: left[0] || null,
+      minutesLeft: plan(left.map(s => s.piece.id), collection, galleries).minutes,
+      done: whole.stops.length > 0 && left.length === 0,
+      roomsDone: rooms.filter(r => !left.some(s => s.piece.room === r))
+    };
+  }
+
   // "~1 h 10", "~35 min": rough on purpose
   function formatDuration(minutes) {
-    if (!Number.isFinite(minutes) || minutes <= 0) return "0 min";
+    if (!Number.isFinite(minutes) || minutes <= 0) return L.t("0 min", "0分鐘");
     const m = Math.max(ROUND_TO, Math.round(minutes / ROUND_TO) * ROUND_TO);
     const h = Math.floor(m / 60);
     const rest = m % 60;
-    if (!h) return `~${rest} min`;
-    return rest ? `~${h} h ${String(rest).padStart(2, "0")}` : `~${h} h`;
+    if (!h) return L.t(`~${rest} min`, `約${rest}分鐘`);
+    return rest
+      ? L.t(`~${h} h ${String(rest).padStart(2, "0")}`, `約${h}小時${rest}分`)
+      : L.t(`~${h} h`, `約${h}小時`);
   }
 
   // longer visits than this get more than the must-sees; shorter ones keep to them, with time to linger
   const EXTRAS_FROM = 180;
   const STARTER_NAMES = Object.freeze({ 60: "1-hour", 120: "2-hour", 240: "half-day" });
+  const STARTER_NAMES_ZH = Object.freeze({ 60: "1小時", 120: "2小時", 240: "半天" });
 
   // take one from each list in turn: a, b, c, a, b, c, … so every gallery gets a share
   function interleave(lists) {
@@ -154,13 +180,20 @@
     const must = galleries.flatMap(g => g.must);
     const mustIn = ids.filter(id => must.includes(id)).length;
     const extra = ids.length - mustIn;
+    const time = formatDuration(plan(ids, collection, galleries).minutes);
+    if (L.isZh()) {
+      const whatZh = mustIn < must.length
+        ? `從${must.length}件必看中選出${mustIn}件，以各展最知名的為優先`
+        : extra ? `${must.length}件必看，再加上四個展覽的另外${extra}件` : `${must.length}件必看`;
+      return `${STARTER_NAMES_ZH[minutes] || `${minutes}分鐘`}行程：${whatZh}，${time}。可以自由增減。`;
+    }
     const head = `A ${STARTER_NAMES[minutes] || `${minutes}-minute`} starter: `;
     const what = mustIn < must.length
       ? `${mustIn} of the ${must.length} must-sees, the best known in each gallery`
       : extra
         ? `the ${must.length} must-sees and ${extra} more piece${extra === 1 ? "" : "s"} from the four galleries`
         : `the ${must.length} must-sees`;
-    return `${head}${what}, ${formatDuration(plan(ids, collection, galleries).minutes)}. Add or remove anything.`;
+    return `${head}${what}, ${time}. Add or remove anything.`;
   }
 
   // ---- share links: piece ids only ----
@@ -178,13 +211,15 @@
   }
 
   // two pieces share a name ("Jade Gui Tablet"): tell them apart by what's carved on each (`twin`), else the date
+  const twinOf = p => L.t(p.twin || p.date, p.twinZh || p.dateZh);
   function displayName(piece, collection) {
     const twins = collection.filter(p => p.name === piece.name);
-    return twins.length > 1 ? `${piece.name} · ${piece.twin || piece.date}` : piece.name;
+    const name = L.names(piece).main;
+    return twins.length > 1 ? `${name} · ${twinOf(piece)}` : name;
   }
 
   const api = {
-    TIME, sanitize, addId, removeId, toggleId, route, plan,
+    TIME, sanitize, addId, removeId, toggleId, route, plan, progress,
     formatDuration, starterPlan, starterNote, formatShare, parseShare, displayName
   };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
@@ -194,48 +229,76 @@
 
   const COLLECTION = root.COLLECTION || [];
   const STORE_KEY = "wander-list:visit:v1";
+  const SEEN_KEY = "wander-list:seen:v1";
   const galleries = () => (root.Galleries ? root.Galleries.GALLERIES : []);
   const pieceById = new Map(COLLECTION.map(p => [p.id, p]));
 
   // localStorage can be missing, full or blocked (private modes): the visit still works, just unsaved
   let canSave = true;
-  function load() {
+  function load(key) {
     try {
-      const raw = root.localStorage.getItem(STORE_KEY);
+      const raw = root.localStorage.getItem(key);
       return raw ? sanitize(JSON.parse(raw), COLLECTION) : [];
     } catch (e) {
       canSave = false;
-      console.warn("Wander List: couldn't read the saved visit, starting fresh.", e);
+      console.warn("Wander List: couldn't read what was saved, starting fresh.", e);
       return [];
     }
   }
-  function save(list) {
+  function save(key, list) {
     try {
-      root.localStorage.setItem(STORE_KEY, JSON.stringify(list));
+      root.localStorage.setItem(key, JSON.stringify(list));
       canSave = true;
     } catch (e) {
       canSave = false;
-      console.warn("Wander List: couldn't save the visit on this device.", e);
+      console.warn("Wander List: couldn't save on this device.", e);
     }
   }
 
-  let ids = load();
+  let ids = load(STORE_KEY);
+  // the stops ticked off as seen while walking; only ever pieces in the visit
+  let seenIds = Object.freeze(load(SEEN_KEY).filter(id => ids.includes(id)));
   const listeners = new Set();
+  const tell = () => listeners.forEach(fn => {
+    try { fn(ids); } catch (e) { console.error("Wander List: a visit listener failed.", e); }
+  });
+  function commitSeen(next) {
+    seenIds = Object.freeze(next);
+    save(SEEN_KEY, seenIds);
+  }
 
   function commit(next, changed) {
     if (next === ids) return;
     const before = new Set(ids);
     ids = Object.freeze(next);
-    save(ids);
+    save(STORE_KEY, ids);
+    // a piece taken out of the visit takes its tick with it
+    if (seenIds.some(id => !ids.includes(id))) commitSeen(seenIds.filter(id => ids.includes(id)));
     // the old event, still fired for anything listening for it
     changed.forEach(id => {
       const on = ids.includes(id);
       if (on !== before.has(id)) document.dispatchEvent(new CustomEvent("wander:want", { detail: { id, on } }));
     });
-    listeners.forEach(fn => {
-      try { fn(ids); } catch (e) { console.error("Wander List: a visit listener failed.", e); }
-    });
+    tell();
   }
+
+  // The other page, or another tab, may have changed the saved list since this
+  // page read it. Read it again, or the next pick here would save over theirs.
+  function sync() {
+    if (!canSave) return;   // nothing is being saved, so what's on this page is all there is
+    const savedIds = load(STORE_KEY);
+    if (!canSave) return;   // it couldn't be read just now: keep what's here
+    const savedSeen = load(SEEN_KEY).filter(id => savedIds.includes(id));
+    const same = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
+    if (same(savedIds, ids) && same(savedSeen, seenIds)) return;
+    ids = Object.freeze(savedIds);
+    seenIds = Object.freeze(savedSeen);
+    tell();
+  }
+  // Back and Forward can bring a page back exactly as it was left, without loading it again
+  root.addEventListener("pageshow", e => { if (e.persisted) sync(); });
+  // another tab saved something (a null key means its storage was cleared)
+  root.addEventListener("storage", e => { if ([STORE_KEY, SEEN_KEY, null].includes(e.key)) sync(); });
 
   const valid = id => pieceById.has(id);
   const store = {
@@ -253,10 +316,29 @@
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
+    // walking it: tick a stop off as seen (only pieces in the visit)
+    seen: () => seenIds,
+    isSeen: id => seenIds.includes(id),
+    toggleSeen(id) {
+      if (!ids.includes(id)) return;
+      commitSeen(toggleId(seenIds, id));
+      tell();
+    },
+    setSeen(list) {
+      commitSeen(sanitize(list, COLLECTION).filter(id => ids.includes(id)));
+      tell();
+    },
+    clearSeen() {
+      if (!seenIds.length) return;
+      commitSeen([]);
+      tell();
+    },
+    progress: () => progress(ids, seenIds, COLLECTION, galleries()),
     saved: () => canSave,
     piece: id => pieceById.get(id) || null,
     plan: () => plan(ids, COLLECTION, galleries()),
     name: p => displayName(p, COLLECTION),
+    twin: twinOf,
     shareUrl: () => `${location.origin}${location.pathname}${formatShare(ids)}`,
     readShare: hash => parseShare(hash, COLLECTION),
     starter: minutes => starterPlan(minutes, COLLECTION, galleries()),
@@ -273,7 +355,6 @@
     b.type = "button";
     b.className = `want${extraClass ? " " + extraClass : ""}`;
     b.dataset.wantId = piece.id;
-    b.setAttribute("aria-label", `Want to see: ${displayName(piece, COLLECTION)}`);
     const pill = document.createElement("span");
     pill.className = "want-pill";
     b.append(pill);
@@ -283,7 +364,9 @@
   function paintWant(b) {
     const on = ids.includes(b.dataset.wantId);
     b.setAttribute("aria-pressed", String(on));
-    b.firstChild.textContent = on ? "✓ In my visit" : "+ Want to see";
+    // the spoken name starts with the words on the button, so voice control can find it
+    b.setAttribute("aria-label", `${on ? L.t("In my visit: ", "已加入行程：") : L.t("Want to see: ", "想看：")}${displayName(pieceById.get(b.dataset.wantId), COLLECTION)}`);
+    b.firstChild.textContent = on ? L.t("✓ In my visit", "✓ 已加入行程") : L.t("+ Want to see", "＋ 想看");
   }
   store.wantButton = wantButton;
 

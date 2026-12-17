@@ -1,10 +1,11 @@
 /*
-  The way in: the top bar.
+  The top bar.
 
   The bar floats over the intro with nothing behind it; once you've
   scrolled a little it gets a dark blurred backing so it stays readable
-  over the pages below. Its links jump past the intro, so nobody has to
-  scroll through the animation to get anywhere.
+  over the page below. It's on both pages: the front page, and the
+  must-sees and search (discover.html). Links to a place on the same page
+  glide there.
 
   The "My visit" button in the bar is only drawn here: the planner wires
   its count and click.
@@ -40,15 +41,17 @@
     });
   });
 
-  // "Search" goes to the search box and puts the cursor in it
-  const searchLink = document.getElementById("nav-search");
+  // "Search" goes to the search box and puts the cursor in it. From the
+  // front page it's a link to discover.html#discover-q, which lands here too.
   const searchBox = document.getElementById("discover-q");
-  if (searchLink && searchBox) {
-    searchLink.addEventListener("click", e => {
+  if (!searchBox) return;
+  const SEARCH_HASH = `#${searchBox.id}`;
+  document.querySelectorAll(`a[href="${SEARCH_HASH}"]`).forEach(link => {
+    link.addEventListener("click", e => {
       e.preventDefault();
       goTo(searchBox.form || searchBox);
       searchBox.focus({ preventScroll: true });
     });
-  }
-
+  });
+  if (root.location.hash === SEARCH_HASH) searchBox.focus();
 })(typeof globalThis !== "undefined" ? globalThis : this);

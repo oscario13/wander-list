@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-page="discover">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0c0a">
+  <meta name="color-scheme" content="dark">
+  <title data-zh-text="必看與搜尋 · 漫遊清單">Must-sees and search · Wander List</title>
+  <meta name="description" content="Five must-sees in each of four permanent galleries at the National Palace Museum, and a search across 68 pieces. An independent student guide." data-zh-content="故宮四個常設展，每個展覽五件必看，還能搜尋68件文物。學生獨立製作的導覽。">
+  <!-- what a shared link shows in chat apps -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Must-sees · Wander List · 漫遊清單">
+  <meta property="og:description" content="A student-made guide to the National Palace Museum: 68 highlights, a story for each, and a route by floor. Not affiliated with the museum. 學生獨立製作的故宮導覽：68件文物的故事與參觀路線，與故宮無關。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='4' fill='%23b33a24'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23fff' font-family='serif'%3E%E9%81%8A%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/discover.css">
+  <link rel="stylesheet" href="css/galleries.css">
+  <link rel="stylesheet" href="css/visit.css">
+  <link rel="stylesheet" href="css/piece.css">
+  <link rel="stylesheet" href="css/glide.css">
+  <link rel="stylesheet" href="css/page-turn.css">
+  <link rel="stylesheet" href="css/zh.css">
+  <script src="js/lang.js"></script>
+  <script src="js/page-turn.js"></script>
+  <!-- first drawn once the scripts have put everything in its place, so the page turns in whole -->
+  <link rel="expect" href="#ready" blocking="render">
+</head>
+<body>
+  <!-- the top bar: gets a dark backing once you scroll (js/nav.js) -->
+  <nav class="topnav" id="topnav" aria-label="Main" data-zh-label="主選單">
+    <a class="topnav-home" href="index.html"><span class="topnav-seal" lang="zh-Hant" aria-hidden="true">遊</span><span class="topnav-name"><span data-l="en">Wander List</span><span data-l="zh">漫遊清單</span></span></a>
+    <div class="topnav-links">
+      <a href="#discover" data-goto aria-current="page"><span data-l="en">Must-sees</span><span data-l="zh">必看</span></a>
+      <a href="#discover-q" id="nav-search" aria-label="Search" data-zh-label="搜尋"><svg class="nav-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="nav-search-text"><span data-l="en">Search</span><span data-l="zh">搜尋</span></span></a>
+      <a class="nav-lang" data-l="en" data-set-lang="zh" href="?lang=zh" hreflang="zh-Hant" lang="zh-Hant" aria-label="中文版">中文</a>
+      <a class="nav-lang" data-l="zh" data-set-lang="en" href="?lang=en" hreflang="en" lang="en" aria-label="English version">EN</a>
+      <button id="nav-visit" type="button"><span data-l="en">My visit</span><span data-l="zh">我的行程</span> <span id="nav-visit-count">0</span></button>
+    </div>
+  </nav>
+  <!-- Discover: the must-sees, then a search: type what you're curious about, and the pieces that match hang on the wall (js/discover.js) -->
+  <main class="discover" id="discover" aria-labelledby="discover-title">
+    <div class="discover-head">
+      <div>
+        <p class="discover-kicker"><span class="discover-seal" lang="zh-Hant" aria-hidden="true">尋</span><span data-l="en">Discover</span><span data-l="zh">尋寶</span></p>
+        <h1 class="discover-title" id="discover-title"><span data-l="en">The must-sees, gallery by gallery.</span><span data-l="zh">常設展必看文物</span></h1>
+        <p class="discover-title-zh" data-l="en" lang="zh-Hant">常設展必看文物</p>
+        <p class="discover-indie"><span data-l="en">An independent student guide, not the museum's site.</span> <span lang="zh-Hant">學生獨立製作的導覽，不是故宮官方網站</span></p>
+      </div>
+      <p class="discover-sub"><span data-l="en">Four of the museum's permanent galleries, and five pieces in each you shouldn't walk past. Open one, or <a href="#discover-q">search for something else</a>.</span><span data-l="zh">故宮的四個常設展，每個展覽挑出五件不能錯過的。點開一個看看，或<a href="#discover-q">搜尋其他文物</a>。</span></p>
+    </div>
+
+    <!-- the four galleries pop out as you arrive; open one for its must-sees (js/galleries.js) -->
+    <div class="halls" id="halls" role="group" aria-label="Four of the permanent galleries" data-zh-label="四個常設展"></div>
+    <section class="must" id="must"></section>
+
+    <form class="discover-form" id="discover-form" role="search" data-rise>
+      <label class="discover-or" for="discover-q"><span data-l="en">Looking for something else?</span> <span lang="zh-Hant">想找別的？</span></label>
+      <div class="discover-field">
+        <input class="discover-input" id="discover-q" name="q" type="search" autocomplete="off" enterkeyhint="search" maxlength="120" placeholder="jade, dragons, 玉…" data-zh-placeholder="玉、龍、動物…">
+        <button class="discover-go" type="submit" aria-label="Find" data-zh-label="搜尋">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="discover-ideas" id="discover-chips" data-rise role="group" aria-label="Ideas" data-zh-label="搜尋靈感">
+      <button type="button" data-q="jade" data-zh-q="玉"><span data-l="en">jade</span> <span lang="zh-Hant">玉</span></button>
+      <button type="button" data-q="dragons" data-zh-q="龍"><span data-l="en">dragons</span> <span lang="zh-Hant">龍</span></button>
+      <button type="button" data-q="tiny things" data-zh-q="小巧"><span data-l="en">tiny things</span> <span lang="zh-Hant">小巧</span></button>
+      <button type="button" data-q="animals" data-zh-q="動物"><span data-l="en">animals</span> <span lang="zh-Hant">動物</span></button>
+      <button type="button" data-q="for kids" data-zh-q="小孩"><span data-l="en">for kids</span> <span lang="zh-Hant">小孩</span></button>
+      <button type="button" class="idea-surprise" data-q="*"><span data-l="en">Surprise me</span> <span lang="zh-Hant">隨便看看</span></button>
+    </div>
+
+    <p class="discover-status" id="discover-status" role="status" aria-live="polite"></p>
+    <div class="discover-wall" id="discover-wall"></div>
+
+    <aside class="famous-two" data-rise aria-labelledby="famous-two-title">
+      <p class="famous-two-zh" lang="zh-Hant" aria-hidden="true">翠玉白菜 · 肉形石</p>
+      <h2 id="famous-two-title"><span data-l="en">And the two everyone asks about</span><span data-l="zh">大家最常問的兩件文物</span></h2>
+      <p><span data-l="en">The Jadeite Cabbage and the Meat-shaped Stone usually sit in Room 302, but they take turns travelling to the museum's Southern Branch in Chiayi. <span data-until="2027-03-07">The museum lists the cabbage there from 8 December 2026 to 7 March 2027. </span>Before you go, check <a href="https://www.npm.gov.tw/Exhibition-Content.aspx?sno=04009612&amp;l=2" target="_blank" rel="noopener">where the museum says they are now</a>.</span><span data-l="zh">翠玉白菜和肉形石平常在302陳列室，但會輪流到嘉義的故宮南院展出。<span data-until="2027-03-07">依故宮公告，翠玉白菜從2026年12月8日到2027年3月7日在南院展出。</span>出發前，請先查看<a href="https://www.npm.gov.tw/Exhibition-Content.aspx?sno=04009612&amp;l=1" target="_blank" rel="noopener">故宮公告的最新展出地點</a>。</span></p>
+    </aside>
+
+    <p class="credit"><span data-l="en">Photos: National Palace Museum, Taipei, Open Data (digitalarchive.npm.gov.tw/opendata), CC BY 4.0 @ www.npm.gov.tw. The stories about each piece are retold in plain words from the museum's own descriptions, and each one links to the original. Wander List is an independent student project and is not affiliated with or endorsed by the National Palace Museum. Rooms were last checked against the museum's pages on 15 December 2026; displays can change.</span><span data-l="zh">圖片：國立故宮博物院，臺北，Open Data（digitalarchive.npm.gov.tw/opendata），CC BY 4.0 @ www.npm.gov.tw。每件文物的故事都是依故宮的文物介紹改寫成淺白的文字，並附上原文連結。漫遊清單是學生獨立製作的專題，與國立故宮博物院無關，也未經其認可。陳列室資料最後核對日期：2026年12月15日，展件可能更動。</span></p>
+  </main>
+
+  <!-- My visit: the tray of picks along the bottom, and the route view (js/visit-view.js) -->
+  <div class="tray" id="visit-tray" role="region" aria-label="My visit" data-zh-label="我的行程"></div>
+  <dialog class="route" id="visit-route" aria-labelledby="route-title"></dialog>
+  <!-- "About this piece": its story and what to look for (js/piece-sheet.js) -->
+  <dialog class="sheet" id="piece-sheet" aria-labelledby="sheet-title"></dialog>
+
+  <script src="js/collection.js"></script>
+  <script src="js/stories.js"></script>
+  <script src="js/photo-edges.js"></script>
+  <script src="js/photo.js"></script>
+  <script src="js/visit.js"></script>
+  <script src="js/glide.js"></script>
+  <script src="js/piece-sheet.js"></script>
+  <script src="js/discover.js"></script>
+  <script src="js/galleries.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/visit-view.js"></script>
+  <!-- crosses the screen when you go from page to page (css/page-turn.css) -->
+  <div class="turn-roller" aria-hidden="true"></div>
+  <span id="ready" hidden></span>
+</body>
+</html>
