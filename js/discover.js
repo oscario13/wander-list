@@ -119,6 +119,7 @@
   const ZH_STOP = /我們|我|想|看|找|給|有|的|和|與|跟|什麼|東西|文物/g;
   // names this guide can't answer with pieces: they get a note (outOfScope), not a search for 白, 肉 or "stone"
   const NOT_HERE = /翠玉白菜|白菜|肉形石|\bjadeite cabbages?\b|\bmeat-shaped stones?\b|\bcabbages?\b/g;
+  const ROOMS = new Set(COLLECTION.map(p => p.room));
   const MAX_QUERY = 120;     // as long as the search box allows
   // words of one or two letters count only if a piece is called that: "ru", "ge"
   const NAME_WORDS = new Set(COLLECTION.flatMap(p => `${p.name} ${p.label || ""}`.toLowerCase().split(/[^a-z]+/)).filter(w => w.length === 2));
@@ -138,6 +139,13 @@
   function termsOf(query) {
     const terms = [];
     let rest = String(query || "").toLowerCase().slice(0, MAX_QUERY).replace(NOT_HERE, " ");
+
+    // a room by its number: "305", "Room 305", 305陳列室
+    rest = rest.replace(/(?:\brooms?\s*)?(?<!\d)(\d{3})(?!\d)\s*(?:陳列室|室)?/g, (said, room) => {
+      if (!ROOMS.has(room)) return said;
+      terms.push({ word: room, tags: [], room });
+      return " ";
+    });
 
     // Chinese first: take out each known word of two characters or more, longest first
     for (const [w, tag] of ZH_KEYS) {
@@ -208,6 +216,7 @@
 
   // how well one piece answers one term; 0 if it doesn't
   function scoreTerm(p, term) {
+    if (term.room) return p.room === term.room ? SCORE.TAG : 0;
     let score = 0;
     // the tag itself counts a little more than a narrower one under it
     if (term.tags.length && term.tags.every(t => has(p, t))) {
@@ -250,7 +259,7 @@
     on the page, and paintings and calligraphy aren't covered at all (it's
     the four object galleries). Checked before searching.
   */
-  const FAMOUS_EN = /\b(cabbages?|jadeite|meat|meat-shaped)\b/;
+  const FAMOUS_EN = /\b(cabbages?|jadeite|meat|meat-shaped|302)\b/;
   const FAMOUS_ZH = /白菜|肉形石|肉/;
   const PAINT_EN = /\b(paintings?|painters?|calligraph(?:y|ies|er|ers))\b/;
   const PAINT_ZH = /書畫|繪畫|畫作|國畫|山水畫|書法/;
@@ -493,4 +502,6 @@
       reveal();
     });
   }
+  // the page has just changed language: put back what you'd searched for (js/lang.js)
+  if (L.place && L.place.q) run(String(L.place.q).slice(0, MAX_QUERY));
 })(typeof globalThis !== "undefined" ? globalThis : this);

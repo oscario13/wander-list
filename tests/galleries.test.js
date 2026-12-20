@@ -1,7 +1,5 @@
 // node tests/galleries.test.js — the must-see lists point at real pieces
 const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
 const COLLECTION = require("../js/collection.js");
 const { GALLERIES, MUST_COUNT, gallery, step, byRoom, pickedIn } = require("../js/galleries.js");
 
@@ -20,7 +18,6 @@ for (const g of GALLERIES) {
     assert.strictEqual(info.mustPieces.length, MUST_COUNT, `${g.id} has ${info.mustPieces.length}`);
     const exs = new Set(info.mustPieces.map(p => p.ex));
     assert.strictEqual(exs.size, 1, `${g.id} mixes galleries: ${[...exs]}`);
-    info.mustPieces.forEach(p => assert.ok(fs.existsSync(path.join(__dirname, "..", "images", `${p.id}.jpg`)), p.id));
   });
   test(`${g.id}: the rest is the same gallery, without the must-sees`, () => {
     const info = gallery(g.id, COLLECTION);

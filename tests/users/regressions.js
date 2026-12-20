@@ -49,13 +49,16 @@ async function page(base, url, device, run, media = []) {
     // asked for from a timer: the page that would answer is gone by the time it has changed
     const turnTo = async (u, wait) => { await look(`void setTimeout(() => { location.href = "${u}"; }, 10)`); await cdp.sleep(wait); };
     await run({ c, go, turnTo, look, click, at, key: (k, o) => cdp.key(c, k, o), wait: cdp.sleep });
-    check(`   no errors on ${url}`, !errors.length, errors);
+    // the museum's image server turns automated browsers away, so its photos show their stand-in here;
+    // check those seven by eye in an ordinary browser (MUSEUM_HOSTED in js/photo.js)
+    const ours = errors.filter(e => !e.includes("https://iiifod.npm.gov.tw/"));
+    check(`   no errors on ${url}`, !ours.length, ours);
   } finally { await c.close(); }
 }
 
 // English that belongs on the Chinese pages: the site's name, the photo credit, and anything marked as English
 const LEFTOVER_ENGLISH = `(() => {
-  const words = /[A-Za-z]{2,}/, fine = e => e.closest('[lang="en"], .credit, .sheet-credit, .intro-name');
+  const words = /\\b(?!PDF\\b)[A-Za-z]{2,}/, fine = e => e.closest('[lang="en"], .credit, .sheet-credit, .intro-name');
   const out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) {
     const e = walk.currentNode.parentElement;
@@ -88,7 +91,7 @@ async function inChinese(v, size) {
   const empty = await v.look(`[...document.querySelectorAll("#discover-chips button")].filter(b => { b.click(); return !document.querySelector("#discover-wall .work"); }).map(b => b.textContent)`);
   check(`Chinese, ${size}: every idea finds something`, !empty.length, empty);
   await v.look(`WanderPiece.open("blue-white-flask")`); await v.wait(400);
-  check(`Chinese, ${size}: About opens in Chinese, with the note about its room`, await v.look(`document.querySelector(".sheet-story").lang === "zh-Hant" && /lang=1/.test(document.querySelector(".sheet-page").href) && document.querySelector(".sheet-check") !== null`));
+  check(`Chinese, ${size}: About opens in Chinese, with the note about its room`, await v.look(`document.querySelector(".sheet-story").lang === "zh-Hant" && document.querySelector('.sheet-page[href*="lang=1"]') !== null && document.querySelector(".sheet-check") !== null`));
   await clean("in About");
   await v.look(`document.getElementById("piece-sheet").close()`); await v.wait(800);
   await v.look(`document.getElementById("nav-visit").click()`); await v.wait(300); await clean("in an empty visit");
@@ -303,6 +306,37 @@ async function switching(v) {
       const box = await v.look(`[".spot-nav", ".pick-all", ".spot .want"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom]; })`);
       check("a phone shows the row, “Add all” and “Want to see” together", box.every(([a, b]) => a >= 56 && b <= 844 - 72), box);
       check("the page never gets wider than the phone", await v.look("innerWidth") === 390);
+    });
+
+    // 2026-12-20: what the five reviewers found
+    for (const n of [5, 6, 8, 25]) for (const width of [360, 390, 412, 430, 479]) {
+      await page(base, "discover.html", { width, height: 844, mobile: true, deviceScaleFactor: 2 }, async v => {
+        await v.look(`(() => { WanderVisit.set(COLLECTION.slice(0, ${n}).map(p => p.id)); WanderVisit.toggleSeen(COLLECTION[0].id); })()`); await v.wait(300);
+        const t = await v.look(`(() => { const r = document.querySelector(".tray-text").getBoundingClientRect(); return { w: r.width, h: r.height, tray: document.querySelector(".tray-inner").offsetHeight }; })()`);
+        check(`${width}px with ${n} picks: the tray's words fit`, t.w > 80 && t.h <= t.tray, t);
+      });
+    }
+    await page(base, "discover.html", PHONE, async v => {
+      await v.look(`document.querySelector('[data-gallery="jade"]').click()`); await v.wait(1500);
+      check("an open gallery's name is in sight, whole", await v.look(`document.querySelector(".must-title").getBoundingClientRect().top >= document.getElementById("topnav").offsetHeight`));
+      await v.look(`(() => { document.querySelectorAll(".spot-thumb")[2].click(); const i = document.getElementById("discover-q"); i.value = "dragons"; i.form.requestSubmit(); })()`); await v.wait(900);
+      await v.look(`setTimeout(() => document.querySelector("[data-set-lang=zh]").click(), 0)`); await v.wait(2500);
+      const kept = await v.look(`({ lang: document.documentElement.lang, hall: (document.querySelector(".hall.open") || { dataset: {} }).dataset.gallery, at: [...document.querySelectorAll(".spot-thumb")].findIndex(b => b.getAttribute("aria-current") === "true"), works: document.querySelectorAll("#discover-wall .work").length })`);
+      check("changing language keeps the open gallery, the piece and the search", kept.lang === "zh-Hant" && kept.hall === "jade" && kept.at === 2 && kept.works > 0, kept);
+    });
+    await page(base, "discover.html#piece=%E0%A4%A", LAPTOP, async v => {
+      check("a mangled piece link just opens the page", await v.look(`!document.getElementById("piece-sheet").open`));
+    });
+    await page(base, "discover.html", { width: 844, height: 390, mobile: true, deviceScaleFactor: 2 }, async v => {
+      await v.look(`WanderPiece.open("mao-gong-ding")`); await v.wait(600);
+      check("a phone held sideways can reach the photo's credit", await v.look(`(() => { const d = document.getElementById("piece-sheet"), c = d.querySelector(".sheet-credit"); c.scrollIntoView({ block: "center" }); const r = c.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`));
+    });
+    await page(base, "index.html", LAPTOP, async v => {
+      await v.look(`scrollTo({ top: innerHeight * 0.5, behavior: "instant" })`); await v.wait(OPENING_MS);
+      check("one main heading after the scroll has gone", await v.look(`[...document.querySelectorAll("h1")].filter(h => h.checkVisibility({ visibilityProperty: true })).length === 1`));
+      await v.look(`(() => { const b = document.querySelector(".ring-about"); b.focus(); b.click(); })()`); await v.wait(7000);
+      await v.key("Escape"); await v.wait(900);
+      check("closing About on the ring gives focus back to its button", await v.look(`document.activeElement.matches(".ring-about")`), await v.look("document.activeElement.outerHTML.slice(0, 90)"));
     });
 
     await page(base, "discover.html", LAPTOP, async v => {

@@ -99,11 +99,13 @@
 #nav-visit:focus-visible { border-radius: 999px; }
 
 /* what the bar's links jump to lands below the bar, not under it */
-#discover-form, #discover-status { scroll-margin-top: calc(var(--nav-h) + 12px); }
+/* (and nothing you tab to ends up under the bar or the tray) */
+html { scroll-padding-top: calc(var(--nav-h) + 12px); }
+html:has(body.has-tray) { scroll-padding-bottom: calc(var(--tray-h, 72px) + 12px); }
 #discover-status:focus { outline: none; }   /* focus lands on it after a search; its words say what happened */
-#discover-q { scroll-margin-top: calc(var(--nav-h) + 72px); }   /* its question shows above it */
+#discover-q { scroll-margin-top: 60px; }   /* its question shows above it */
 /* Discover's own top padding (css/discover.css) would be an empty band under the bar: land on its heading */
-#discover { scroll-margin-top: calc(var(--nav-h) + 28px - clamp(72px, 12vh, 140px)); }
+#discover { scroll-margin-top: calc(16px - clamp(72px, 12vh, 140px)); }
 
 /* phones: the seal and the name, the must-sees, search and your plan */
 .nav-search-icon { display: none; }

@@ -1,6 +1,6 @@
 /*
   The must-sees, gallery by gallery. Four of the museum's permanent galleries
-  pop out as you reach them. Open one and its must-sees come one at a time,
+  come up as you reach them. Open one and its must-sees come one at a time,
   large, the best known first: step through them with the numbered row,
   the arrows, the arrow keys or a swipe. A gold tick on the row marks the
   ones already in your visit, and one button adds all five. Under them,
@@ -22,7 +22,7 @@
     {
       id: "jade", floor: 3, rooms: "306",
       name: "Art in Quest of Heaven and Truth", zh: "敬天格物",
-      line: "Jade across more than five thousand years, from ritual discs to animals you could hold in one hand.",
+      line: "Jade across more than five thousand years, from ritual objects to animals you could hold in one hand.",
       lineZh: "跨越五千多年的玉器，從禮器到一手可握的小動物。",
       must: ["pig-dragon", "jade-cong", "dragon-phoenix-jade", "bi-xie", "jade-duck"]
     },
@@ -43,6 +43,7 @@
   ];
 
   const MUST_COUNT = 5;
+  const NAME_GAP = 10;     // closer to the top bar than the rest, so the line above the name is gone whole
 
   // a gallery's must-sees in order, then everything else shown in it
   function gallery(id, collection) {
@@ -324,7 +325,8 @@
     stage.addEventListener("pointercancel", () => { x0 = null; });
   }
 
-  function open(id, button) {
+  // at: which must-see to start on. stay: it was open before the page changed language, so don't scroll
+  function open(id, button, at = 0, stay = false) {
     const g = gallery(id, COLLECTION);
     if (!g) return;
     halls.querySelectorAll(".hall").forEach(h => {
@@ -353,9 +355,9 @@
     picker.append(nav, bar);
     must.setAttribute("aria-labelledby", "must-title");
     must.replaceChildren(head, stage, picker, rest);
-    show(0, 1);
+    show(at, 1);
     paintPicks();
-    reveal(head, bar);
+    if (!stay) reveal(head, bar);
     if (root.WanderGlide) root.WanderGlide.rise(must.querySelectorAll(".pick-room"));
   }
 
@@ -364,7 +366,7 @@
     numbered row, "Add all" and the piece's own "Want to see"), so you can
     pick without hunting: the heading goes to the top if everything fits
     under it; if not, the page scrolls just far enough to show them, but
-    never past the top of the photograph (or the row, where that's above it).
+    never past the gallery's name.
   */
   function reveal(head, bar) {
     const behavior = still.matches ? "auto" : "smooth";
@@ -379,7 +381,9 @@
     const firstTop = Math.min(...[view.stage, bar.parentElement].map(x => x.getBoundingClientRect().top)) + y - navH;
     const want = view.stage.querySelector(".want");
     const lowest = Math.max(...[bar, want].filter(Boolean).map(x => x.getBoundingClientRect().bottom)) + y + 16;
-    const top = Math.min(firstTop, Math.max(headTop, lowest - navH - room));
+    // the gallery's name always stays in sight, whole: better that than the last of the controls
+    const nameTop = head.querySelector(".must-title").getBoundingClientRect().top + y - navH + NAME_GAP;
+    const top = Math.min(firstTop, nameTop, Math.max(headTop, lowest - navH - room));
     window.scrollTo({ top, behavior });
   }
 
@@ -394,6 +398,10 @@
     const b = e.target.closest(".hall");
     if (b) open(b.dataset.gallery, b);
   });
+  // the page has just changed language: open the gallery that was open (js/lang.js)
+  const place = L.place || {};
+  const was = GALLERIES.some(g => g.id === place.gallery) && halls.querySelector(`.hall[data-gallery="${place.gallery}"]`);
+  if (was) open(place.gallery, was, Math.min(MUST_COUNT - 1, Math.max(0, Number(place.at) || 0)), true);
   // the arrow keys step through the must-sees while you're in them
   must.addEventListener("keydown", e => {
     if (!view || e.target.closest("input, .pick-wall")) return;
@@ -401,7 +409,7 @@
     if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
   });
 
-  // the galleries pop out of the dark when you reach them
+  // the galleries come up out of the dark when you reach them
   if ("IntersectionObserver" in window && !still.matches) {
     new IntersectionObserver((entries, obs) => {
       if (entries.some(e => e.isIntersecting)) {

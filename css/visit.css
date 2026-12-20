@@ -331,6 +331,10 @@ body.route-open { overflow: hidden; }
 }
 .stop-remove:hover { color: var(--paper); }
 
+/* on paper only (css/print.css) */
+.stop-look, .route-paper, .route-strip { display: none; }
+.route { scroll-padding-top: calc(var(--head-h, 120px) + 12px); }
+
 .route-foot {
   display: flex;
   flex-wrap: wrap;
@@ -381,6 +385,25 @@ body.route-open { overflow: hidden; }
   /* the heading scrolls away on a small screen; the close button stays put */
   .route-head { position: static; padding-top: max(20px, env(safe-area-inset-top)); }
   .route-close { position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 2; background: var(--ink); }
+  .route-strip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    display: block;
+    margin: 0;
+    padding: calc(env(safe-area-inset-top) + 26px) 72px 22px 20px;
+    color: var(--paper);
+    background: var(--ink);
+    border-bottom: 1px solid rgba(201, 164, 92, 0.3);
+    font: 400 20px/1.2 var(--display);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms;
+  }
+  .route.past .route-strip { opacity: 1; }
+  .route { scroll-padding-top: 88px; }
   .route-body { grid-template-columns: 1fr; }
   .route-map { position: static; }
   .route-clear { margin-left: 0; }
@@ -396,7 +419,8 @@ body.route-open { overflow: hidden; }
   .tray-text strong { display: block; }
   .tray-text .tray-sep { display: none; }
 }
-@media (max-width: 380px) {
+/* fewer pictures, or the words beside them have no room */
+@media (max-width: 479px) {
   .tray-thumbs .tray-thumb:nth-child(n+4), .tray-thumbs .tray-more { display: none; }
 }
 

@@ -1,8 +1,10 @@
 /*
   Every picture of a piece on the page comes from here, so they all look
-  the same and a piece without an openly licensed photo (`photo: false` in
-  js/collection.js) is shown honestly: its Chinese name on dark lacquer
-  and "No open photo yet", never someone else's picture.
+  the same. Most are in images/; a few come straight from the museum's own
+  Open Data image server (MUSEUM_HOSTED), through the IIIF links it
+  publishes for showing its photos on other sites. If a photo can't be
+  loaded (no signal, say), its Chinese name on dark lacquer stands in for
+  it, never a broken picture.
 
   framed(p) is the photo, uncropped in a square frame: behind it the
   frame is filled with the colours of the photo's own edges
@@ -11,8 +13,18 @@
 */
 (function (root) {
   const L = root.WanderLang;   // English or Chinese
-  const hasPhoto = p => Boolean(p) && p.photo !== false;
-  const src = id => `images/${id}.jpg`;
+  const IIIF = "https://iiifod.npm.gov.tw/iiif/2/";
+  const IIIF_SIZE = "/full/!900,900/0/default.jpg";   // fits in 900 by 900
+  const MUSEUM_HOSTED = Object.freeze({
+    "jade-cong": "K1C%2FK1C002037N000000000PAB",
+    "coral-kuixing": "K1D%2FK1D001375N000000000PCB",
+    "eight-trigram-vase": "K1B%2FK1B017214N000000000PAB",
+    "hui-snake-ding": "B1A%2FB1A000208N000000000PAB",
+    "lotus-leaf-wash": "K1C%2FK1C001859N000000000PAB",
+    "red-glaze-zun": "K1B%2FK1B014307N000000000PAB",
+    "cloisonne-lotus-box": "C1E%2FC1E000714N000000000PAB"
+  });
+  const src = id => (MUSEUM_HOSTED[id] ? IIIF + MUSEUM_HOSTED[id] + IIIF_SIZE : `images/${id}.jpg`);
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -59,31 +71,38 @@
     return node;
   }
 
-  // the stand-in for a piece with no open photo
+  // the stand-in for a photo that can't be loaded
   function none(p, small) {
     const box = el("span", small ? "photo-none small" : "photo-none");
     const zh = el("span", "photo-none-zh", p.zh);
     zh.lang = "zh-Hant";
     box.append(zh);
-    if (!small) box.append(el("span", "photo-none-note", L.t("No open photo yet", "尚無開放授權圖片")));
+    if (!small) box.append(el("span", "photo-none-note", L.t("Photo not available", "圖片無法顯示")));
     box.setAttribute("role", "img");
-    box.setAttribute("aria-label", L.t(`${p.name}: no open photo yet`, `${p.zh}：尚無開放授權圖片`));
+    box.setAttribute("aria-label", L.t(`${p.name}: photo not available`, `${p.zh}：圖片無法顯示`));
     return box;
   }
 
   /** @returns {Node[]} what goes inside a square frame */
   function framed(p, alt, eager) {
-    if (!hasPhoto(p)) return [none(p)];
     const behind = fill(p.id);
-    return [behind, fit(img(p.id, alt, eager), behind)];
+    const photo = fit(img(p.id, alt, eager), behind);
+    photo.addEventListener("error", () => { behind.remove(); photo.replaceWith(none(p)); }, { once: true });
+    return [behind, photo];
   }
 
   /** @returns {Element} a small picture for rows and lists */
   function thumb(p, cls) {
-    const node = hasPhoto(p) ? img(p.id) : none(p, true);
-    if (cls) node.classList.add(...cls.split(" "));
+    const classes = cls ? cls.split(" ") : [];
+    const node = img(p.id);
+    node.classList.add(...classes);
+    node.addEventListener("error", () => {
+      const stand = none(p, true);
+      stand.classList.add(...classes);
+      node.replaceWith(stand);
+    }, { once: true });
     return node;
   }
 
-  root.WanderPhoto = { hasPhoto, framed, thumb };
+  root.WanderPhoto = { src, framed, thumb, none };
 })(typeof globalThis !== "undefined" ? globalThis : this);

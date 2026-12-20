@@ -1,7 +1,7 @@
 /*
   The colours along each photo's edges, so the square frames can carry the
   photo's own background on past where it ends (js/photo.js). Measured once
-  from images/<id>.jpg: three along one long edge, then three along the
+  from each photo: three along one long edge, then three along the
   other: left to right along the top and the bottom for a wide photo, top
   to bottom down the left and the right for a tall one.
 */
@@ -15,13 +15,16 @@
     "bo-ding-he": "#3c3b39 #60605e #e4e4e4 #3a3938 #646462 #dedede",
     "boshan-zun": "#484745 #4e4e4a #464742 #c6c6c6 #cecece #cccccc",
     "bovet-watch": "#19191b #19191b #1a1a1b #141416 #151517 #161718",
+    "cloisonne-lotus-box": "#353734 #393b38 #3a3c39 #e7e7e7 #eaeaea #eaeaea",
     "cocoon-jar": "#858585 #8e8e8e #88888a #bbbbbd #b1b1b3 #b4b2b3",
     "coiled-dragon-pan": "#555555 #575757 #4f4f4f #dedede #e3e3e3 #e8e8e8",
+    "coral-kuixing": "#4d4c4a #7a7a78 #b5b5b4 #4f4f4d #818181 #b6b6b6",
     "double-dragon-gui": "#575654 #5a5a58 #545552 #dadbdb #d7d9d8 #d9dbd8",
     "doucai-chicken-cup": "#1c1a1b #1e1c1d #1f1d1e #e1dedf #e7e3e4 #ece8e9",
     "dragon-phoenix-jade": "#5d5d5f #bcbcbe #c3c3c5 #616163 #bfbfc1 #c8c8ca",
     "duck-censer": "#3c3c3e #444247 #444247 #c8c6c9 #d2cdd0 #cec9ce",
     "eagle-gui": "#242424 #434345 #dfdfe1 #272627 #3d3d3f #dfdfdf",
+    "eight-trigram-vase": "#636363 #6a6a6a #686968 #eceeed #ebedec #e6e7e9",
     "elephant-zun": "#1c1c1c #242426 #242426 #dadadc #cccccc #b4b4b4",
     "enamel-dragon-vase": "#1e1e1e #2a2a2a #c0c0c2 #1b1b1b #292929 #bababa",
     "falangcai-teapot": "#282828 #2a2a2a #2a2a2a #9c9a9b #a19fa2 #a1a1a1",
@@ -30,10 +33,11 @@
     "ge-stem-bowl": "#2a2a2b #8a8b8d #eaeae9 #242427 #98989a #eaeaea",
     "guan-washer": "#2d2d2d #303030 #2c2c2c #c8c8c8 #d0d0d0 #c5c5c5",
     "hooked-cloud-pei": "#dcdce6 #e5e6eb #e3e4e9 #bbbdc7 #c8c9d0 #c5c6cd",
+    "hui-snake-ding": "#3d3f3f #434544 #424443 #f6f6f6 #fafafa #fbfbfb",
     "hundred-deer-zun": "#535353 #6a6869 #a8a6a9 #4e4e4e #656567 #a7a5aa",
     "hunting-hu": "#484745 #5f5f5d #afafae #464445 #5a5957 #91918f",
     "ivory-ball": "#252422 #4e4e4e #737373 #242426 #4a4a4c #747476",
-    "jade-cong": "#343635 #4d4e50 #f9f4fa #3f4140 #515556 #f8f8f8",
+    "jade-cong": "#333331 #605f5e #b5b5b5 #383836 #5e5d5b #ababa9",
     "jade-duck": "#383838 #3a3a3a #3d3d3d #c5c5c5 #cacaca #c8c8c8",
     "jade-gui": "#595959 #818181 #dfdfdf #4f4f4d #787976 #dfdfdd",
     "jia-liang": "#555555 #5d5d5d #555555 #dfdfdf #dddddd #d0d0d0",
@@ -42,6 +46,7 @@
     "kui-dragon-pan": "#43443f #51524b #4a4b45 #f3f3f3 #f9f9f9 #fafafa",
     "le-ji-xian-xu": "#474548 #4d4d4f #484848 #b8b8ba #cdcdcf #d0d0d0",
     "longquan-vase": "#303131 #5e5e5d #a3a5a1 #2f3130 #5f5f5f #a5a6a6",
+    "lotus-leaf-wash": "#414141 #444444 #444444 #d4d4d4 #d9d9d9 #dedede",
     "mao-gong-ding": "#434443 #6e706d #dee0dd #525252 #797b78 #dbddda",
     "ming-lacquer-cabinet": "#444440 #4f4f4f #4e4f51 #fafafa #fcfcfa #dddcda",
     "phoenix-gui": "#383938 #454745 #3f413e #e8e8e8 #f1f1f1 #ebebeb",
@@ -49,6 +54,7 @@
     "qianlong-vase": "#3c3d3f #9d9ca1 #e5e3e6 #3f3f41 #979898 #ededed",
     "qin-measure": "#0e0e0f #0d0d0f #08080a #eaeaea #f7f5f8 #fdfbfe",
     "ram-lei": "#454545 #4d4b4c #434343 #f6f6f6 #f6f6f6 #f4f4f4",
+    "red-glaze-zun": "#4a4946 #797876 #b0b0b0 #4e4d4b #767674 #aeaead",
     "red-gold-jar": "#242424 #5b5b5d #d7d8da #262626 #5f6160 #dddddd",
     "ru-narcissus-bowl": "#3e3e3e #444245 #434144 #cecdd2 #d3d2d7 #dad8dd",
     "sanshi-pan": "#53545a #4e4e56 #4a4a53 #d7d4db #d9d6dd #ebe8ef",

@@ -15,9 +15,9 @@ on both, and keeps the same picks.
 
 1. **The opening**: the introduction on a hanging scroll (a handscroll on
    wide screens). One small scroll and it plays by itself: the scroll rolls
-   up and lifts away, and a ring of twelve of the museum's best-known
+   up and lifts away, and a ring of twelve well-known
    pieces comes into focus behind it and slowly turns. Scroll on and you
-   walk round the ring, about a piece a notch, then pass through it to the
+   walk round the ring, about a piece a notch, then it opens and fades into the
    page below. Scroll back to the top and it plays backwards. Drag the ring, use the ← ❚❚ → buttons under it, or click the piece in front
    to read its story; it holds still while your pointer or focus is on its
    buttons.
@@ -26,19 +26,25 @@ on both, and keeps the same picks.
    must-sees (css/about.css).
 3. **Must-sees and search** (`discover.html`): four of the museum's permanent galleries, five
    must-sees in each, one at a time in a spotlight, then everything else in the gallery hung room
-   by room. Below that, a bilingual search ("jade", "dragons", "玉"): the
+   by room. Below that, a bilingual search ("jade", "dragons", "玉", or a room: "305"): the
    first 12 results, then "Show all".
 4. **About this piece**: every one of the 68 pieces has a short story, its
    background and "Look for" (what to notice when you're standing in front
    of it), in English or 中文, with a link to the museum's own page about it
-   (js/stories.js, js/piece-sheet.js). Six pieces have no openly licensed
-   photo yet; they show their Chinese name in an empty frame (js/photo.js).
+   (js/stories.js, js/piece-sheet.js). It also shows how big the piece is,
+   drawn to scale beside a phone, and links to the museum's own
+   high-resolution photos of it and to what's on at the museum now
+   (js/details.js). Seven photos load straight from the museum's Open Data
+   image server; if one can't load, the piece's Chinese name stands in for
+   it (js/photo.js).
 5. **My visit**: "Want to see" collects pieces in a tray; the route view
    sorts them by floor and room with a rough time estimate, and can be
    shared as a link. Tap a stop to read about it. In the galleries, tap a
    stop's number once you've seen it: the route keeps your place (how many
    seen, about how long is left, what's next, rooms finished on the floor
    diagram). Ticks stay on your device and never go into a share link.
+   It prints too, or saves as a PDF, with what to look for at each stop
+   (css/print.css).
 
 **English and 中文.** The whole site is in both. The switch in the top bar
 changes it and remembers; a browser set to Chinese opens in Chinese by
@@ -48,10 +54,10 @@ language for someone else. Words in the pages are written in pairs
 `WanderLang.t(english, chinese)` (js/lang.js), and the Chinese type is in
 css/zh.css.
 
-**Rooms** were last checked against the museum's pages on 15 December 2026.
-Check them again before sharing widely, and change the date in the small
-print of both pages. Two pieces had no room on the museum's page that day
-(`roomUnlisted` in js/collection.js) and say so.
+**Rooms, dates and sizes** were last checked against the museum's pages on
+19 December 2026. Check them again before sharing widely, and change the date in the small
+print of both pages. One piece, the blue-and-white flask, had no room on
+the museum's page that day (`roomUnlisted` in js/collection.js) and says so.
 
 Plain HTML, CSS and JavaScript, no libraries. The 3D is CSS 3D transforms:
 there are no 3D models of these pieces, so the museum's own photographs
@@ -81,9 +87,9 @@ Then open http://localhost:8820.
 
 Photos: National Palace Museum, Taipei, Open Data
 (digitalarchive.npm.gov.tw/opendata), CC BY 4.0 @ www.npm.gov.tw.
-The stories are retold in plain words from the museum's own descriptions
-(its Selections pages, which are All Rights Reserved), and each links to
-the original. Ask the museum before publishing widely: see
+The stories are written for this site from the facts on the museum's own
+pages (its Selections pages, whose text is All Rights Reserved and isn't
+copied here), and each links to its source. Ask the museum before publishing widely: see
 docs/museum-feedback.md.
 
 ## Checking it

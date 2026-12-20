@@ -13,7 +13,7 @@
 */
 (function (root) {
   if (typeof document === "undefined") return;
-  const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const EASE = "cubic-bezier(0.32, 0.72, 0.12, 1)";
   const AFTER_MS = 80;              // a hidden tab may never report the end: tidy up anyway, this long after
   const MIN_PX = 24;                // smaller than this isn't worth sending anywhere
   const query = window.matchMedia("(prefers-reduced-motion: reduce)");

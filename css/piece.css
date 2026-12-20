@@ -1,10 +1,10 @@
 /*
   "About this piece" (js/piece-sheet.js), the small "About" buttons that
-  open it, and the stand-in frame for a piece with no open photo
+  open it, and the stand-in frame for a photo that can't be loaded
   (js/photo.js). Same room as the rest: ink, gold for what matters.
 */
 
-/* ---- no open photo yet: the Chinese name on lacquer, like a label in an empty case ---- */
+/* ---- a photo that can't be loaded: the Chinese name on lacquer, like a label in an empty case ---- */
 
 .photo-none {
   position: relative;
@@ -130,6 +130,7 @@ body.sheet-open { overflow: hidden; }
 }
 .sheet-frame { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 3px; background: #0f0b08; }
 .sheet-frame img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
+.sheet-credit span { font: inherit; letter-spacing: inherit; }
 .sheet-credit { margin-top: 10px; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
 
 .sheet-body { min-width: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; padding: clamp(24px, 3.4vw, 44px) clamp(22px, 3.4vw, 44px) 28px; }
@@ -167,8 +168,23 @@ body.sheet-open { overflow: hidden; }
 
 .sheet-act { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin-top: 6px; }
 .sheet-act .want-big { margin-top: 16px; }
-.sheet-page { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; color: var(--paper-2); font-size: 14px; text-decoration: underline; text-decoration-color: rgba(243, 237, 226, 0.3); text-underline-offset: 4px; }
+.sheet-page { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; color: var(--paper-2); font-size: 14px; text-decoration: underline; text-decoration-color: rgba(243, 237, 226, 0.3); text-underline-offset: 4px; }
 .sheet-page:hover { color: var(--paper); text-decoration-color: var(--gold); }
+
+.sheet-links { display: grid; justify-items: start; margin-top: 14px; }
+
+/* how big it is: the piece (gold) and a phone, drawn to the same scale */
+.sheet-size { display: flex; align-items: center; gap: 22px; margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(243, 237, 226, 0.12); }
+.sheet-size-pic { display: flex; flex: none; align-items: flex-end; gap: 8px; min-width: 96px; height: 88px; }
+.size-piece { display: block; background: rgba(201, 164, 92, 0.16); border: 1.5px solid var(--gold); border-radius: 2px; }
+/* only the height is known: a measuring line, not a box */
+.size-piece.tall-only { width: 13px; background: linear-gradient(var(--gold), var(--gold)) center / 1.5px 100% no-repeat; border-width: 1.5px 0; border-radius: 0; }
+.size-piece.round { border-radius: 50%; }
+.size-phone { display: block; border: 1.5px solid rgba(243, 237, 226, 0.5); border-radius: 12% / 6%; }
+.sheet-size-words p { margin: 0; }
+.sheet-size-cm { color: var(--paper); font-size: 15px; line-height: 1.5; }
+.sheet-size-note { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.sheet-size[lang="zh-Hant"] .sheet-look-head { font: 400 14px/1.3 var(--display-zh); letter-spacing: 0.2em; text-transform: none; }
 
 .sheet-steps { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 30px; padding-top: 16px; border-top: 1px solid rgba(243, 237, 226, 0.12); }
 .sheet-step {
@@ -193,8 +209,12 @@ body.sheet-open { overflow: hidden; }
 .sheet-indie { margin: 18px 0 0; color: var(--muted); font-size: 12px; }
 .sheet-step-at { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; }
 
-/* ---- phones: the whole screen, photo on top ---- */
-@media (max-width: 720px) {
+/* the words keep clear of × as they scroll past it */
+.sheet-body { padding-right: 72px; }
+.sheet-strip { display: none; }
+
+/* ---- phones, held either way: the whole screen, photo on top ---- */
+@media (max-width: 720px), (max-height: 520px) {
   .sheet {
     width: 100vw;
     height: 100dvh;
@@ -213,6 +233,28 @@ body.sheet-open { overflow: hidden; }
   .sheet-frame:has(> .photo-none) { height: min(60vw, 30vh); }
   .sheet-credit { padding: 0 20px; }
   .sheet-body { padding: 20px 20px 32px; }
+  .sheet-strip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: block;
+    margin: 0;
+    padding: calc(env(safe-area-inset-top) + 24px) 72px 22px 20px;
+    overflow: hidden;
+    color: var(--paper);
+    background: var(--ink);
+    border-bottom: 1px solid rgba(201, 164, 92, 0.3);
+    font: 400 17px/1.2 var(--display);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms;
+  }
+  .sheet.past .sheet-strip { opacity: 1; }
+  .sheet { scroll-padding-top: 76px; }
   .sheet-intro { font-size: 18px; }
 }
 
@@ -222,4 +264,13 @@ body.sheet-open { overflow: hidden; }
 
 @media print {
   .spot-about, .work-about, .pick-about, .ring-about { display: none; }
+}
+
+/* high-contrast modes draw no backgrounds: say it with borders instead */
+@media (forced-colors: active) {
+  .sheet-lang-btn[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -4px; }
+  .ring-btn.paused span { background: ButtonText; forced-color-adjust: none; }
+  #nav-visit { border: 1px solid ButtonText; }
+  .route-walk-bar { border: 1px solid CanvasText; }
+  .route-walk-bar::before { background: Highlight; }
 }

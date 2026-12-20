@@ -1,6 +1,6 @@
 /*
-  The must-sees, gallery by gallery (js/galleries.js). Four galleries pop
-  out of the dark when you reach them. Open one and its must-sees come one
+  The must-sees, gallery by gallery (js/galleries.js). Four galleries come
+  up out of the dark when you reach them. Open one and its must-sees come one
   at a time: a large photograph and its label, with a numbered row
   underneath (a gold tick on the ones you've picked). Below hangs the rest
   of the gallery as a wall of pictures, room by room, each one a single
@@ -12,14 +12,12 @@
 */
 
 .halls {
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(16px, 2.2vw, 32px);
   max-width: 1180px;
   margin: clamp(48px, 7vh, 72px) auto 0;
   align-items: start;
-  perspective: 1200px;
 }
 
 .hall {
@@ -31,14 +29,13 @@
   border: 0;
   text-align: left;
   cursor: pointer;
-  transition: transform 500ms var(--spring), opacity 400ms;
+  transition: transform 500ms var(--ease), opacity 400ms;
 }
-/* popping out: only the start is held, so hovering still moves it afterwards */
+/* coming up, one after the other: only the start is held, so hovering still moves it afterwards */
 .halls:not(.in) .hall { opacity: 0; }
-.halls.in .hall { animation: hall-pop 1000ms var(--spring) backwards; animation-delay: calc(var(--i) * 140ms); }
-@keyframes hall-pop {
-  from { opacity: 0; transform: translateY(80px) scale(0.84) rotateX(20deg); }
-  40% { opacity: 1; }
+.halls.in .hall { animation: hall-up 1100ms var(--ease) backwards; animation-delay: calc(var(--i) * 110ms); }
+@keyframes hall-up {
+  from { opacity: 0; transform: translateY(32px); }
 }
 .hall:hover, .hall:focus-visible { transform: translateY(-6px); outline: none; }
 
@@ -184,6 +181,8 @@
   -webkit-user-drag: none;
 }
 
+/* over the photo's shadow, which falls on it where the two are stacked */
+.spot-label { position: relative; z-index: 1; }
 .spot-n { margin: 0; color: var(--gold); font: italic 400 clamp(44px, 4.6vw, 64px)/1 var(--display); }
 .spot-of { color: var(--muted); font-size: 0.4em; font-style: normal; font-family: var(--sans); letter-spacing: 0.06em; }
 .spot-name { margin: 14px 0 0; font: 400 clamp(26px, 2.8vw, 38px)/1.15 var(--display); text-wrap: balance; }
@@ -195,12 +194,12 @@
 
 /* turning: the new one slides in from the side you're heading, the old one
    drifts off the other way */
-.spot-piece .spot-photo, .spot-piece .spot-label { animation: spot-in 700ms var(--ease) backwards; }
+.spot-piece .spot-photo, .spot-piece .spot-label { animation: spot-in 800ms var(--ease) backwards; }
 .spot-piece .spot-label { animation-delay: 90ms; }
-@keyframes spot-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 48px)); } }
+@keyframes spot-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 30px)); } }
 .spot-piece.leave { pointer-events: none; }
 .spot-piece.leave .spot-photo, .spot-piece.leave .spot-label { animation: spot-out 420ms var(--ease) forwards; }
-@keyframes spot-out { to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -36px)); } }
+@keyframes spot-out { to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -22px)); } }
 
 /* the numbered row and the picking bar, under the piece */
 
@@ -366,9 +365,9 @@
      under its name, so they're all on the screen with the photo */
   .must { display: flex; flex-direction: column; }
   .must-head, .spot-picker { order: -1; }
-  .spot-picker { margin-top: 20px; }
+  .spot-picker { margin-top: 12px; }
   .spot-picker .spot-nav { margin-top: 0; }
-  .spot { margin-top: 16px; }
+  .spot { margin-top: 10px; }
   .spot-label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
   .spot-label > * { grid-column: 1 / -1; }
   .spot-label > .spot-n { display: none; }   /* the row above says which one this is */
@@ -383,8 +382,8 @@
   .hall-zh { font-size: 13px; }
   .hall-count { margin-top: 6px; font-size: 12px; }
   .must-head { grid-template-columns: 1fr; }
-  .spot-piece { grid-template-columns: 1fr; gap: 18px; align-items: start; }
-  .spot-photo { --side: 36vh; }
+  .spot-piece { grid-template-columns: 1fr; gap: 14px; align-items: start; }
+  .spot-photo { --side: 29vh; }
   .spot-n { font-size: 40px; }
   .spot-name { font-size: 24px; }
   .spot-line { font-size: 15px; }

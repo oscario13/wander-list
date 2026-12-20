@@ -18,8 +18,8 @@
   .tray { view-transition-name: tray; }
 
   :root {
-    --turn-ms: 900ms;
-    --turn-ease: cubic-bezier(0.6, 0.02, 0.2, 1);   /* picks up, then settles */
+    --turn-ms: 1100ms;
+    --turn-ease: cubic-bezier(0.6, 0, 0.3, 1);     /* picks up, then settles */
     --turn-w: 34px;
   }
 
@@ -42,7 +42,7 @@
   }
 
   ::view-transition { background: var(--ink); }
-  ::view-transition-old(root) { animation: page-leave var(--turn-ms) ease-out both; mix-blend-mode: normal; }
+  ::view-transition-old(root) { animation: page-leave var(--turn-ms) var(--turn-ease) both; mix-blend-mode: normal; }
   ::view-transition-new(root) { animation: unroll var(--turn-ms) var(--turn-ease) both; mix-blend-mode: normal; }
   ::view-transition-group(turn-roller) { z-index: 1; animation: roll-by var(--turn-ms) var(--turn-ease) both; }
   ::view-transition-new(turn-roller) { animation: none; }

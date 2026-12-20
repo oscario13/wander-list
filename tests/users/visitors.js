@@ -282,9 +282,9 @@ const VISITORS = [
       if (!after.route) v.meh("Closing the piece also closed my route; I had to open it again.");
       else v.good("Closing it put me straight back on my route.");
 
-      const none = await v.look(`[...document.querySelectorAll("#visit-route .stop")].some(s => s.querySelector(".photo-none"))`);
-      if (!none) v.meh("A piece with no photo looked broken in my route.");
-      else v.good("The piece with no open photo still showed its name in my route, not a broken picture.");
+      const bare = await v.look(`[...document.querySelectorAll("#visit-route .stop")].filter(s => { const i = s.querySelector("img"); return !s.querySelector(".photo-none") && !(i && i.naturalWidth); }).length`);
+      if (bare) v.meh(`${bare} of my stops had no picture.`);
+      else v.good("Every stop on my route showed its picture.");
       await v.look(`localStorage.removeItem("wander-list-2-lang")`);
     }
   },
@@ -302,7 +302,7 @@ const VISITORS = [
       v.good("Once the scroll had gone, the ring spun round by itself.");
       await v.wait(1200);
       // the ring drifts, so aim at whichever piece is in front at the moment of the click
-      const spot = await v.aim(".piece.front img");
+      const spot = await v.aim(".piece.front > *");
       if (spot.missing || spot.hidden || spot.covered) v.stuck("I couldn't get at the piece in front of the ring to click it.");
       const id = await v.look(`window.WanderRing.front`);
       const name = await v.look(`window.WanderVisit.name(window.WanderVisit.piece(${JSON.stringify(id)}))`);

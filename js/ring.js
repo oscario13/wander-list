@@ -7,8 +7,9 @@
   Drag it and it follows your hand; let go and it carries on with your
   flick, which slows back into the same easy spin, in whichever direction
   you sent it. Scrolling on from the opening turns it too, about a piece
-  for each notch of the wheel; then the ring opens out and you pass
-  through it to the page below. The ring leans a little toward the pointer.
+  for each notch of the wheel; then the ring opens out a little and
+  fades as you go on to the page below. That glides after the scroll
+  rather than jumping with each notch. The ring leans a little toward the pointer.
 
   The piece facing you is lit and sharp; the ones round the back sink into
   shadow and out of focus, and a sheen slides across each glass as it
@@ -45,7 +46,8 @@
   const EASE = 2.2;            // per second: how quickly a flick (or a standstill) eases into that spin
   const WALK_REST_MS = 450;    // scrolling stopped this long ago: settle on the piece in front, then spin on
   const WALK_AHEAD = 3;        // pieces: a hard flick turns it briskly, never in a blur
-  const THROUGH_SPREAD = 1.5;  // how much wider the ring opens as you pass through it
+  const THROUGH_HIDDEN = 0.45; // by here the ring's words and buttons have faded out
+  const THROUGH_SPREAD = 0.55; // how much wider the ring opens as you leave it: a breath out, not a burst
   const PAST_END = 0.3;        // scrolled past the ring by more than this much of a screen: it holds still
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -56,7 +58,8 @@
     const fig = document.createElement("figure");
     fig.className = "piece";
     const img = document.createElement("img");
-    img.src = p.photo;
+    img.src = window.WanderPhoto.src(p.id);
+    img.addEventListener("error", () => img.replaceWith(window.WanderPhoto.none(p)), { once: true });
     img.alt = "";
     img.decoding = "async";
     img.draggable = false;
@@ -168,14 +171,17 @@
   let lastFront = -1;
   let spinning = false;        // whether it's spinning by itself right now
   let way = -1;                // which way it spins: the way you last flicked it
+  let past = { x: 0, v: 0 };   // how far you've left it behind, 0 to 1, gliding after the scroll
   let tilt = { x: 0, y: 0 }, tiltGoal = { x: 0, y: 0 };
 
   function paint() {
     const angle = turn.x;
-    // passing through: the ring opens out round you, and its words go ahead of it
-    const through = still.matches ? 0 : leaving(screensDown(), sceneEnd());
+    // leaving: the ring opens out a little and fades, and its words go ahead of it
+    const through = still.matches ? 0 : Math.max(0, Math.min(1, past.x));
     const r = radius * (1 + through * THROUGH_SPREAD);
     stage.style.setProperty("--through", through.toFixed(3));
+    // faded out (css/style.css, css/visit.css): not there to tab to either
+    wantSlot.inert = controls.inert = through > THROUGH_HIDDEN;
     ring.style.transform =
       `translateZ(${-radius * 0.9}px) rotateX(${-4 + tilt.x}deg) rotateY(${angle + tilt.y}deg)`;
     // the close-up is a camera zoom on the whole picture, so the circle keeps
@@ -218,6 +224,7 @@
     const dt = Math.min(MAX_DT, Math.max(0, (now - last) / 1000));
     last = now;
     if (!spin(dt) && !dragging) turn = still.matches ? { x: goal, v: 0 } : spring(turn, goal, dt);
+    past = spring(past, leaving(screensDown(), sceneEnd()), dt);
     tilt = { x: tilt.x + (tiltGoal.x - tilt.x) * Math.min(1, dt * 4), y: tilt.y + (tiltGoal.y - tilt.y) * Math.min(1, dt * 4) };
     paint();
     if (onScreen && !document.hidden) requestAnimationFrame(tick);
@@ -255,7 +262,8 @@
     const a = document.activeElement;
     return Boolean(a && wantSlot.contains(a) && a.matches(":focus-visible"));
   };
-  const held = () => wantSlot.matches(":hover") || caption.matches(":hover") || keyboardIn();
+  // a panel open in front holds it too, or the button that opened it would be gone by the time you close it
+  const held = () => Boolean(document.querySelector("dialog[open]")) || wantSlot.matches(":hover") || caption.matches(":hover") || keyboardIn();
 
   // spin slowly round whenever nobody's holding it; a flick eases back into
   // the spin. When it may not spin, it settles on the piece just ahead.
@@ -379,6 +387,7 @@
   }
 
   window.addEventListener("resize", layout);
+  past = { x: leaving(screensDown(), sceneEnd()), v: 0 };   // reloaded partway down: already there
   layout();
   paint();
   start();

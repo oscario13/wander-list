@@ -11,13 +11,21 @@ function test(name, fn) {
 }
 const ids = r => r.pieces.map(p => p.id);
 
-test("every piece has a photo file (unless marked photo: false) and tags", () => {
+test("every piece has a photo, in images/ or on the museum's image server, and tags", () => {
   const fs = require("fs"), path = require("path");
+  const hosted = fs.readFileSync(path.join(__dirname, "../js/photo.js"), "utf8").match(/MUSEUM_HOSTED = [^;]*/)[0];
   COLLECTION.forEach(p => {
     const file = fs.existsSync(path.join(__dirname, "..", "images", `${p.id}.jpg`));
-    assert.strictEqual(file, p.photo !== false, p.id);
+    assert.ok(file !== hosted.includes(`"${p.id}":`), p.id);   // one or the other, not both
     assert.ok(p.tags.length > 0, p.id);
   });
+});
+test("a room number finds what's in that room", () => {
+  const in305 = COLLECTION.filter(p => p.room === "305").map(p => p.id).sort();
+  ["305", "Room 305", "305陳列室", "305室"].forEach(q => assert.deepStrictEqual(ids(search(q)).sort(), in305, q));
+  assert.strictEqual(search("dragons 205").pieces[0].room, "205");
+  assert.strictEqual(outOfScope("302"), "famous");
+  assert.deepStrictEqual(ids(search("999")), []);
 });
 test("jade finds only jades", () => {
   const r = search("jade");

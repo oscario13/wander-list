@@ -17,7 +17,7 @@
   --display: "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif;
   --display-zh: "Songti TC", "STSong", "Noto Serif TC", "PMingLiU", serif;
   --sans: "Helvetica Neue", Helvetica, Arial, system-ui, "PingFang TC", "Noto Sans TC", sans-serif;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(0.32, 0.72, 0.12, 1);   /* gets going gently, and settles with no bounce */
 }
 
 * { box-sizing: border-box; }
@@ -55,9 +55,9 @@ body { margin: 0; background: var(--ink); color: var(--paper); font: 400 16px/1.
 .headline-en { font: 400 clamp(40px, 6.6vw, 96px)/1 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
 .headline-zh { margin-top: 14px; color: var(--gold); font-size: clamp(16px, 1.8vw, 22px); letter-spacing: 0.5em; padding-left: 0.5em; }
 
-/* the ring of pieces, in 3D. Scrolling on passes through it (js/ring.js sets --through) */
+/* the ring of pieces, in 3D. Scrolling on, it opens a little and fades (js/ring.js sets --through) */
 .viewport {
-  opacity: calc(1 - (var(--through, 0) - 0.55) * 2.4);
+  opacity: calc(1 - (var(--through, 0) - 0.15) * 1.6);
   position: relative;
   z-index: 1;
   width: 100%;

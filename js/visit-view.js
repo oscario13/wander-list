@@ -23,6 +23,7 @@
   const START_LABELS = Object.freeze({ 60: "an hour", 120: "two hours", 240: "half a day" });
   // the empty route view offers them too
   const START_CHOICES = Object.freeze([[60, L.t("1 hour", "1小時")], [120, L.t("2 hours", "2小時")], [240, L.t("Half a day", "半天")]]);
+  const STRIP_AFTER_PX = 24;                       // scrolled this far, × gets its strip (css/visit.css)
   const PULSE_MS = 900;
   const COACH_MS = 9000;                           // the tip tidies itself away if not dismissed
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -67,7 +68,18 @@
   const trayThumbs = el("div", "tray-thumbs");
   trayThumbs.setAttribute("aria-hidden", "true");
   const trayText = el("p", "tray-text");
-  trayText.setAttribute("aria-live", "polite");
+  // what changed, said once. It's outside the tray, which is hidden from screen readers until it has something in it
+  const say = el("p", "sr-only");
+  say.setAttribute("role", "status");
+  tray.after(say);
+  // and in the route view, for while that's open: it stays there when the rest is drawn again
+  const sayInRoute = el("p", "sr-only");
+  sayInRoute.setAttribute("role", "status");
+  const SAY_MS = 150;      // a moment after it's on the page, or screen readers miss it
+  function tell(node, text) {
+    node.textContent = "";
+    setTimeout(() => { node.textContent = text; }, SAY_MS);
+  }
   const trayGo = button("tray-go", L.t("See my route →", "看我的路線 →"), () => openRoute());
   const COACH_TIP = L.t("Your picks collect here. They'll be sorted by floor.", "你選的文物會收在這裡，並依樓層排好。");
   const coach = el("div", "tray-coach");
@@ -84,8 +96,10 @@
     document.body.classList.remove("coaching");
   }
   let coachTimer = 0;
+  let coachSaid = "";
   function showCoach(text) {
     coachText.textContent = text;
+    coachSaid = text;
     coach.hidden = false;
     document.body.classList.add("coaching");
     clearTimeout(coachTimer);
@@ -182,6 +196,7 @@
 
   let notice = null;            // a one-off message at the top: a shared link, a starter plan
   let returnTo = null;          // where focus goes back to when it closes
+  let told = null;              // the message screen readers have been told
   let confirmingClear = false;
 
   function header(plan) {
@@ -213,7 +228,7 @@
     const box = el("div", `route-walk${pr.done ? " done" : ""}`);
     if (pr.done) {
       box.append(el("p", "route-walk-line", L.t(`All ${plural(pr.total)} seen. That's your visit.`, `${pr.total}件全部看完了！`)),
-        button("route-btn quiet small", L.t("Clear ticks", "清除打勾"), clearTicks));
+        button("route-btn quiet small", L.t("Clear ticks", "清除勾選"), clearTicks));
       return box;
     }
     if (pr.seen) {
@@ -234,7 +249,7 @@
     next.append(el("span", "route-walk-label", L.t("Next", "下一件")), el("span", "seal small", String(pr.next.n)),
       el("span", "route-walk-name", L.t(`${V.name(p)}, ${p.floor}F Room ${p.room}`, `${V.name(p)}，${L.floor(p.floor)}${L.room(p.room)}`)));
     box.append(next, button("route-btn small", L.t("Go to it ↓", "跳到這件 ↓"), () => goToStop(p.id)));
-    if (pr.seen) box.append(button("route-btn quiet small", L.t("Clear ticks", "清除打勾"), clearTicks));
+    if (pr.seen) box.append(button("route-btn quiet small", L.t("Clear ticks", "清除勾選"), clearTicks));
     return box;
   }
   function goToStop(id) {
@@ -287,7 +302,6 @@
   function noticeBox() {
     if (!notice) return null;
     const box = el("div", "route-notice");
-    box.setAttribute("role", "status");
     box.append(el("p", "", notice.text));
     if (notice.action) box.append(button("route-btn", notice.action.label, notice.action.run));
     return box;
@@ -329,14 +343,16 @@
     const li = el("li", "stop");
     li.dataset.piece = p.id;
     const words = el("div", "stop-words");
-    words.append(el("span", "stop-name", V.name(p)), sub("span", "stop-zh", p), el("span", "stop-room", `${L.room(p.room)} · ${L.t("About", "介紹")} ›`));
+    const room = el("span", "stop-room", L.room(p.room));
+    room.append(el("span", "stop-more", ` · ${L.t("About", "介紹")} ›`));
+    words.append(el("span", "stop-name", V.name(p)), sub("span", "stop-zh", p), room);
     // the museum's own page gives no room for this one just now (js/collection.js)
     if (p.roomUnlisted) words.append(el("span", "stop-check", L.t("The museum's page lists no room right now. Ask if you can't find it.", "故宮網頁目前沒有標示陳列室，找不到時請詢問服務台。")));
     // the picture and name open "About this piece" (js/piece-sheet.js): what to look for, standing in front of it
     const open = el("button", "stop-open");
     open.type = "button";
     open.dataset.about = p.id;
-    open.setAttribute("aria-label", L.t(`${V.name(p)} ${p.zh}, Room ${p.room}, About`, `${V.name(p)}，${L.room(p.room)}，介紹`));
+    open.setAttribute("aria-label", L.t(`${V.name(p)}, Room ${p.room}, About`, `${V.name(p)}，${L.room(p.room)}，介紹`));
     open.append(thumb(p, "stop-thumb"), words);
     const remove = button("stop-remove", "", () => removeStop(p.id));
     remove.append(el("span", "stop-remove-word", L.t("Remove", "移除")), el("span", "stop-remove-x", "×"));
@@ -351,7 +367,10 @@
     tick.setAttribute("aria-pressed", String(seen));
     tick.setAttribute("aria-label", L.t(`Stop ${stop.n}: seen`, `第${stop.n}站：已看`));
     tick.title = seen ? L.t("Seen. Tap to untick", "已看過，再點一下取消") : L.t("Tap once you've seen it", "看完後點一下");
-    li.append(tick, open, remove);
+    // only on paper (css/print.css): what to look for, so the printout is a guide too
+    const story = (root.STORIES || {})[p.id];
+    const look = el("p", "stop-look", story ? L.t(story.look, story.lookZh) : "");
+    li.append(tick, open, remove, look);
     return li;
   }
 
@@ -406,7 +425,9 @@
     const saved = el("p", "route-saved", V.saved()
       ? L.t("Saved on this device. The link holds only which pieces, nothing about you.", "已存在這台裝置上。連結裡只有文物清單，沒有你的個人資料。")
       : L.t("Couldn't save on this device (storage is blocked). Copy the share link to keep your picks.", "無法存在這台裝置上（儲存功能被封鎖）。請複製分享連結來保留清單。"));
-    foot.append(share, clearControl(), status, saved);
+    // on paper, or saved as a PDF: there's little signal inside the galleries (css/print.css)
+    const print = button("route-btn quiet", L.t("Print or save as PDF", "列印或存成 PDF"), () => root.print());
+    foot.append(el("p", "route-paper", L.t("Wander List is an independent student guide, not affiliated with the National Palace Museum. Rooms were last checked on 19 December 2026 and displays change: check npm.gov.tw before you go. Photos: National Palace Museum, Taipei, Open Data, CC BY 4.0 @ www.npm.gov.tw.", "漫遊清單是學生獨立製作的導覽，與國立故宮博物院無關。陳列室最後核對日期：2026年12月19日，展件可能更動，出發前請查看 npm.gov.tw。圖片：國立故宮博物院，臺北，Open Data，CC BY 4.0 @ www.npm.gov.tw。")), share, print, clearControl(), status, saved);
     return foot;
   }
 
@@ -457,7 +478,10 @@
     if (plan.stops.length) body.append(walking(), schematic(plan), floorList(plan));
     else body.append(emptyState());
     const hadFocus = dialog.contains(document.activeElement);
-    const parts = [header(plan), noticeBox(), body, footer(plan)].filter(Boolean);
+    const strip = el("p", "route-strip", L.t("Your visit", "我的行程"));   // on a phone, behind × once you've scrolled
+    strip.setAttribute("aria-hidden", "true");
+    const parts = [strip, header(plan), noticeBox(), body, footer(plan), sayInRoute].filter(Boolean);
+    if (notice && notice.text !== told) { told = notice.text; tell(sayInRoute, told); }
     delete dialog.dataset.turn;
     dialog.replaceChildren(...parts);
     [".stop", ".map-seals .seal"].forEach(s => dialog.querySelectorAll(s).forEach((node, i) => node.style.setProperty("--n", String(i))));
@@ -494,9 +518,13 @@
   dialog.addEventListener("close", () => {
     document.body.classList.remove("route-open");
     notice = null;
+    told = null;
     const back = returnTo && returnTo.isConnected ? returnTo : trayGo;
     if (back && back.focus) back.focus();
   });
+  dialog.addEventListener("scroll", () => {
+    dialog.classList.toggle("past", dialog.scrollTop > STRIP_AFTER_PX);
+  }, { passive: true });
   // a click on the dimmed backdrop (outside the panel) closes it too
   dialog.addEventListener("click", e => { if (e.target === dialog) closeRoute(); });
   // keep Tab inside the panel
@@ -579,6 +607,7 @@
     paintTray();
     paintNav();
     catchPicks(added);
+    tell(say, ids.length ? [trayText.textContent, coach.hidden ? "" : coachSaid].filter(Boolean).join(L.t(". ", "。")) : L.t("Nothing in your visit.", "行程是空的。"));
     if (added.length) bumpCount();
     if (dialog.open) render();
   });

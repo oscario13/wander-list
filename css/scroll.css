@@ -234,7 +234,11 @@ body.has-tray .scroll-cue { visibility: hidden; }
   .hanging .seal { width: 32px; height: 32px; margin-bottom: 10px; font-size: 18px; }
   .hanging .intro-name { margin-bottom: 8px; font-size: 28px; }
   .intro-line { margin-bottom: 6px; font-size: 13px; line-height: 1.45; }
-  /* the cue would sit on the roller */
+  /* a small cue under the roller; on a short screen there's no room for one */
+  .scroll-cue { bottom: 10px; gap: 4px; font-size: 11px; }
+  .scroll-cue i { height: 14px; }
+}
+@media (max-width: 640px) and (max-height: 799px) {
   .scroll-cue { display: none; }
 }
 

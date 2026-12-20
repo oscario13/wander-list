@@ -5,6 +5,7 @@ const assert = require("assert");
 const COLLECTION = require("../js/collection.js");
 const STORIES = require("../js/stories.js");
 const { neighbours, text } = require("../js/piece-sheet.js");
+const { DETAILS, sizeWords, closeUp } = require("../js/details.js");
 
 let passed = 0;
 function test(name, fn) {
@@ -47,9 +48,39 @@ test("the English story is in English and the Chinese one in Chinese", () => {
   });
 });
 
-test("six pieces have no open photo, and they're the six from v1", () => {
-  const none = COLLECTION.filter(p => p.photo === false).map(p => p.id).sort();
-  assert.deepStrictEqual(none, ["cloisonne-lotus-box", "coral-kuixing", "eight-trigram-vase", "hui-snake-ding", "lotus-leaf-wash", "red-glaze-zun"]);
+test("every piece has its size, in both languages, and an Open Data record", () => {
+  assert.deepStrictEqual(Object.keys(DETAILS).sort(), COLLECTION.map(p => p.id).sort());
+  COLLECTION.forEach(p => {
+    const d = DETAILS[p.id];
+    const [h, w, kind] = d.size;
+    assert.ok(h > 0 && h < 100 && (w === null || (w > 0 && w < 100)) && "tldrb".includes(kind), p.id);
+    assert.match(sizeWords(p.id, false), /^[\d.]+ cm /, p.id);
+    assert.match(sizeWords(p.id, true), /[\d.]+公分/, p.id);
+    assert.ok(Number.isInteger(d.record) && /^[故中購贈]./.test(d.no), p.id);
+    assert.match(closeUp(p.id), /^https:\/\/digitalarchive\.npm\.gov\.tw\/opendata\//, p.id);
+  });
+  assert.strictEqual(new Set(Object.values(DETAILS).map(d => d.record)).size, 68);
+});
+
+test("sizes read naturally for a round, flat or hanging piece", () => {
+  assert.strictEqual(sizeWords("mao-gong-ding", false), "53.8 cm tall, 47 cm wide");
+  assert.strictEqual(sizeWords("ya-qin-zun", true), "高28公分");
+  assert.strictEqual(sizeWords("jade-gui", false), "24.6 cm long, 7 cm wide");
+  assert.strictEqual(sizeWords("tlv-mirror", true), "直徑16.6公分");
+  assert.match(sizeWords("ivory-ball", false), /ball is 10.1 cm across/);
+  assert.match(sizeWords("zifan-bells", true), /（最大的一口）$/);
+  assert.strictEqual(sizeWords("nothing", false), "");
+});
+
+test("the stories don't claim what only the museum can say: what is on display today, or a price", () => {
+  Object.entries(STORIES).forEach(([id, s]) => assert.ok(!/on display today|NT\$|opening hours|今天展出/.test(Object.values(s).join(" ")), id));
+});
+
+test("each card's line is the start of its story", () => {
+  COLLECTION.forEach(p => {
+    assert.ok(STORIES[p.id].intro.startsWith(p.line), p.id);
+    assert.ok(STORIES[p.id].introZh.startsWith(p.lineZh), p.id);
+  });
 });
 
 test("the ring and the rest of the site call a piece the same thing, in the same room", () => {
@@ -63,7 +94,7 @@ test("the ring and the rest of the site call a piece the same thing, in the same
 });
 test("every photo has its edge colours, measured", () => {
   const EDGES = require("../js/photo-edges.js");
-  COLLECTION.filter(p => p.photo !== false).forEach(p => assert.match(EDGES[p.id] || "", /^(#[0-9a-f]{6} ?){6}$/, p.id));
+  COLLECTION.forEach(p => assert.match(EDGES[p.id] || "", /^(#[0-9a-f]{6} ?){6}$/, p.id));
 });
 
 test("text() picks the language", () => {

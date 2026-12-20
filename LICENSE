@@ -33,7 +33,7 @@ Photographs (images/): (c) National Palace Museum, Taipei, from its Open Data
 (https://creativecommons.org/licenses/by/4.0/). If you reuse them, credit the
 museum.
 
-Piece descriptions (js/stories.js, and the names, dates and lines in
-js/collection.js and js/pieces.js): adapted from the National Palace Museum's
-own descriptions, whose rights stay with the museum. They are not offered
-under the MIT License. Ask the museum before reusing them.
+Piece stories (js/stories.js, and the lines in js/collection.js and
+js/pieces.js): written for this site from facts on the National Palace
+Museum's own pages. Names and dates are the museum's. None of this is offered
+under the MIT License. Ask the museum before reusing it.

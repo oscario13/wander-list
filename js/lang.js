@@ -96,11 +96,34 @@
   fillIn();                                                   // the title, already there
   document.addEventListener("DOMContentLoaded", fillIn, { once: true });
 
+  /*
+    What was open when you changed language, for the page to open again: the
+    gallery and its must-see (js/galleries.js), and what you searched for
+    (js/discover.js). Kept for that one reload only.
+  */
+  const PLACE_KEY = "wander-list:place";
+  function notePlace() {
+    const hall = document.querySelector(".hall.open");
+    const searched = document.querySelector("#discover-wall > *");
+    const q = document.getElementById("discover-q");
+    const place = {
+      gallery: hall ? hall.dataset.gallery : null,
+      at: [...document.querySelectorAll(".spot-thumb")].findIndex(b => b.getAttribute("aria-current") === "true"),
+      q: searched && q ? q.value : ""
+    };
+    try { root.sessionStorage.setItem(PLACE_KEY, JSON.stringify(place)); } catch (e) { /* not kept: the page just starts afresh */ }
+  }
+  try {
+    api.place = JSON.parse(root.sessionStorage.getItem(PLACE_KEY)) || null;
+    root.sessionStorage.removeItem(PLACE_KEY);
+  } catch (e) { api.place = null; }
+
   // the switch in the top bar. It's a real link (?lang=…); this keeps your place on the page
   document.addEventListener("click", e => {
     const link = e.target.closest && e.target.closest("a[data-set-lang]");
     if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
     keep(link.dataset.setLang);
+    notePlace();
     if (!canSave) return;                                     // let the link do it
     e.preventDefault();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { location.reload(); return; }

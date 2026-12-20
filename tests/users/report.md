@@ -1,6 +1,6 @@
 # What the test visitors said
 
-Run 2026-12-17 06:28. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
+Run 2026-12-20 10:53. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
 (a button you can't reach, a step that takes too long, a search that comes back empty), not taste.
 
 | Visitor | Device | Got there? | Awkward bits |
@@ -51,7 +51,7 @@ Run 2026-12-17 06:28. These are scripted visitors in headless Chrome, not real p
 - ✅ “Search” in the top bar took me straight into the search box.
 - ✅ “jade” found 9 pieces.
 - ✅ I reached a “Want to see” in 9 Tabs and Space added it.
-- ✅ “See my route” was 20 Tabs away.
+- ✅ “See my route” was 21 Tabs away.
 - ✅ Escape closed it and put me back where I was.
 
 ## Ken: Look around without things moving by themselves.
@@ -87,11 +87,11 @@ Run 2026-12-17 06:28. These are scripted visitors in headless Chrome, not real p
 
 *Standing in Room 305 with her plan open, wants to know what she's looking at.*
 
-- ✅ Tapping Ding of Duke Mao told me where it is (3F · Room 305) and what to look for: “The writing is cast inside the bowl, so step close and look …”
+- ✅ Tapping Ding of Duke Mao told me where it is (3F · Room 305) and what to look for: “Lean in and look down past the rim. The writing covers the i…”
 - ✅ 中文 switched the story to Chinese, so my mother could read it too.
 - ✅ “Next” took me on to Basin of San in the same gallery, still in Chinese.
 - ✅ Closing it put me straight back on my route.
-- ✅ The piece with no open photo still showed its name in my route, not a broken picture.
+- ✅ Every stop on my route showed its picture.
 
 [lin-1-about](shots/lin-1-about.png) · [lin-2-chinese](shots/lin-2-chinese.png)
 

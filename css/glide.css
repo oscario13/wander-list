@@ -13,15 +13,15 @@ img.flying-what { object-fit: cover; }
 .away { visibility: hidden; }        /* its place is kept until it lands */
 
 /* ---- the tray catches what you picked ---- */
-.tray-thumb.caught { animation: caught 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: calc(var(--n, 0) * 60ms); }
-@keyframes caught { from { transform: scale(0.5); } }
+.tray-thumb.caught { animation: caught 420ms var(--ease) backwards; animation-delay: calc(var(--n, 0) * 60ms); }
+@keyframes caught { from { transform: scale(0.8); } }
 #nav-visit-count.bump { animation: bump 420ms var(--ease); }
-@keyframes bump { 35% { transform: scale(1.35); } }
+@keyframes bump { 35% { transform: scale(1.18); } }
 
 /* ---- things come up as you reach them ---- */
 .rise-wait { opacity: 0; }
-.risen { animation: rise 800ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 110ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+.risen { animation: rise 1000ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 110ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
 
 /* the three steps on the front page each do, once, what they describe */
 .step.rise-wait, .step.risen { --at: calc(var(--i, 0) * 110ms + 260ms); }
@@ -30,14 +30,14 @@ img.flying-what { object-fit: cover; }
 .step.risen .step-look img:nth-child(2) { animation: fan 900ms var(--at) var(--ease) backwards; --from: -60%; }
 @keyframes fan { from { transform: translateX(var(--from)); } }
 /* pick: the button is pressed into place */
-.step.risen .step-pill { animation: caught 480ms calc(var(--at) + 260ms) cubic-bezier(0.34, 1.56, 0.64, 1) backwards, fade 160ms calc(var(--at) + 260ms) backwards; }
+.step.risen .step-pill { animation: caught 480ms calc(var(--at) + 260ms) var(--ease) backwards, fade 160ms calc(var(--at) + 260ms) backwards; }
 /* walk: the stops are filled in, one after the other */
 .step.risen .step-walk p { animation: fade 400ms calc(var(--at) + var(--n, 0) * 200ms) backwards; }
 .step.risen .step-walk p:nth-child(2) { --n: 1; }
 .step.risen .step-walk p:nth-child(3) { --n: 2; }
 .step.risen .step-walk b { animation: stamp 380ms calc(var(--at) + var(--n, 0) * 200ms) var(--ease) backwards; }
 @keyframes fade { from { opacity: 0; } }
-@keyframes stamp { from { opacity: 0; transform: scale(1.7) rotate(-8deg); } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.3) rotate(-4deg); } }
 
 /* the wall in an open gallery hangs room by room as you get to it */
 .pick-room.risen { animation: none; }
