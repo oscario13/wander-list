@@ -64,10 +64,9 @@ there are no 3D models of these pieces, so the museum's own photographs
 hang in the ring. Reduced motion is respected (the ring holds still until
 dragged).
 
-Going between the two pages unrolls a handscroll: a wooden roller crosses
-the screen with the next page behind it, right to left going in, left to
-right coming back (css/page-turn.css, js/page-turn.js). It's the
-browser's own page transition; older browsers just change page.
+Going between the two pages is a quick fade (css/page-turn.css,
+js/page-turn.js). It's the browser's own page transition; older browsers
+just change page.
 
 The small movements are in js/glide.js and css/glide.css: a picked piece
 flies into the tray, the picture you tapped grows into the "About" panel,

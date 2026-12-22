@@ -10,7 +10,7 @@
 }
 :root[lang^="zh"] body { line-height: 1.75; }
 :root[lang^="zh"] :is(.headline-en, .about-title, .discover-title, .must-title, .spot-name, .sheet-name, .work-name, .hall-name, .discover-or) { letter-spacing: 0.04em; line-height: 1.3; }
-:root[lang^="zh"] .headline-en { font-size: clamp(38px, 5.6vw, 80px); }
+:root[lang^="zh"] .headline-en { font-size: clamp(34px, min(5.6vw, 7vh), 80px); line-height: 1.15; }   /* on a short screen it stays clear of the ring */
 :root[lang^="zh"] :is(.about-title, .discover-title) { font-size: clamp(32px, 4.4vw, 58px); }
 :root[lang^="zh"] :is(.about-why, .step > p, .discover-sub, .spot-line, .work-line, .famous-two p) { line-height: 1.85; }
 /* Chinese has no italics: a slanted 宋體 only looks broken */

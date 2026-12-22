@@ -22,7 +22,7 @@ const check = (name, ok, detail) => {
 
 function serve() {
   return new Promise((resolve, reject) => {
-    const proc = spawn("python3", ["-u", "-m", "http.server", "0", "--bind", "127.0.0.1"], { cwd: ROOT });
+    const proc = spawn("python3", ["-u", "-m", "http.server", "0", "--bind", "127.0.0.1"], { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] });   // its log of every request goes nowhere: left unread, it fills up and the server stops
     proc.stdout.on("data", d => { const m = String(d).match(/port (\d+)/); if (m) resolve({ proc, base: `http://127.0.0.1:${m[1]}/` }); });
     proc.on("error", reject);
   });
@@ -47,7 +47,12 @@ async function page(base, url, device, run, media = []) {
       await cdp.sleep(300);
     };
     // asked for from a timer: the page that would answer is gone by the time it has changed
-    const turnTo = async (u, wait) => { await look(`void setTimeout(() => { location.href = "${u}"; }, 10)`); await cdp.sleep(wait); };
+    const turnTo = async (u, wait) => {
+      const there = new Promise(done => c.on("Page.domContentEventFired", done));
+      await look(`void setTimeout(() => { location.href = "${u}"; }, 10)`);
+      await there;
+      await cdp.sleep(wait);
+    };
     await run({ c, go, turnTo, look, click, at, key: (k, o) => cdp.key(c, k, o), wait: cdp.sleep });
     // the museum's image server turns automated browsers away, so its photos show their stand-in here;
     // check those seven by eye in an ordinary browser (MUSEUM_HOSTED in js/photo.js)
@@ -56,9 +61,9 @@ async function page(base, url, device, run, media = []) {
   } finally { await c.close(); }
 }
 
-// English that belongs on the Chinese pages: the site's name, the photo credit, and anything marked as English
+// English that belongs on the Chinese pages: the site's name, the photo credit, the Bovet watch's brand name (its story is about how 播喴 spells it), and anything marked as English
 const LEFTOVER_ENGLISH = `(() => {
-  const words = /\\b(?!PDF\\b)[A-Za-z]{2,}/, fine = e => e.closest('[lang="en"], .credit, .sheet-credit, .intro-name');
+  const words = /\\b(?!(?:PDF|Bovet)\\b)[A-Za-z]{2,}/, fine = e => e.closest('[lang="en"], .credit, .sheet-credit, .intro-name');
   const out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) {
     const e = walk.currentNode.parentElement;
@@ -181,18 +186,15 @@ async function scrollAnswers(v, size) {
   check(`Scroll, ${size}: keep pushing and the opening hurries up`, took > 900 && took < 2300, took);
 }
 
-// the roller crosses as the page turns, then it's gone
+// one page fades into the other, and never gets in the way of a tap
 async function pageTurn(v) {
-  const roller = `[document.documentElement.classList.contains("turning"), getComputedStyle(document.querySelector(".turn-roller")).display]`;
-  check("Page turn: no roller on a page that's just been opened", await v.look(`${roller}.join() === "false,none"`));
-  await v.turnTo("discover.html", 350);
-  const during = await v.look(roller);
+  await v.turnTo("discover.html", 60);
   await v.look(`window.tapped = 0; document.getElementById("nav-visit").addEventListener("click", () => { window.tapped++; })`);
-  const b = await v.look(`(() => { const r = document.getElementById("nav-visit").getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, turning: document.documentElement.classList.contains("turning") }; })()`);
+  const b = await v.look(`(() => { const r = document.getElementById("nav-visit").getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
   await v.at(b.x, b.y);
-  check("Page turn: a tap while it's turning still counts", b.turning && await v.look(`window.tapped === 1 && document.getElementById("visit-route").open`), b);
-  await v.wait(1500);
-  check("Page turn: the roller is there for the turn and gone after it", during.join() === "true,block" && await v.look(`${roller}.join() === "false,none"`), during);
+  check("Page turn: a tap as the page changes still counts", await v.look(`window.tapped === 1 && document.getElementById("visit-route").open`), b);
+  await v.wait(900);
+  check("Page turn: it's over quickly", await v.look(`!document.getAnimations().some(a => /view-transition/.test(a.effect.pseudoElement || ""))`));
 }
 
 // asked for less motion: the same things happen, without any of it
@@ -324,6 +326,16 @@ async function switching(v) {
       const kept = await v.look(`({ lang: document.documentElement.lang, hall: (document.querySelector(".hall.open") || { dataset: {} }).dataset.gallery, at: [...document.querySelectorAll(".spot-thumb")].findIndex(b => b.getAttribute("aria-current") === "true"), works: document.querySelectorAll("#discover-wall .work").length })`);
       check("changing language keeps the open gallery, the piece and the search", kept.lang === "zh-Hant" && kept.hall === "jade" && kept.at === 2 && kept.works > 0, kept);
     });
+    // 2026-12-21: the top bar's links scrolled the heading under the bar
+    for (const lang of ["en", "zh"]) for (const size of [LAPTOP, PHONE, { width: 1000, height: 600, touch: false }]) {
+      await page(base, `discover.html?lang=${lang}`, size, async v => {
+        for (const [link, target] of [['[href="#discover"]', ".discover-kicker"], ["#nav-search", ".discover-or"]]) {
+          await v.look(`document.querySelector('#topnav ${link}').click()`); await v.wait(1300);
+          const at = await v.look(`({ top: document.querySelector("${target}").getBoundingClientRect().top, bar: document.getElementById("topnav").getBoundingClientRect().bottom })`);
+          check(`${lang} ${size.width}px: ${link} lands clear of the bar`, at.top >= at.bar && at.top < at.bar + 140, at);
+        }
+      });
+    }
     await page(base, "discover.html#piece=%E0%A4%A", LAPTOP, async v => {
       check("a mangled piece link just opens the page", await v.look(`!document.getElementById("piece-sheet").open`));
     });

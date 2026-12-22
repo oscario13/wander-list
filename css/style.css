@@ -225,4 +225,6 @@ body { margin: 0; background: var(--ink); color: var(--paper); font: 400 16px/1.
 }
 
 /* the photo credit and the disclaimer, at the foot of both pages */
+.credit a { color: var(--paper-2); text-underline-offset: 3px; }
+.credit a:hover { color: var(--gold); }
 .credit { max-width: 60em; margin: clamp(60px, 10vh, 110px) auto 0; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; text-wrap: balance; }

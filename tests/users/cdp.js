@@ -7,6 +7,7 @@ const path = require("path");
 
 const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const SEND_LIMIT_MS = 30000;
 
 // Chrome picks its own debugging port (0) and writes it to DevToolsActivePort
 async function launch({ extraArgs = [] } = {}) {
@@ -49,7 +50,11 @@ function connect(wsUrl) {
       send(method, params = {}) {
         const msgId = ++id;
         ws.send(JSON.stringify({ id: msgId, method, params }));
-        return new Promise((res, rej) => pending.set(msgId, { res, rej, method }));
+        // a call the browser never answers fails after a while, so one stuck step can't freeze the whole run
+        return new Promise((res, rej) => {
+          const timer = setTimeout(() => { pending.delete(msgId); rej(new Error(`${method} got no answer in ${SEND_LIMIT_MS / 1000}s`)); }, SEND_LIMIT_MS);
+          pending.set(msgId, { res: v => { clearTimeout(timer); res(v); }, rej: e => { clearTimeout(timer); rej(e); }, method });
+        });
       },
       on(event, fn) {
         if (!listeners.has(event)) listeners.set(event, []);

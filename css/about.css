@@ -12,6 +12,18 @@
     radial-gradient(70% 30% at 50% 0%, rgba(255, 226, 170, 0.06), transparent 70%),
     var(--ink);
 }
+/* it comes up over the end of the ring as the ring fades, so there's no
+   stretch of empty dark between them (the ring has faded by then: js/ring.js) */
+@media (prefers-reduced-motion: no-preference) {
+  .about {
+    margin-top: -40vh;
+    margin-top: -40svh;
+    background:
+      radial-gradient(70% 30% at 50% 40svh, rgba(255, 226, 170, 0.06), transparent 70%),
+      linear-gradient(transparent, var(--ink) 40svh);
+    padding-top: calc(40svh + clamp(24px, 5vh, 60px));
+  }
+}
 .about > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
 
 /* ---- what it's for ---- */

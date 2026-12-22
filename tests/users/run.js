@@ -24,7 +24,7 @@ const SERVER_WAIT_MS = 5000;
 
 function serve() {
   return new Promise((resolve, reject) => {
-    const proc = spawn("python3", ["-u", "-m", "http.server", "0", "--bind", "127.0.0.1"], { cwd: ROOT });
+    const proc = spawn("python3", ["-u", "-m", "http.server", "0", "--bind", "127.0.0.1"], { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] });   // its log of every request goes nowhere: left unread, it fills up and the server stops
     const timer = setTimeout(() => reject(new Error("the local server didn't start")), SERVER_WAIT_MS);
     proc.stdout.on("data", d => {
       const m = String(d).match(/port (\d+)/);

@@ -24,9 +24,10 @@
   window.addEventListener("scroll", updateBar, { passive: true });
   updateBar();
 
-  // scroll to an element, leaving room for the bar above it (or the element's own scroll-margin-top, from css/nav.css)
+  // scroll to an element, clear of the bar: to where a plain link to it would land (both values are in css/nav.css)
   function goTo(el) {
-    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || bar.offsetHeight;
+    const room = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || bar.offsetHeight;
+    const margin = room + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
     const top = el.getBoundingClientRect().top + window.scrollY - margin;
     window.scrollTo({ top: Math.max(0, top), behavior: glide() });
   }

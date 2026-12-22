@@ -11,13 +11,11 @@
     if (!turn) return;
     [turn.ready, turn.finished, turn.updateCallbackDone].forEach(p => p && p.catch(() => {}));
   };
-  // the roller is only there while the page turns
   const root = document.documentElement;
   const CLICK_MS = 1000;
-  const roller = e => {
+  const pressThrough = e => {
     const turn = e.viewTransition;
     if (!turn) return;
-    root.classList.add("turning");
     // The browser gives every tap during a turn to the page as a whole. Don't
     // make anyone wait: a press ends the turn, and its click goes to whatever
     // is under it.
@@ -35,7 +33,6 @@
     window.addEventListener("pointerdown", press, { capture: true, once: true });
     window.addEventListener("click", click, true);
     const away = () => {
-      root.classList.remove("turning");
       window.removeEventListener("pointerdown", press, true);
       // the click comes a moment after the press that ended it
       setTimeout(() => window.removeEventListener("click", click, true), CLICK_MS);
@@ -43,5 +40,5 @@
     turn.finished.then(away, away);
   };
   window.addEventListener("pageswap", letGo);
-  window.addEventListener("pagereveal", e => { letGo(e); roller(e); });
+  window.addEventListener("pagereveal", e => { letGo(e); pressThrough(e); });
 })();
