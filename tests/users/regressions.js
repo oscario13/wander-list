@@ -198,6 +198,27 @@ async function pageTurn(v) {
 }
 
 // asked for less motion: the same things happen, without any of it
+// the Visual guide (guide.html): a tab in the bar, the museum's real floor
+// plan, gold rooms that open their gallery, and a way in from each piece
+async function visualGuide(v) {
+  const tab = await v.look(`(() => { const a = document.getElementById("nav-guide"); return a && { href: a.getAttribute("href"), en: a.querySelector('[data-l="en"]').textContent, zh: a.querySelector('[data-l="zh"]').textContent, label: a.getAttribute("aria-label"), zhLabel: a.dataset.zhLabel }; })()`);
+  check("the bar has a Visual guide tab, in both languages", tab && tab.href === "guide.html" && tab.en === "Visual guide" && tab.zh === "走進展廳" && tab.label === "Visual guide" && tab.zhLabel === "走進展廳", tab);
+  await v.look(`WanderVisit.set(["jade-cong"]); WanderPiece.open("mao-gong-ding")`); await v.wait(900);
+  const link = await v.look(`(() => { const a = document.querySelector(".sheet-walk"); return a && { href: a.getAttribute("href"), text: a.textContent }; })()`);
+  check("each piece has “Show on the map”", link && link.href === "guide.html?piece=mao-gong-ding" && link.text === "Show on the map", link);
+  await v.turnTo("guide.html?piece=mao-gong-ding", 1500);
+  const map = await v.look(`({ floor: FloorMap.floorNow(), marked: [...document.querySelectorAll(".fmap-room.marked")].map(a => a.querySelector(".fmap-num").textContent), found: document.getElementById("fmap-found").textContent, gold: [...document.querySelectorAll(".fmap-room.open .fmap-num")].map(t => t.textContent).sort().join(), visit: WanderVisit.list().join() })`);
+  check("the map opens on that piece's floor with its room marked", map.floor === 3 && map.marked.join() === "305" && /Ding of Duke Mao is in Room 305, 3F/.test(map.found), map);
+  check("3F's gold rooms are the bronzes' and the jades'", map.gold === "305,306,307,308", map.gold);
+  check("your visit comes along", map.visit === "jade-cong", map.visit);
+  await v.look(`[...document.querySelectorAll(".fmap-floor")].find(b => b.textContent === "2F").click()`); await v.wait(300);
+  const two = await v.look(`({ gold: [...document.querySelectorAll(".fmap-room.open .fmap-num")].map(t => t.textContent).sort().join(), grey: document.querySelectorAll(".fmap-room.other").length, address: location.search })`);
+  check("2F: the clay rooms are gold, the rest grey", two.gold === "201,205,207" && two.grey === 7 && /floor=2/.test(two.address), two);
+  await v.look(`document.querySelector('.fmap-room.open[href="discover.html?gallery=clay"]').dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))`); await v.wait(2200);
+  check("a gold room opens its gallery's must-sees", await v.look(`location.pathname === "/discover.html" && !!document.querySelector('.hall.open[data-gallery="clay"]') && /Kneaded Clay/.test(document.getElementById("must-title").textContent)`), await v.look("location.href"));
+  check("the clay gallery lists all three of its rooms", await v.look(`/201 · 205 · 207/.test(document.querySelector(".must-kicker").textContent)`), await v.look(`document.querySelector(".must-kicker").textContent`));
+}
+
 async function keptStill(v) {
   await v.look(`document.querySelectorAll(".hall")[1].click()`); await v.wait(400);
   await v.look(`document.querySelector(".spot .want").click(); document.querySelector(".spot .spot-about").click()`);
@@ -387,6 +408,7 @@ async function switching(v) {
     for (const device of [LAPTOP, PHONE]) await page(base, "index.html", device, v => comingUp(v, `${device.width}px`));
     for (const device of [LAPTOP, PHONE]) await page(base, "index.html", device, v => scrollAnswers(v, `${device.width}px`));
     await page(base, "index.html", LAPTOP, pageTurn);
+    await page(base, "index.html", LAPTOP, visualGuide);
     await page(base, "discover.html", LAPTOP, keptStill, [{ name: "prefers-reduced-motion", value: "reduce" }]);
   } finally { proc.kill(); }
   console.log(failed ? `\n${failed} failed` : "\nAll fixed");

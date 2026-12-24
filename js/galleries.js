@@ -20,14 +20,14 @@
       must: ["mao-gong-ding", "sanshi-pan", "zhou-bell", "zifan-bells", "xi-zun"]
     },
     {
-      id: "jade", floor: 3, rooms: "306",
+      id: "jade", floor: 3, rooms: "306 · 308",
       name: "Art in Quest of Heaven and Truth", zh: "敬天格物",
       line: "Jade across more than five thousand years, from ritual objects to animals you could hold in one hand.",
       lineZh: "跨越五千多年的玉器，從禮器到一手可握的小動物。",
       must: ["pig-dragon", "jade-cong", "dragon-phoenix-jade", "bi-xie", "jade-duck"]
     },
     {
-      id: "clay", floor: 2, rooms: "201 · 205",
+      id: "clay", floor: 2, rooms: "201 · 205 · 207",
       name: "The Magic of Kneaded Clay", zh: "摶泥幻化",
       line: "Clay turned into some of the most prized things ever made, from Tang figures to imperial porcelain.",
       lineZh: "從唐代陶俑到御窯瓷器，泥土化成最珍貴的器物。",
@@ -326,7 +326,7 @@
   }
 
   // at: which must-see to start on. stay: it was open before the page changed language, so don't scroll
-  function open(id, button, at = 0, stay = false) {
+  function open(id, button, at = 0, stay = false, jump = false) {
     const g = gallery(id, COLLECTION);
     if (!g) return;
     halls.querySelectorAll(".hall").forEach(h => {
@@ -357,7 +357,7 @@
     must.replaceChildren(head, stage, picker, rest);
     show(at, 1);
     paintPicks();
-    if (!stay) reveal(head, bar);
+    if (!stay) reveal(head, bar, jump);
     if (root.WanderGlide) root.WanderGlide.rise(must.querySelectorAll(".pick-room"));
   }
 
@@ -368,8 +368,8 @@
     under it; if not, the page scrolls just far enough to show them, but
     never past the gallery's name.
   */
-  function reveal(head, bar) {
-    const behavior = still.matches ? "auto" : "smooth";
+  function reveal(head, bar, jump = false) {
+    const behavior = still.matches || jump ? "auto" : "smooth";
     const css = getComputedStyle(document.body);
     const navH = (parseFloat(css.getPropertyValue("--nav-h")) || 0) + 16;
     // room for the tray even when it isn't up yet: the first piece you pick brings it up
@@ -402,6 +402,15 @@
   const place = L.place || {};
   const was = GALLERIES.some(g => g.id === place.gallery) && halls.querySelector(`.hall[data-gallery="${place.gallery}"]`);
   if (was) open(place.gallery, was, Math.min(MUST_COUNT - 1, Math.max(0, Number(place.at) || 0)), true);
+  // a room tapped on the Visual guide's floor map arrives as ?gallery=<id>: open it, already in place
+  else {
+    const asked = new URLSearchParams(location.search).get("gallery");
+    const button = GALLERIES.some(g => g.id === asked) && halls.querySelector(`.hall[data-gallery="${asked}"]`);
+    if (button) {
+      halls.classList.add("in");
+      open(asked, button, 0, false, true);
+    }
+  }
   // the arrow keys step through the must-sees while you're in them
   must.addEventListener("keydown", e => {
     if (!view || e.target.closest("input, .pick-wall")) return;

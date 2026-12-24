@@ -1,0 +1,23 @@
+/*
+  The museum's floor plan as drawn by js/plan-draw.js, wherever it shows:
+  the Visual guide (css/floor-map.css) and the map in "Your visit"
+  (css/visit.css). Sizes are in the plan's own cells, so they scale with it.
+*/
+.fmap-hall { fill: #2a231c; }
+.fmap-svc { fill: #221c16; }
+.fmap-room.other path { fill: #3a3631; }
+.fmap-edges { fill: none; stroke: var(--ink); stroke-width: 0.45; stroke-linecap: square; }
+.fmap-svg text { pointer-events: none; }
+.fmap-num { font: 400 2.1px var(--sans); letter-spacing: 0.05px; }
+.fmap-room.other .fmap-num { fill: #8f877b; }
+.fmap-mark-icon circle { fill: #0f0c09; stroke: rgba(201, 164, 92, 0.85); stroke-width: 0.22; }
+.fmap-glyph { fill: none; stroke: #efe6d2; stroke-width: 1.05; stroke-linecap: round; stroke-linejoin: round; }
+.fmap-glyph .fmap-glyph-fill { fill: #efe6d2; stroke: none; }
+.fmap-glyph-word { fill: #efe6d2; stroke: none; font-family: var(--sans, system-ui, sans-serif); font-weight: 700; }
+.fmap-mark-icon.k-entrance circle { fill: var(--gold); stroke: #0f0c09; }
+.fmap-mark-icon.k-entrance .fmap-glyph { stroke: #0f0c09; }
+
+/* phones: the plan is small, so its room numbers grow to stay readable */
+@media (max-width: 640px) {
+  .fmap-num { font-size: 3.4px; }
+}

@@ -11,7 +11,8 @@ National Palace Museum.**
 
 Two pages: the front page (`index.html`) introduces it and says what it's
 for; the must-sees and the search are on `discover.html`. My visit works
-on both, and keeps the same picks.
+on both, and keeps the same picks. The Visual guide (`guide.html`) is a
+third: the museum's real floor plan, with the four exhibitions marked.
 
 1. **The opening**: the introduction on a hanging scroll (a handscroll on
    wide screens). One small scroll and it plays by itself: the scroll rolls
@@ -41,10 +42,33 @@ on both, and keeps the same picks.
    sorts them by floor and room with a rough time estimate, and can be
    shared as a link. Tap a stop to read about it. In the galleries, tap a
    stop's number once you've seen it: the route keeps your place (how many
-   seen, about how long is left, what's next, rooms finished on the floor
-   diagram). Ticks stay on your device and never go into a share link.
+   seen, about how long is left, what's next, rooms finished on the map).
+   The map beside the list is the museum's real floor plan, the same one
+   as the Visual guide, a floor at a time: each stop's number sits in its
+   room (the room, not where in it the piece stands), with the stairs,
+   lifts and escalator marked for changing floors (js/route-map.js). Tap a
+   number to jump to that stop. Ticks stay on your device and never go
+   into a share link.
    It prints too, or saves as a PDF, with what to look for at each stop
    (css/print.css).
+6. **Visual guide** (`guide.html`, the 走進展廳 tab): the museum's real floor
+   plan, one floor at a time. The rooms were traced from the museum's
+   Exhibition Floor Plan for Exhibition Hall I (npm.gov.tw, checked 23
+   December 2026) into js/floorplan.js, so every room is where it really is.
+   The four permanent exhibitions' rooms are gold (bronzes 305, 307; jades
+   306, 308; clay 201, 205, 207; A Garland of Treasures 106), and tapping one
+   opens that gallery's must-sees (`discover.html?gallery=<id>`). Every other
+   room is grey: other exhibitions change (several close on 27 December
+   2026), so the page links to the museum's floor plan for what's on instead
+   of naming them. Each piece's "Show on the map" opens
+   `guide.html?piece=<id>`, with its room marked. The map shows rooms only,
+   never a spot inside one, because the museum doesn't publish where its
+   cases stand. Outside the rooms it marks what the museum's
+   plan marks, at the same spots: the Entrance Hall, the information desk,
+   stairs, lifts (with the floors each reaches), escalator, toilets, the 2F
+   gift shops and the 1F café. Tap an icon to read what it is; a legend
+   lists each floor's. On phones the tab is a small gallery icon, in Search's
+   place (the must-sees page has the search).
 
 **English and 中文.** The whole site is in both. The switch in the top bar
 changes it and remembers; a browser set to Chinese opens in Chinese by

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/handscroll.css">
   <link rel="stylesheet" href="css/nav.css">
   <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/plan.css">
   <link rel="stylesheet" href="css/visit.css">
   <link rel="stylesheet" href="css/piece.css">
   <link rel="stylesheet" href="css/glide.css">
@@ -34,6 +35,7 @@
     <a class="topnav-home" href="#scene" data-goto><span class="topnav-seal" lang="zh-Hant" aria-hidden="true">遊</span><span class="topnav-name"><span data-l="en">Wander List</span><span data-l="zh">漫遊清單</span></span></a>
     <div class="topnav-links">
       <a href="discover.html"><span data-l="en">Must-sees</span><span data-l="zh">必看</span></a>
+      <a href="guide.html" id="nav-guide" aria-label="Visual guide" data-zh-label="走進展廳"><svg class="nav-guide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-guide-text"><span data-l="en">Visual guide</span><span data-l="zh">走進展廳</span></span></a>
       <a href="discover.html#discover-q" id="nav-search" aria-label="Search" data-zh-label="搜尋"><svg class="nav-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="nav-search-text"><span data-l="en">Search</span><span data-l="zh">搜尋</span></span></a>
       <a class="nav-lang" data-l="en" data-set-lang="zh" href="?lang=zh" hreflang="zh-Hant" lang="zh-Hant" aria-label="中文版">中文</a>
       <a class="nav-lang" data-l="zh" data-set-lang="en" href="?lang=en" hreflang="en" lang="en" aria-label="English version">EN</a>
@@ -189,7 +191,7 @@
       <li class="step" data-rise style="--i: 1">
         <div class="step-pic step-pick" aria-hidden="true">
           <img src="images/ru-narcissus-bowl.jpg" alt="" loading="lazy" decoding="async">
-          <span class="step-pill"><span data-l="en">✓ In my visit</span><span data-l="zh">✓ 已加入行程</span></span>
+          <span class="step-card"><span class="step-card-name"><span data-l="en">Ru Narcissus Basin</span><span data-l="zh">汝窯水仙盆</span><small><span data-l="en">2F · Room 205</span><span data-l="zh">2樓 · 205室</span></small></span><span class="step-pill"><span data-l="en">✓ In my visit</span><span data-l="zh">✓ 已加入行程</span></span></span>
         </div>
         <h3 class="step-name"><span lang="zh-Hant" aria-hidden="true">挑</span><span data-l="en">Pick your favorites</span><span data-l="zh">選出喜歡的</span></h3>
         <p><span data-l="en">Tap “Want to see” on anything you'd cross a room for. Your list is saved on your own device, with no account.</span><span data-l="zh">看到喜歡的就點「想看」。清單只存在你自己的裝置上，不用註冊帳號。</span></p>
@@ -210,10 +212,35 @@
       <a class="about-link" href="discover.html#discover-q"><span data-l="en">Search for something</span><span data-l="zh">搜尋文物</span></a>
     </div>
 
-    <p class="about-limits" data-rise><span data-l="en">It covers the bronzes, jade, ceramics and curios, not paintings or calligraphy. For opening hours, tickets and what's on display today, check <a href="https://www.npm.gov.tw/index.aspx?l=2" target="_blank" rel="noopener">npm.gov.tw</a>.</span><span data-l="zh">收錄銅器、玉器、陶瓷和珍玩，不包含書畫。開放時間、票價和當日展出的文物，請以<a href="https://www.npm.gov.tw/index.aspx?l=1" target="_blank" rel="noopener">故宮官網</a>為準。</span></p>
-    <p class="credit"><span data-l="en">Photos: National Palace Museum, Taipei, Open Data (digitalarchive.npm.gov.tw/opendata), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a> @ www.npm.gov.tw. Their edges are extended to fill the frames. The stories were written for this guide from the facts on the museum's own pages, and each one links to its source. Wander List is an independent student project and is not affiliated with or endorsed by the National Palace Museum. Rooms, dates and sizes were last checked against the museum's pages on 19 December 2026; displays can change. The must-sees were chosen for this guide, not by the museum.</span><span data-l="zh">圖片：國立故宮博物院，臺北，Open Data（digitalarchive.npm.gov.tw/opendata），<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener license">CC BY 4.0</a> @ www.npm.gov.tw，圖片邊緣經延伸以填滿畫框。每件文物的故事都是依故宮網頁上的資料，為這份導覽另外撰寫的，並附上資料來源連結。漫遊清單是學生獨立製作的專題，與國立故宮博物院無關，也未經其認可。陳列室、年代和尺寸最後核對日期：2026年12月19日，展件可能更動。「必看」文物由本導覽自行挑選，不是故宮的官方推薦。</span></p>
   </section>
   </main>
+
+  <!-- the end of the page: what to check before you go, whose photos these are, and who made it -->
+  <footer class="site-foot" aria-labelledby="foot-title">
+    <h2 class="sr-only" id="foot-title"><span data-l="en">About this guide</span><span data-l="zh">關於這份導覽</span></h2>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <p class="foot-name"><span class="foot-seal" lang="zh-Hant" aria-hidden="true">遊</span><span><span data-l="en">Wander List</span><span data-l="zh">漫遊清單</span></span></p>
+        <p class="foot-line"><span data-l="en">An independent student project. Not affiliated with or endorsed by the National Palace Museum.</span><span data-l="zh">學生獨立製作的專題，與國立故宮博物院無關，也未經其認可。</span></p>
+      </div>
+      <div class="foot-col">
+        <h3 class="foot-head"><span data-l="en">Before you go</span><span data-l="zh">出發前</span></h3>
+        <p><span data-l="en">It covers the bronzes, jade, ceramics and curios, not paintings or calligraphy.</span><span data-l="zh">收錄銅器、玉器、陶瓷和珍玩，不包含書畫。</span></p>
+        <p><span data-l="en">Rooms, dates and sizes were last checked on 19 December 2026, and displays change. For opening hours, tickets and what's on today, check <a href="https://www.npm.gov.tw/index.aspx?l=2" target="_blank" rel="noopener">npm.gov.tw</a>.</span><span data-l="zh">陳列室、年代和尺寸最後核對日期：2026年12月19日，展件可能更動。開放時間、票價和當日展出，請以<a href="https://www.npm.gov.tw/index.aspx?l=1" target="_blank" rel="noopener">故宮官網</a>為準。</span></p>
+      </div>
+      <div class="foot-col">
+        <h3 class="foot-head"><span data-l="en">Photos and stories</span><span data-l="zh">圖片與文字</span></h3>
+        <p class="credit"><span data-l="en">Photos: National Palace Museum, Taipei, Open Data (digitalarchive.npm.gov.tw/opendata), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a> @ www.npm.gov.tw. Their edges are extended to fill the frames.</span><span data-l="zh">圖片：國立故宮博物院，臺北，Open Data（digitalarchive.npm.gov.tw/opendata），<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener license">CC BY 4.0</a> @ www.npm.gov.tw，圖片邊緣經延伸以填滿畫框。</span></p>
+        <p><span data-l="en">The stories were written for this guide from the facts on the museum's own pages, and each links to its source. The must-sees were chosen for this guide, not by the museum.</span><span data-l="zh">每件文物的故事都是依故宮網頁上的資料為這份導覽另外撰寫的，並附上資料來源。「必看」由本導覽自行挑選，不是故宮的官方推薦。</span></p>
+      </div>
+    </div>
+    <nav class="foot-links" aria-label="More" data-zh-label="更多">
+      <a href="discover.html"><span data-l="en">Must-sees</span><span data-l="zh">必看</span></a>
+      <a href="guide.html"><span data-l="en">Visual guide</span><span data-l="zh">走進展廳</span></a>
+      <a href="discover.html#discover-q"><span data-l="en">Search</span><span data-l="zh">搜尋</span></a>
+      <a href="#scene" data-goto><span data-l="en">Back to the top ↑</span><span data-l="zh">回到頂端 ↑</span></a>
+    </nav>
+  </footer>
 
   <!-- My visit: the tray of picks along the bottom, and the route view (js/visit-view.js) -->
   <div class="tray" id="visit-tray" role="region" aria-label="My visit" data-zh-label="我的行程"></div>
@@ -236,6 +263,9 @@
   <script src="js/ring.js"></script>
   <script src="js/intro.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/floorplan.js"></script>
+  <script src="js/plan-draw.js"></script>
+  <script src="js/route-map.js"></script>
   <script src="js/visit-view.js"></script>
   <span id="ready" hidden></span>
 </body>

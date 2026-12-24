@@ -1,0 +1,110 @@
+/* ---- the Visual guide: the museum's floor plan (js/floor-map.js) ---- */
+
+.fmap-body { max-width: 1180px; margin: clamp(36px, 6vh, 64px) auto 0; }
+
+.fmap-floors { display: flex; gap: 8px; }
+.fmap-floor {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--paper-2);
+  background: none;
+  border: 1px solid rgba(201, 164, 92, 0.35);
+  font: 400 16px/1 var(--display);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.fmap-floor:hover { color: var(--paper); border-color: var(--gold); }
+.fmap-floor[aria-pressed="true"] { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+.fmap-floor:focus-visible, .fmap-back:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.fmap-found { min-height: 1.6em; margin: 16px 0 0; color: var(--paper-2); font-size: 15.5px; }
+.fmap-found[hidden] { display: none; }
+.fmap-found strong { color: var(--paper); font-weight: 400; }
+.fmap-back {
+  margin-left: 4px;
+  padding: 0;
+  color: var(--gold);
+  background: none;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.fmap-plan {
+  margin: 18px 0 0;
+  padding: clamp(10px, 2vw, 24px);
+  background: radial-gradient(90% 80% at 50% 45%, var(--ink-2) 0%, var(--ink) 100%);
+  border: 1px solid rgba(201, 164, 92, 0.18);
+}
+.fmap-svg { display: block; width: 100%; height: auto; max-height: calc(100svh - 230px); min-height: 220px; }
+
+
+.fmap-room.open path { fill: var(--gold); transition: fill 0.2s var(--ease); }
+.fmap-room.open .fmap-outline { fill: none; stroke: transparent; stroke-width: 0.6; stroke-linecap: square; }
+.fmap-room.open:hover path:first-child, .fmap-room.open:focus-visible path:first-child { fill: #e3c787; }
+.fmap-room.open:focus-visible { outline: none; }
+.fmap-room.open:focus-visible .fmap-outline { stroke: var(--paper); }
+.fmap-room.marked path:first-child { fill: #edd59c; }
+.fmap-room.marked .fmap-outline { stroke: var(--cinnabar); stroke-width: 0.9; }
+
+/* text inside the plan: sized in the plan's own cells, so it scales with it */
+.fmap-name { font: 400 2.6px var(--display); }
+.fmap-room.open text { fill: var(--ink); }
+[lang="zh-Hant"] .fmap-name, html[lang="zh-Hant"] .fmap-name, html[lang="zh-Hant"] .fmap-place { font-family: var(--display-zh); }
+
+.fmap-key { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 18px 0 0; padding: 0; color: var(--paper-2); font-size: 14px; }
+.fmap-key li { display: flex; align-items: center; gap: 10px; }
+.fmap-swatch { flex: none; width: 16px; height: 16px; border: 1px solid var(--ink); }
+.fmap-swatch.open { background: var(--gold); }
+.fmap-swatch.other { background: #3a3631; }
+.fmap-swatch.hall { background: #2a231c; border-color: rgba(201, 164, 92, 0.25); }
+
+/* landmarks: dark discs with an ivory line drawing, a thin gold ring */
+.fmap-mark { cursor: pointer; outline: none; }
+.fmap-mark:hover .fmap-mark-icon circle, .fmap-mark:focus-visible .fmap-mark-icon circle { stroke: #edd59c; stroke-width: 0.4; }
+.fmap-place { font-size: 2.3px; fill: #efe6d2; font-family: var(--display, serif); letter-spacing: 0.02em; }
+.fmap-what { min-height: 1.5em; margin: 10px 0 0; color: var(--gold); font-size: 15px; }
+
+.fmap-ways-box { margin: 18px 0 0; padding: 14px 16px; border: 1px solid rgba(201, 164, 92, 0.2); }
+.fmap-ways-head { margin: 0 0 10px; color: var(--paper-2); font-size: 14px; }
+.fmap-ways { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0; padding: 0; color: var(--paper); font-size: 14px; }
+.fmap-ways li { display: flex; align-items: center; gap: 8px; }
+.fmap-way-icon { width: 22px; height: 22px; flex: none; }
+
+.fmap-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 28px 0 0; padding: 0; }
+.fmap-list a {
+  display: grid;
+  gap: 4px;
+  padding: 14px 44px 14px 16px;
+  position: relative;
+  color: var(--paper);
+  text-decoration: none;
+  border: 1px solid rgba(201, 164, 92, 0.3);
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.fmap-list a::after { content: "→"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--gold); }
+.fmap-list a:hover { border-color: var(--gold); background: rgba(201, 164, 92, 0.06); }
+.fmap-list a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.fmap-list-name { font: 400 19px/1.25 var(--display); }
+.fmap-list-where { color: var(--muted); font-size: 13px; letter-spacing: 0.06em; }
+
+.fmap-note { max-width: 46rem; margin: 28px 0 0; color: var(--paper-2); font-size: 14px; line-height: 1.65; }
+.fmap-note a { color: var(--gold); text-underline-offset: 4px; }
+.fmap .credit { max-width: 1180px; margin-left: auto; margin-right: auto; }
+
+/* phones: the plan is small, so its labels grow to stay readable */
+@media (max-width: 640px) {
+  .fmap-place { font-size: 3.2px; }
+  .fmap-plan { padding: 6px; margin-left: -8px; margin-right: -8px; }
+  .fmap-num { font-size: 3.4px; }
+  .fmap-name { font-size: 3.6px; }
+  .fmap-floor { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fmap-floor, .fmap-room.open path, .fmap-list a { transition: none; }
+}

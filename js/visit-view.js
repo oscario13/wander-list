@@ -6,8 +6,8 @@
   The list itself is js/visit.js (window.WanderVisit).
 
   The times are a rough model by this guide (see TIME in js/visit.js),
-  and the floor diagram is a schematic: rooms in number order, not the
-  museum's real floor plan.
+  and the map is the museum's real floor plan (js/route-map.js), with
+  each stop's number in its room.
 */
 (function (root) {
   const V = root.WanderVisit;
@@ -27,10 +27,6 @@
   const PULSE_MS = 900;
   const COACH_MS = 9000;                           // the tip tidies itself away if not dismissed
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  // every floor and room the collection has, for the schematic (not a real plan)
-  const FLOORS = [...new Set(COLLECTION.map(p => p.floor))].sort((a, b) => b - a)
-    .map(floor => ({ floor, rooms: [...new Set(COLLECTION.filter(p => p.floor === floor).map(p => p.room))].sort() }));
 
   // ---- small helpers ----
 
@@ -307,35 +303,10 @@
     return box;
   }
 
-  // the floors stacked, the rooms in number order, lit where you're going: a schematic
-  function schematic(plan) {
-    const fig = el("figure", "route-map");
-    const stopsIn = room => plan.stops.filter(s => s.piece.room === room);
-    const pr = V.progress();
-    const nextId = pr.seen && pr.next ? pr.next.piece.id : null;
-    FLOORS.forEach(({ floor, rooms }) => {
-      const row = el("div", "map-floor");
-      row.append(el("span", "map-label", L.floor(floor)));
-      const roomsBox = el("div", "map-rooms");
-      rooms.forEach(room => {
-        const here = stopsIn(room);
-        const done = here.length && pr.roomsDone.includes(room);
-        const box = el("div", `map-room${here.length ? " lit" : ""}${done ? " done" : ""}`);
-        box.append(el("span", "map-room-n", done ? `${room} ✓` : room));
-        const seals = el("span", "map-seals");
-        here.forEach(s => {
-          const id = s.piece.id;
-          seals.append(el("span", `seal${V.isSeen(id) ? " seen" : ""}${id === nextId ? " next" : ""}`, String(s.n)));
-        });
-        box.append(seals);
-        roomsBox.append(box);
-      });
-      row.append(roomsBox);
-      fig.append(row);
-    });
-    fig.append(el("figcaption", "map-note", L.t("Schematic, not to scale: the rooms in number order, not the museum's floor plan.", "示意圖，未按比例：陳列室依編號排列，不是故宮的平面圖。")));
-    fig.setAttribute("aria-label", L.t("Which rooms you'll visit on each floor (schematic)", "各樓層會去的陳列室（示意圖）"));
-    return fig;
+  // the museum's floor plan, a floor at a time, with each stop's number in its room (js/route-map.js)
+  function floorMap(plan) {
+    if (!root.RouteMap) return null;
+    return root.RouteMap.figure(plan, V.progress(), { isSeen: V.isSeen, name: V.name, onSeal: goToStop });
   }
 
   function stopItem(stop, nextId) {
@@ -475,7 +446,7 @@
   function render(focusSelector) {
     const plan = V.plan();
     const body = el("div", "route-body");
-    if (plan.stops.length) body.append(walking(), schematic(plan), floorList(plan));
+    if (plan.stops.length) body.append(...[walking(), floorMap(plan), floorList(plan)].filter(Boolean));
     else body.append(emptyState());
     const hadFocus = dialog.contains(document.activeElement);
     const strip = el("p", "route-strip", L.t("Your visit", "我的行程"));   // on a phone, behind × once you've scrolled
@@ -484,7 +455,7 @@
     if (notice && notice.text !== told) { told = notice.text; tell(sayInRoute, told); }
     delete dialog.dataset.turn;
     dialog.replaceChildren(...parts);
-    [".stop", ".map-seals .seal"].forEach(s => dialog.querySelectorAll(s).forEach((node, i) => node.style.setProperty("--n", String(i))));
+    [".stop"].forEach(s => dialog.querySelectorAll(s).forEach((node, i) => node.style.setProperty("--n", String(i))));
     measureHead();
     if (focusSelector) {
       const target = dialog.querySelector(focusSelector);
@@ -502,6 +473,7 @@
   function openRoute(from) {
     returnTo = from || document.activeElement;
     confirmingClear = false;
+    if (root.RouteMap) root.RouteMap.reset();
     render();
     dialog.dataset.turn = "open";      // the stops come in one after another, this once
     if (!dialog.open) {

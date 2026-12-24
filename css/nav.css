@@ -109,6 +109,7 @@ html:has(body.has-tray) { scroll-padding-bottom: calc(var(--tray-h, 72px) + 12px
 
 /* phones: the seal and the name, the must-sees, search and your plan */
 .nav-search-icon { display: none; }
+.nav-guide-icon { display: none; }
 @media (max-width: 640px) {
   :root { --nav-h: 56px; }
   .topnav { padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
@@ -122,6 +123,12 @@ html:has(body.has-tray) { scroll-padding-bottom: calc(var(--tray-h, 72px) + 12px
   .nav-search-text { display: none; }
   .topnav-links a.nav-lang { padding: 0 4px; }
   .nav-search-icon { display: block; width: 22px; height: 22px; }
+  /* the Visual guide becomes a little gallery front, and takes Search's place:
+     the must-sees page opens with its own search */
+  .topnav-links #nav-guide { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+  .nav-guide-text { display: none; }
+  .nav-guide-icon { display: block; width: 22px; height: 22px; }
+  #nav-search { display: none; }
   #nav-visit { white-space: nowrap; }
   #nav-visit { margin-left: 0; }
 }
@@ -134,6 +141,10 @@ html:has(body.has-tray) { scroll-padding-bottom: calc(var(--tray-h, 72px) + 12px
 @media (max-width: 360px) {
   .topnav-links { gap: 0; }
   #nav-search { display: none; }   /* the must-sees page has its own link to the search */
+}
+/* too narrow for both: each piece's "Show on the map" still leads there */
+@media (max-width: 340px) {
+  .topnav-links #nav-guide { display: none; }
   #nav-visit { gap: 6px; padding-left: 12px; letter-spacing: 0.01em; }
 }
 

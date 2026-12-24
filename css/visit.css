@@ -215,29 +215,57 @@ body.route-open { overflow: hidden; }
   padding: 24px clamp(20px, 4vw, 44px);
 }
 
-/* the schematic: three floors stacked, the rooms in number order */
-.route-map { position: sticky; top: calc(var(--head-h, 180px) + 20px); display: grid; gap: 8px; margin: 0; }
-.map-floor { display: grid; grid-template-columns: 34px 1fr; align-items: stretch; gap: 8px; }
-.map-label { display: grid; place-items: center; color: var(--muted); font: 400 15px/1 var(--display); }
-.map-rooms {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 6px;
-  padding: 6px;
-  border: 1px solid rgba(243, 237, 226, 0.14);
-  border-radius: 3px;
-  /* a little perspective, so it reads as stacked floors, not a table */
-  transform: perspective(600px) rotateX(14deg);
-  transform-origin: bottom;
+/* the map: the museum's floor plan, a floor at a time, each stop's number in its room (js/route-map.js) */
+.route-map { position: sticky; top: calc(var(--head-h, 180px) + 20px); display: grid; gap: 10px; margin: 0; }
+.rmap-floors { display: flex; gap: 6px; }
+.rmap-floor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  color: var(--paper-2);
+  background: none;
+  border: 1px solid rgba(201, 164, 92, 0.35);
+  font: 400 15px/1 var(--display);
+  cursor: pointer;
+  transition: color 200ms var(--ease), background-color 200ms var(--ease), border-color 200ms var(--ease);
 }
-.map-room { min-height: 58px; padding: 6px 7px; border: 1px dashed rgba(243, 237, 226, 0.16); border-radius: 2px; }
-.map-room.lit { border: 1px solid var(--gold); background: rgba(201, 164, 92, 0.12); }
-.map-room-n { display: block; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; }
-.map-room.lit .map-room-n { color: var(--gold); }
-.map-seals { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
-.map-seals .seal { width: 20px; height: 20px; font-size: 12px; }
-.map-note { margin: 6px 0 0 42px; color: var(--muted); font-size: 12px; font-style: italic; }
+.rmap-floor:hover { color: var(--paper); border-color: var(--gold); }
+.rmap-floor-n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; color: #fff; background: var(--cinnabar); border-radius: 3px; font: 600 11.5px/1 var(--sans); }
+.rmap-floor[aria-pressed="true"] { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+.rmap-plan {
+  position: relative;
+  padding: 0;
+  background: radial-gradient(90% 80% at 50% 45%, var(--ink-2) 0%, var(--ink) 100%);
+  border: 1px solid rgba(201, 164, 92, 0.18);
+}
+.rmap-svg { display: block; width: 100%; height: auto; }
+.rmap-room.quiet path { fill: rgba(201, 164, 92, 0.22); }
+.rmap-room.quiet .fmap-num { fill: rgba(237, 213, 156, 0.6); }
+.rmap-room.lit path { fill: var(--gold); }
+.rmap-room.done path { fill: rgba(201, 164, 92, 0.5); }
+.rmap-mark { pointer-events: none; }
+/* the numbers sit over the plan in px, so they stay readable however small it is */
+.rmap-pins { position: absolute; inset: 0; pointer-events: none; }
+.rmap-pin {
+  position: absolute;
+  width: max(var(--w), 54px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 3px;
+  transform: translate(-50%, -50%);
+}
+.rmap-room-n { flex-basis: 100%; color: var(--ink); font: 600 10.5px/1.3 var(--sans); letter-spacing: 0.06em; text-align: center; text-shadow: 0 0 3px rgba(237, 213, 156, 0.9); }
+.rmap-seal { pointer-events: auto; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--cinnabar), inset 0 0 0 2.5px rgba(255, 255, 255, 0.4), 0 2px 6px rgba(0, 0, 0, 0.45); transition: transform 160ms var(--ease); }
+.rmap-seal:hover { transform: translateY(-1px); }
+.rmap-seal.seen { color: var(--ink); background: #edd59c; box-shadow: inset 0 0 0 1px rgba(15, 12, 9, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35); }
+.rmap-seal.next { outline: 2px solid var(--paper); outline-offset: 1px; }
+.rmap-seal:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.map-note { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.rmap-full { color: var(--gold); text-underline-offset: 3px; white-space: nowrap; }
 
 /* a cinnabar seal for each stop's number, the same on the schematic and in the list */
 .seal {
@@ -256,8 +284,6 @@ body.route-open { overflow: hidden; }
 /* ---- walking it: the stop's number is its tick ---- */
 .seal.small { width: 22px; height: 22px; font-size: 11.5px; }
 .seal.seen { color: var(--ink); background: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold), inset 0 0 0 2.5px rgba(255, 255, 255, 0.45); }
-.map-seals .seal.seen { color: var(--gold); background: transparent; box-shadow: inset 0 0 0 1px rgba(201, 164, 92, 0.6); }
-.map-room.done { border-style: solid; border-color: rgba(201, 164, 92, 0.45); background: rgba(201, 164, 92, 0.05); }
 
 .stop-tick {
   display: grid;
@@ -278,7 +304,7 @@ body.route-open { overflow: hidden; }
 /* seen: the photo fades and the name quietens, but every word stays readable */
 .stop.seen .stop-thumb { opacity: 0.4; transition: opacity 200ms; }
 .stop.seen .stop-name { color: var(--paper-2); }
-.stop.next .stop-seal, .map-seals .seal.next { outline: 2px solid var(--gold); outline-offset: 2px; }
+.stop.next .stop-seal { outline: 2px solid var(--gold); outline-offset: 2px; }
 .stop.seen .stop-open:hover .stop-thumb, .stop.seen .stop-open:focus-visible .stop-thumb { opacity: 0.85; }
 
 .route-walk {
@@ -427,5 +453,5 @@ body.route-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .tray, .tray.up { transition: none; }
   .route[open], .tray-coach, .tray.pulse { animation: none; }
-  .stop-tick .seal, .route-walk-bar::before, .stop.seen .stop-thumb { transition: none; }
+  .stop-tick .seal, .route-walk-bar::before, .stop.seen .stop-thumb, .rmap-floor, .rmap-seal { transition: none; }
 }

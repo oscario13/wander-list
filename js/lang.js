@@ -41,7 +41,7 @@
   const names = p => (isZh()
     ? { main: p.zh, sub: p.name, subLang: "en" }
     : { main: p.name, sub: p.zh, subLang: "zh-Hant" });
-  const room = r => t(`Room ${r}`, `${String(r).replace(/ · /g, "、")}陳列室`);
+  const room = r => t(`${/·/.test(String(r)) ? "Rooms" : "Room"} ${r}`, `${String(r).replace(/ · /g, "、")}陳列室`);
   const floor = f => t(`${f}F`, `${f}樓`);
   const where = (f, r) => `${floor(f)} · ${room(r)}`;
   const pieces = n => t(`${n} ${n === 1 ? "piece" : "pieces"}`, `${n}件`);

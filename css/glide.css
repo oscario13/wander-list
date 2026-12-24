@@ -62,7 +62,7 @@ img.flying-what { object-fit: cover; }
 .sheet-ghost.gone { opacity: 0; }
 
 .route[data-turn="open"] .stop { animation: settle 480ms var(--ease) backwards; animation-delay: min(calc(100ms + var(--n, 0) * 40ms), 600ms); }
-.route[data-turn="open"] .map-seals .seal { animation: stamp 340ms var(--ease) backwards; animation-delay: min(calc(160ms + var(--n, 0) * 50ms), 900ms); }
+.route[data-turn="open"] .rmap-seal { animation: stamp 340ms var(--ease) backwards; animation-delay: min(calc(160ms + var(--n, 0) * 50ms), 900ms); }
 /* ticking a stop: its seal is pressed down, like a stamp */
 .stop-tick .seal.stamped { animation: stamp 320ms var(--ease); }
 

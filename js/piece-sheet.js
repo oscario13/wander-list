@@ -130,6 +130,13 @@
     return box;
   }
 
+  // its room on the Visual guide's floor map
+  function mapLink(p) {
+    const a = el("a", "sheet-walk", L.t("Show on the map", "在地圖上看"));
+    a.href = `guide.html?piece=${encodeURIComponent(p.id)}`;
+    return a;
+  }
+
   function outLink(words, href) {
     const a = el("a", "sheet-page", words);
     const arrow = el("span", null, "↗");
@@ -266,7 +273,7 @@
     date.lang = lang === "zh" ? "zh-Hant" : "en";
     const want = root.WanderVisit ? root.WanderVisit.wantButton(p, "want-big") : document.createTextNode("");
     const act = el("div", "sheet-act");
-    act.append(want);
+    act.append(want, mapLink(p));
     body.append(
       where,
       title,

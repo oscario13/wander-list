@@ -1,6 +1,6 @@
 # What the test visitors said
 
-Run 2026-12-22 11:42. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
+Run 2026-12-24 15:33. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
 (a button you can't reach, a step that takes too long, a search that comes back empty), not taste.
 
 | Visitor | Device | Got there? | Awkward bits |

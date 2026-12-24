@@ -19,9 +19,11 @@
     margin-top: -40vh;
     margin-top: -40svh;
     background:
-      radial-gradient(70% 30% at 50% 40svh, rgba(255, 226, 170, 0.06), transparent 70%),
-      linear-gradient(transparent, var(--ink) 40svh);
-    padding-top: calc(40svh + clamp(24px, 5vh, 60px));
+      radial-gradient(70% 30% at 50% 26svh, rgba(255, 226, 170, 0.06), transparent 70%),
+      linear-gradient(transparent, var(--ink) 26svh);
+    /* the heading starts a little way into it, so it's coming up as the
+       ring fades rather than after a stretch of empty dark */
+    padding-top: calc(26svh + clamp(24px, 5vh, 60px));
   }
 }
 .about > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
@@ -52,47 +54,69 @@
 .step-name > [aria-hidden] { color: var(--gold); font-size: 1.25em; line-height: 1; }
 .step > p { margin: 10px 0 0; color: var(--paper-2); font-size: 15px; line-height: 1.65; text-wrap: pretty; }
 
-.step-pic { position: relative; height: clamp(190px, 19vw, 240px); }
-.step-pic img { display: block; object-fit: cover; border-radius: 2px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55); }
+/* each picture sits on the same quiet plate, so the three read as a set */
+.step-pic {
+  position: relative;
+  height: clamp(200px, 19vw, 240px);
+  overflow: hidden;
+  background:
+    radial-gradient(80% 70% at 50% 40%, rgba(255, 226, 170, 0.05), transparent 70%),
+    var(--ink-2);
+  border: 1px solid rgba(201, 164, 92, 0.18);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+}
+.step-pic img { display: block; object-fit: cover; border-radius: 3px; }
 
-/* look: three pieces overlapping, the middle one in front */
-.step-look img { position: absolute; top: 10%; width: 42%; height: 80%; filter: brightness(0.6); }
-.step-look img:nth-child(1) { left: 0; }
-.step-look img:nth-child(2) { right: 0; }
-.step-look img:nth-child(3) { top: 0; left: 24%; width: 52%; height: 100%; filter: none; }
+/* look: three pieces, the middle one in front */
+.step-look img { position: absolute; top: 19%; width: 31%; height: 62%; filter: brightness(0.5) saturate(0.85); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6); }
+.step-look img:nth-child(1) { left: 9%; }
+.step-look img:nth-child(2) { right: 9%; }
+.step-look img:nth-child(3) { top: 10%; left: 30%; width: 40%; height: 80%; filter: none; outline: 1px solid rgba(243, 237, 226, 0.12); outline-offset: 4px; }
 
-/* pick: one piece, with the button as it looks once it's in your visit */
-.step-pick img { width: 100%; height: 100%; }
+/* pick: one piece as its card looks once it's in your visit */
+.step-pick { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.step-pick img { width: 100%; height: 100%; border-radius: 0; filter: brightness(0.92); }
+.step-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid rgba(201, 164, 92, 0.18); }
+.step-card-name { display: grid; gap: 4px; min-width: 0; font: 400 16px/1.2 var(--display); }
+.step-card-name > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.step-card-name small { color: var(--muted); font: 400 12px/1 var(--sans); letter-spacing: 0.05em; }
 .step-pill {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  padding: 9px 16px;
+  flex: none;
+  padding: 8px 13px;
   color: var(--ink);
   background: var(--gold);
   border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  font: 500 13px/1 var(--sans);
-  letter-spacing: 0.04em;
+  font: 500 12.5px/1 var(--sans);
+  letter-spacing: 0.03em;
 }
 
-/* walk: the same three pieces as a route, with its numbered seals */
-.step-walk { display: grid; grid-template-rows: repeat(3, 1fr); border-top: 1px solid rgba(243, 237, 226, 0.16); }
-.step-walk p { display: flex; align-items: center; gap: 14px; margin: 0; border-bottom: 1px solid rgba(243, 237, 226, 0.16); font: 400 17px/1.25 var(--display); }
+/* walk: the same three pieces as a route, joined by the way between them */
+.step-walk { display: grid; grid-template-rows: repeat(3, 1fr); padding: 10px 18px; }
+.step-walk::before {
+  content: "";
+  position: absolute;
+  left: calc(18px + 13px);
+  top: calc(10px + (100% - 20px) / 6);
+  bottom: calc(10px + (100% - 20px) / 6);
+  border-left: 1px dashed rgba(201, 164, 92, 0.4);
+}
+.step-walk p { position: relative; display: flex; align-items: center; gap: 16px; margin: 0; font: 400 17px/1.25 var(--display); }
+.step-walk p + p::before { content: ""; position: absolute; top: 0; left: 42px; right: 0; border-top: 1px solid rgba(243, 237, 226, 0.07); }
 .step-walk b {
   flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   color: #fff;
   background: var(--cinnabar);
   border-radius: 3px;
-  box-shadow: inset 0 0 0 1.5px var(--cinnabar), inset 0 0 0 2.5px rgba(255, 255, 255, 0.45);
-  font: 500 13px/1 var(--sans);
+  box-shadow: 0 0 0 4px var(--ink-2), inset 0 0 0 2px var(--cinnabar), inset 0 0 0 3px rgba(255, 255, 255, 0.35);
+  font: 500 12.5px/1 var(--sans);
 }
-.step-walk p > span { flex: 1; min-width: 0; }
-.step-walk small { flex: none; color: var(--muted); font: 400 12.5px/1 var(--sans); letter-spacing: 0.06em; }
+.step-walk p > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.step-walk small { flex: none; color: var(--muted); font: 400 12px/1 var(--sans); letter-spacing: 0.06em; }
 
 /* ---- the way on ---- */
 
@@ -119,18 +143,65 @@
 .about-link:hover { color: var(--gold); }
 .about a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 
-.about-limits { max-width: 40rem; margin-top: clamp(56px, 9vh, 96px); color: var(--paper-2); font-size: 14.5px; line-height: 1.65; text-align: center; text-wrap: pretty; }
-.about-limits a { color: var(--gold); text-underline-offset: 3px; }
-.about .credit { margin-top: 28px; }
+/* ---- the end of the page: before you go, credits, who made it ---- */
+
+.site-foot {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(16px, 3vh, 40px);
+  padding: clamp(40px, 7vh, 64px) clamp(20px, 5vw, 72px) calc(clamp(28px, 5vh, 44px) + env(safe-area-inset-bottom));
+  background: linear-gradient(var(--ink-2), var(--ink) 70%);
+  border-top: 1px solid rgba(201, 164, 92, 0.28);
+}
+.site-foot > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+.foot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr);
+  gap: 36px clamp(28px, 5vw, 72px);
+}
+.foot-name { display: flex; align-items: center; gap: 12px; margin: 0; font: 400 24px/1 var(--display); }
+.foot-seal {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #fff;
+  background: var(--cinnabar);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--cinnabar), inset 0 0 0 2.5px rgba(255, 255, 255, 0.45);
+  font-size: 19px;
+}
+.foot-line { max-width: 22rem; margin: 16px 0 0; color: var(--paper-2); font-size: 14px; line-height: 1.65; }
+.foot-head { margin: 0 0 12px; color: var(--gold); font: 500 12px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; }
+.foot-col p { margin: 0 0 10px; color: var(--paper-2); font-size: 13.5px; line-height: 1.7; text-wrap: pretty; }
+/* the credit keeps its place in the column, not the centred block it is elsewhere */
+.site-foot .credit { max-width: none; margin: 0 0 10px; color: var(--paper-2); font-size: 13.5px; line-height: 1.7; text-align: left; text-wrap: pretty; }
+.foot-col a { color: var(--gold); text-underline-offset: 3px; }
+.foot-col a:hover { color: #edd59c; }
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: clamp(36px, 6vh, 56px);
+  padding-top: 18px;
+  border-top: 1px solid rgba(243, 237, 226, 0.1);
+}
+.foot-links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--paper-2); font-size: 14px; text-decoration: none; transition: color 200ms var(--ease); }
+.foot-links a:hover { color: var(--gold); }
+.foot-links a:last-child { margin-left: auto; }
+.site-foot a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+:root[lang^="zh"] .foot-head { letter-spacing: 0.24em; font-size: 13px; }
 
 @media (max-width: 860px) {
   .about-head { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; gap: 52px; max-width: 30rem; }
-  .step-pic { height: min(56vw, 260px); }
-  .step-walk { height: 186px; }
+  .step-pic { height: min(60vw, 250px); }
+  .foot-grid { grid-template-columns: 1fr; gap: 30px; max-width: 30rem; }
+  .foot-links { max-width: 30rem; gap: 0 22px; }
+  .foot-links a:last-child { margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-btn, .about-btn [aria-hidden] { transition: none; }
+  .about-btn, .about-btn [aria-hidden], .foot-links a { transition: none; }
   .about-btn:hover [aria-hidden], .about-btn:active { transform: none; }
 }

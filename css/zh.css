@@ -21,7 +21,7 @@
 
 /* headings and small print break between phrases, and never leave a word or two alone */
 .ph { display: inline-block; }
-:root[lang^="zh"] :is(.credit, .about-limits, .about-why, .sheet-check, .map-note, .route-rough) { text-wrap: pretty; }
+:root[lang^="zh"] :is(.credit, .foot-col p, .about-why, .sheet-check, .map-note, .route-rough) { text-wrap: pretty; }
 
 /* on the scrolls the Chinese line has the paper to itself: large enough to fill it */
 :root[lang^="zh"] .intro-line { font-size: clamp(16px, 2.5vh, 21px); line-height: 1.9; }

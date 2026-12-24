@@ -242,6 +242,18 @@ body.has-tray .scroll-cue { visibility: hidden; }
   .scroll-cue { display: none; }
 }
 
+/* ---- arriving: the scroll settles onto its cord as the page opens ----
+   Only its parts move (they all move together), so the opening's own
+   opacity and position on .hanging and .hand stay untouched; the cue
+   comes in once it has settled. */
+@media (prefers-reduced-motion: no-preference) {
+  .hanging > *, .hand > * { animation: hang-in 1100ms 120ms var(--ease) backwards; }
+  .hanging::after { animation: fade 1400ms 200ms ease-out backwards; }
+  .scroll-cue > span { animation: fade 700ms 1150ms ease-out backwards; }
+  .scroll-cue i { animation: fade 700ms 1150ms ease-out backwards, cue 2s 1150ms var(--ease) infinite; }
+}
+@keyframes hang-in { from { opacity: 0; translate: 0 -12px; } }
+
 /* ---- reduced motion: nothing pinned, no scrolling through emptiness ----
    The scroll hangs open on the first screen, below the top bar, and the
    gallery, already settled, is simply the next screen down. */

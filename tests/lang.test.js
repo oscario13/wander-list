@@ -82,8 +82,8 @@ test("every piece has its name, date and story in Chinese", () => {
   });
 });
 
-test("both pages say everything in both languages", () => {
-  ["index.html", "discover.html"].forEach(file => {
+test("every page says everything in both languages", () => {
+  ["index.html", "discover.html", "guide.html"].forEach(file => {
     const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
     const count = re => (html.match(re) || []).length;
     assert.ok(count(/data-l="en"/g) > 5, file);
