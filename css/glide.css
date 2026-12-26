@@ -32,10 +32,10 @@ img.flying-what { object-fit: cover; }
 /* pick: the button is pressed into place */
 .step.risen .step-pill { animation: caught 480ms calc(var(--at) + 260ms) var(--ease) backwards, fade 160ms calc(var(--at) + 260ms) backwards; }
 /* walk: the stops are filled in, one after the other */
-.step.risen .step-walk p { animation: fade 400ms calc(var(--at) + var(--n, 0) * 200ms) backwards; }
+.step.risen .step-walk p { animation: fade 360ms calc(var(--at) + var(--n, 0) * 120ms) backwards; }
 .step.risen .step-walk p:nth-child(2) { --n: 1; }
 .step.risen .step-walk p:nth-child(3) { --n: 2; }
-.step.risen .step-walk b { animation: stamp 380ms calc(var(--at) + var(--n, 0) * 200ms) var(--ease) backwards; }
+.step.risen .step-walk b { animation: stamp 360ms calc(var(--at) + var(--n, 0) * 120ms) var(--ease) backwards; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes stamp { from { opacity: 0; transform: scale(1.3) rotate(-4deg); } }
 

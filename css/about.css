@@ -201,6 +201,11 @@
   .foot-links a:last-child { margin-left: 0; }
 }
 
+@media (max-width: 380px) {
+  .step-walk p > span, .step-card-name > span { white-space: normal; text-wrap: balance; }
+  .step-walk p { font-size: 15.5px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .about-btn, .about-btn [aria-hidden], .foot-links a { transition: none; }
   .about-btn:hover [aria-hidden], .about-btn:active { transform: none; }

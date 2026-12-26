@@ -336,7 +336,7 @@
     const tick = button("stop-tick", "", () => toggleTick(p.id));
     tick.append(el("span", `seal stop-seal${seen ? " seen" : ""}`, seen ? "✓" : String(stop.n)));
     tick.setAttribute("aria-pressed", String(seen));
-    tick.setAttribute("aria-label", L.t(`Stop ${stop.n}: seen`, `第${stop.n}站：已看`));
+    tick.setAttribute("aria-label", L.t(`Stop ${stop.n}, ${V.name(p)}: seen`, `第${stop.n}站，${V.name(p)}：已看`));
     tick.title = seen ? L.t("Seen. Tap to untick", "已看過，再點一下取消") : L.t("Tap once you've seen it", "看完後點一下");
     // only on paper (css/print.css): what to look for, so the printout is a guide too
     const story = (root.STORIES || {})[p.id];

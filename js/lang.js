@@ -79,7 +79,8 @@
   api.href = url => {
     if (canSave) return url;
     const [page, hash] = url.split("#");
-    return `${page}?lang=${lang}${hash ? `#${hash}` : ""}`;
+    if (/[?&]lang=/.test(page)) return url;
+    return `${page}${page.includes("?") ? "&" : "?"}lang=${lang}${hash ? `#${hash}` : ""}`;
   };
 
   const ATTRIBUTES = { "data-zh-label": "aria-label", "data-zh-content": "content", "data-zh-placeholder": "placeholder", "data-zh-q": "data-q" };
@@ -91,7 +92,7 @@
         node.setAttribute(to, node.getAttribute(from));
       }));
     }
-    if (!canSave) document.querySelectorAll('a[href^="index.html"], a[href^="discover.html"]').forEach(a => a.setAttribute("href", api.href(a.getAttribute("href"))));
+    if (!canSave) document.querySelectorAll('a[href^="index.html"], a[href^="discover.html"], a[href^="guide.html"]').forEach(a => a.setAttribute("href", api.href(a.getAttribute("href"))));
   }
   fillIn();                                                   // the title, already there
   document.addEventListener("DOMContentLoaded", fillIn, { once: true });

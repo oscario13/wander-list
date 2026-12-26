@@ -80,7 +80,7 @@ body.has-tray .stage { padding-bottom: calc(var(--tray-h) + env(safe-area-inset-
 /* while the tip shows, lift it a little more so the tip doesn't cover the button you just pressed;
    only where they'd meet (the tip sits bottom left, at most 372px wide), so on wide screens the caption stays clear of the ring */
 @media (max-width: 880px) {
-  body.has-tray.coaching .stage { padding-bottom: calc(var(--tray-h) + env(safe-area-inset-bottom) + 72px); }
+  body.has-tray.coaching .stage { padding-bottom: calc(var(--tray-h) + env(safe-area-inset-bottom) + 96px); }
 }
 
 .tray-inner {
@@ -129,19 +129,20 @@ body.has-tray .stage { padding-bottom: calc(var(--tray-h) + env(safe-area-inset-
   width: max-content;
   max-width: min(360px, calc(100vw - 24px));
   padding: 4px 4px 4px 16px;
-  color: var(--ink);
-  background: var(--paper);
+  color: var(--paper);
+  background: var(--ink-2);
+  border: 1px solid rgba(201, 164, 92, 0.55);
   border-radius: 10px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
   font-size: 13.5px;
   line-height: 1.35;
   animation: coach-in 400ms var(--ease) backwards;
 }
 .tray-coach[hidden] { display: none; }
 /* pointing down at the thumbnails */
-.tray-coach::after { content: ""; position: absolute; top: 100%; left: 24px; border: 7px solid transparent; border-top-color: var(--paper); }
+.tray-coach::after { content: ""; position: absolute; top: 100%; left: 24px; border: 7px solid transparent; border-top-color: rgba(201, 164, 92, 0.75); }
 .tray-coach p { margin: 0; text-wrap: balance; }
-.tray-coach-x { width: 44px; height: 44px; flex: none; color: var(--ink); background: none; border: 0; font-size: 22px; cursor: pointer; }
+.tray-coach-x { width: 44px; height: 44px; flex: none; color: var(--paper-2); background: none; border: 0; font-size: 22px; cursor: pointer; }
 @keyframes coach-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---- the route view ---- */
@@ -209,7 +210,7 @@ body.route-open { overflow: hidden; }
 
 .route-body {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
   align-items: start;
   gap: 28px clamp(24px, 4vw, 48px);
   padding: 24px clamp(20px, 4vw, 44px);
@@ -227,6 +228,7 @@ body.route-open { overflow: hidden; }
   color: var(--paper-2);
   background: none;
   border: 1px solid rgba(201, 164, 92, 0.35);
+  border-radius: 3px;
   font: 400 15px/1 var(--display);
   cursor: pointer;
   transition: color 200ms var(--ease), background-color 200ms var(--ease), border-color 200ms var(--ease);
@@ -242,7 +244,9 @@ body.route-open { overflow: hidden; }
 }
 .rmap-svg { display: block; width: 100%; height: auto; }
 .rmap-room.quiet path { fill: rgba(201, 164, 92, 0.22); }
-.rmap-room.quiet .fmap-num { fill: rgba(237, 213, 156, 0.6); }
+.rmap-room.quiet .fmap-num { fill: rgba(237, 213, 156, 0.75); }
+.rmap .fmap-num { font-size: 2.9px; }
+.rmap .fmap-room.other .fmap-num { fill: #a39b8e; }
 .rmap-room.lit path { fill: var(--gold); }
 .rmap-room.done path { fill: rgba(201, 164, 92, 0.5); }
 .rmap-mark { pointer-events: none; }

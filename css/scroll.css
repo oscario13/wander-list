@@ -199,7 +199,7 @@ html.opening body { overflow: hidden; }
    (12px, about 9:1 on the paper) */
 .intro-note { position: absolute; left: 8%; right: 8%; bottom: 10px; margin: 0; color: #3d362e; font-size: 12px; line-height: 1.35; letter-spacing: 0.03em; text-align: center; text-wrap: balance; }
 /* on the hanging scroll it sits on the foot of the hills: a halo of paper keeps it clear of the ink */
-.hanging .intro-note { text-shadow: 0 0 2px #efe6d3, 0 0 6px #efe6d3, 0 0 12px #efe6d3; }
+.hanging .intro-note { bottom: calc(26% + 6px); }
 
 /* the gallery behind: hidden on the first screen, coming in soft as the scroll leaves */
 .gallery { --show: 0; --haze: 0; --front: 0; --head: 0; --head-zh: 0; opacity: var(--show); filter: blur(calc((1 - var(--show)) * 12px)); transform: scale(calc(1.06 - var(--show) * 0.06)); }
@@ -225,7 +225,8 @@ body.has-tray .scroll-cue { visibility: hidden; }
 .scroll-cue i { display: block; width: 1px; height: 34px; background: linear-gradient(var(--gold), transparent); transform-origin: top; animation: cue 2s var(--ease) infinite; }
 
 @media (max-width: 640px) {
-  .hanging { --w: 84vw; --h: min(78svh, 640px); --cord: 30px; }
+  .hanging { --w: 82vw; --h: min(78svh, 640px); --cord: 30px; }
+  .rod.bottom { left: -5%; right: -5%; }
   .mount { padding: 10% 6% 7%; }
   .mount::before { top: 5%; }
   .mount::after { bottom: 3.5%; }

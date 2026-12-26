@@ -38,3 +38,6 @@
 
 /* on a phone the name fits on one line; narrower, it would break after every character */
 :root[lang^="zh"] .topnav-name { width: auto; white-space: nowrap; letter-spacing: 0.04em; }
+
+/* keep two-character words like 必看 together where the line allows */
+:root[lang^="zh"] p { line-break: strict; text-wrap: pretty; }

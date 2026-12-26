@@ -34,7 +34,7 @@
   // a short name on the map for each exhibition, in its biggest room
   const SHORT = {
     bronze: ["Bronzes", "銅器"],
-    jade: ["Jades", "玉器"],
+    jade: ["Jade", "玉器"],
     clay: ["Ceramics", "陶瓷"],
     curio: ["Treasures", "珍玩"]
   };
@@ -48,7 +48,7 @@
     ["lift", "Lifts", "電梯"],
     ["wc", "Toilets", "廁所"],
     ["shop", "Gift shop", "禮品店"],
-    ["cafe", "Café", "咖啡"]
+    ["cafe", "Café", "咖啡廳"]
   ];
 
   // ---- reading the address ----
@@ -56,7 +56,7 @@
   const params = new URLSearchParams(location.search);
   const asked = COLLECTION.find(p => p.id === params.get("piece")) || null;
   const askedFloor = Number(params.get("floor"));
-  let floor = asked ? asked.floor : (F.FLOORS.includes(askedFloor) ? askedFloor : DEFAULT_FLOOR);
+  let floor = F.FLOORS.includes(askedFloor) ? askedFloor : (asked ? asked.floor : DEFAULT_FLOOR);
 
   const galleryOf = room => GALLERIES.find(g => F.roomsOf(g).includes(room)) || null;
   const name = g => L.t(g.name, g.zh);
@@ -75,7 +75,8 @@
       g.setAttribute("aria-label", L.t(m.en, m.zh));
       const title = node("title");
       title.textContent = L.t(m.en, m.zh);
-      g.append(title, markIcon(m.kind));
+      // a bigger, invisible circle to tap, so a finger needn't land on the small disc
+      g.append(title, node("circle", { r: MARK_R * 1.9, class: "fmap-hit" }), markIcon(m.kind));
       if (m.kind === "entrance") {
         const t = node("text", { y: MARK_R + 0.6, class: "fmap-place", "text-anchor": "middle", "dominant-baseline": "hanging", "aria-hidden": "true" });
         t.textContent = L.t(m.en, m.zh);
@@ -109,7 +110,7 @@
     }
     for (const room of rooms.filter(r => open.has(r))) {
       const g = galleryOf(room);
-      const a = node("a", { href: `discover.html?gallery=${g.id}`, class: `fmap-room open${room === marked ? " marked" : ""}` });
+      const a = node("a", { href: L.href ? L.href(`discover.html?gallery=${g.id}`) : `discover.html?gallery=${g.id}`, class: `fmap-room open${room === marked ? " marked" : ""}` });
       a.setAttribute("aria-label", L.t(`Room ${room}: ${g.name}. See its must-sees`, `${room}陳列室：${g.zh}。看必看文物`));
       a.append(node("path", { d: areaPath(grid, room) }), node("path", { d: outlinePath(grid, room), class: "fmap-outline" }));
       const spot = areas[room].label;
@@ -164,7 +165,7 @@
     list.replaceChildren(...GALLERIES.filter(g => g.floor === floor).map(g => {
       const li = document.createElement("li");
       const a = document.createElement("a");
-      a.href = `discover.html?gallery=${g.id}`;
+      a.href = L.href ? L.href(`discover.html?gallery=${g.id}`) : `discover.html?gallery=${g.id}`;
       const main = document.createElement("span");
       main.className = "fmap-list-name";
       main.textContent = name(g);
@@ -197,7 +198,10 @@
     const q = new URLSearchParams(location.search);
     q.set("floor", String(f));
     try { history.replaceState(history.state, "", `${location.pathname}?${q}${location.hash}`); } catch (e) { /* the address just doesn't follow */ }
+    const hadFocus = floorsEl.contains(document.activeElement);
     paint();
+    const pressed = floorsEl.querySelector('[aria-pressed="true"]');
+    if (hadFocus && pressed) pressed.focus();
   }
 
   function paint() {

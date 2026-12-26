@@ -236,12 +236,19 @@
   // localStorage can be missing, full or blocked (private modes): the visit still works, just unsaved
   let canSave = true;
   function load(key) {
+    let raw;
     try {
-      const raw = root.localStorage.getItem(key);
-      return raw ? sanitize(JSON.parse(raw), COLLECTION) : [];
+      raw = root.localStorage.getItem(key);
     } catch (e) {
       canSave = false;
       console.warn("Wander List: couldn't read what was saved, starting fresh.", e);
+      return [];
+    }
+    try {
+      return raw ? sanitize(JSON.parse(raw), COLLECTION) : [];
+    } catch (e) {
+      try { root.localStorage.removeItem(key); } catch (_) { /* nothing more to do */ }
+      console.warn("Wander List: what was saved couldn't be read, starting fresh.", e);
       return [];
     }
   }

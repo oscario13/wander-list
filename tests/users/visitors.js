@@ -396,7 +396,7 @@ const VISITORS = [
       for (let n = 1; n <= 3; n++) {
         await v.tap(`#visit-route .stop:nth-child(${n}) .stop-tick`, `stop ${n}'s number`);
         const after = await v.focused();
-        if (!/^Stop \d+: seen/.test(after.name)) v.meh(`After ticking stop ${n}, my place jumped to “${after.name}”.`);
+        if (!/^Stop \d+, .+: seen/.test(after.name)) v.meh(`After ticking stop ${n}, my place jumped to “${after.name}”.`);
       }
       const walk = await v.look(`(() => {
         const w = document.querySelector("#visit-route .route-walk");

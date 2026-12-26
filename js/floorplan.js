@@ -112,7 +112,7 @@
       mark("stairs", 55.5, 70.5, ["Stairs, 1F to B1F", "樓梯，1樓至B1"]),
       mark("escalator", 66.5, 70.5, ["Escalator, 1F to B1F", "電扶梯，1樓至B1"]),
       mark("lift", 39, 65.5, ["Accessible lifts, 1F to B1F", "無障礙電梯，1樓至B1"]),
-      mark("cafe", 96.5, 68.5, ["Café", "咖啡"]),
+      mark("cafe", 96.5, 68.5, ["Café", "咖啡廳"]),
       mark("lift", 54.5, 16.5, LIFT_4F), mark("stairs", 59.5, 18.5, STAIRS),
       mark("wc", 64.5, 17, ["Toilets and baby changing", "廁所、尿布台"]),
       ...towers(["Toilets and an accessible toilet", "廁所、無障礙廁所"])

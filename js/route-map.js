@@ -93,7 +93,12 @@
       b.append(el("span", "rmap-floor-name", L.floor(f)), el("span", "rmap-floor-n", String(counts.get(f))));
       b.setAttribute("aria-pressed", String(f === floor));
       b.setAttribute("aria-label", L.t(`${L.floor(f)}: ${counts.get(f)} stops`, `${L.floor(f)}：${counts.get(f)}站`));
-      b.addEventListener("click", () => { chosen = f; repaint(f); });
+      b.addEventListener("click", () => {
+        chosen = f;
+        repaint(f);
+        const again = b.isConnected ? null : document.querySelector(".rmap-floor[aria-pressed=\"true\"]");
+        if (again) again.focus();
+      });
       row.append(b);
     }
     return row;
@@ -120,7 +125,7 @@
       where.append(planSvg(floor, lit, done), pins(floor, stops, { ...opts, nextId }));
       const note = el("figcaption", "map-note rmap-note");
       const link = el("a", "rmap-full", L.t("Full map, with toilets →", "完整地圖（含廁所）→"));
-      link.href = `guide.html?floor=${floor}`;
+      link.href = L.href ? L.href(`guide.html?floor=${floor}`) : `guide.html?floor=${floor}`;
       note.append(L.t("The museum's floor plan. A number marks the room, not where in it the piece stands. ", "故宮的平面圖。數字標示的是陳列室，不是文物在室內的位置。"), link);
       fig.replaceChildren(tabs(floors, floor, counts, paint), where, note);
       fig.setAttribute("aria-label", L.t(`Your stops on the ${L.floor(floor)} floor plan`, `${L.floor(floor)}平面圖上的你的站`));
