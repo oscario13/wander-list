@@ -218,6 +218,29 @@
     const own = performance.now() - lastInput < INPUT_MS;
     if (own && inScene && !still.matches) hold(open ? window.innerHeight * REST_SCREENS : 0);
   }, { passive: true });
+  /*
+    Phones: Safari won't let a page stop a swipe once the page has started
+    to move, so waiting for the scroll event lets the first swipe carry you
+    straight past the opening. Instead the very first movement of a finger
+    on the first screen is caught before anything moves, and starts it.
+  */
+  const SWIPE_PX = 6;          // a finger this far up the screen is a scroll down
+  let touchFrom = null;
+  window.addEventListener("touchstart", e => {
+    touchFrom = e.touches.length === 1 ? e.touches[0].clientY : null;
+  }, { passive: true });
+  window.addEventListener("touchmove", e => {
+    if (touchFrom === null || open || held || still.matches || !e.cancelable) return;
+    if (window.scrollY > START_PX) return;
+    if (touchFrom - e.touches[0].clientY < SWIPE_PX) return;
+    e.preventDefault();
+    touchFrom = null;
+    lastInput = performance.now();
+    open = true;
+    play();
+    hold(window.innerHeight * REST_SCREENS);
+  }, { passive: false });
+
   still.addEventListener("change", () => { release(); play(); });
   paintAt(shown);
 })(typeof globalThis !== "undefined" ? globalThis : this);
