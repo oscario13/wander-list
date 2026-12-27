@@ -42,6 +42,121 @@
     });
   });
 
+  /*
+    Phones: the bar has room for the name, the language and My visit, so
+    the pages go in a menu. It's a full sheet that says in a line what each
+    page is for, built from the bar's own links so it goes to the same places.
+  */
+  const L = root.WanderLang;
+  const tr = (en, zh) => (L ? L.t(en, zh) : en);
+  const links = bar.querySelector(".topnav-links");
+  const visitBtn = document.getElementById("nav-visit");
+  function sheetItem(href, name, what, current) {
+    const a = document.createElement("a");
+    a.className = "nav-sheet-link";
+    a.href = href;
+    if (current) a.setAttribute("aria-current", "page");
+    const n = document.createElement("span");
+    n.className = "nav-sheet-name";
+    n.textContent = name;
+    const w = document.createElement("span");
+    w.className = "nav-sheet-what";
+    w.textContent = what;
+    if (current) {
+      const here = document.createElement("span");
+      here.className = "nav-sheet-here";
+      here.textContent = tr("You're here", "目前頁面");
+      n.append(here);
+    }
+    a.append(n, w);
+    return a;
+  }
+  if (links && visitBtn) {
+    const home = bar.querySelector(".topnav-home");
+    const must = links.querySelector('a[href="discover.html"], a[href="#discover"]');
+    const guide = document.getElementById("nav-guide");
+    const find = document.getElementById("nav-search");
+    const lang = links.querySelector(`.nav-lang[data-l="${L && L.isZh() ? "zh" : "en"}"]`);
+
+    const open = document.createElement("button");
+    open.type = "button";
+    open.id = "nav-menu";
+    open.setAttribute("aria-haspopup", "dialog");
+    open.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    const label = document.createElement("span");
+    label.className = "nav-menu-text";
+    label.textContent = tr("Menu", "選單");
+    open.append(label);
+    open.setAttribute("aria-label", tr("Menu: all pages", "選單：所有頁面"));
+    links.append(open);
+
+    const sheet = document.createElement("dialog");
+    sheet.className = "nav-sheet";
+    sheet.setAttribute("aria-label", tr("Menu", "選單"));
+    const head = document.createElement("div");
+    head.className = "nav-sheet-head";
+    const title = document.createElement("p");
+    title.className = "nav-sheet-title";
+    title.textContent = tr("Where to?", "要去哪裡？");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "nav-sheet-x";
+    close.textContent = "×";
+    close.setAttribute("aria-label", tr("Close the menu", "關閉選單"));
+    head.append(title, close);
+
+    const list = document.createElement("nav");
+    list.className = "nav-sheet-list";
+    list.setAttribute("aria-label", tr("All pages", "所有頁面"));
+    const here = a => a && a.getAttribute("aria-current") === "page";
+    if (home) list.append(sheetItem(home.getAttribute("href"), tr("Home", "首頁"), tr("What this guide is, and how it works", "這份導覽是什麼、怎麼用"), false));
+    if (must) list.append(sheetItem(must.getAttribute("href"), tr("Must-sees", "必看"), tr("Five highlights in each of four galleries", "四個常設展，各挑五件必看"), here(must)));
+    if (guide) list.append(sheetItem(guide.getAttribute("href"), tr("Visual guide", "走進展廳"), tr("The museum's floor plan: where each gallery is", "故宮平面圖：每個展覽在哪裡"), here(guide)));
+    if (find) list.append(sheetItem(find.getAttribute("href"), tr("Search", "搜尋"), tr("Find a piece by name, kind, dynasty or room", "用名稱、種類、朝代或陳列室找文物"), false));
+    const mine = document.createElement("button");
+    mine.type = "button";
+    mine.className = "nav-sheet-link nav-sheet-visit";
+    const mn = document.createElement("span");
+    mn.className = "nav-sheet-name";
+    mn.textContent = tr("My visit", "我的行程");
+    const mw = document.createElement("span");
+    mw.className = "nav-sheet-what";
+    mw.textContent = tr("Your picks, in walking order, with a map", "你選的文物，依參觀順序排好，附地圖");
+    mine.append(mn, mw);
+    list.append(mine);
+
+    const foot = document.createElement("div");
+    foot.className = "nav-sheet-foot";
+    if (lang) {
+      const other = lang.cloneNode(true);
+      other.className = "nav-sheet-lang";
+      other.textContent = tr("中文版", "English version");
+      other.removeAttribute("aria-label");
+      foot.append(other);
+    }
+    const note = document.createElement("p");
+    note.className = "nav-sheet-note";
+    note.textContent = tr("An independent student project, not affiliated with the National Palace Museum.", "學生獨立製作的專題，與國立故宮博物院無關。");
+    foot.append(note);
+    sheet.append(head, list, foot);
+    document.body.append(sheet);
+
+    open.addEventListener("click", () => sheet.showModal());
+    close.addEventListener("click", () => sheet.close());
+    sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
+    mine.addEventListener("click", () => { sheet.close(); visitBtn.click(); });
+    // a place on this page: close first, then glide there (the search also gets the cursor)
+    list.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+      const el = document.getElementById(a.getAttribute("href").slice(1));
+      if (!el) return;
+      e.preventDefault();
+      sheet.close();
+      goTo(el.id === "discover-q" ? (el.form || el) : el);
+      if (el.id === "discover-q") el.focus({ preventScroll: true });
+    }));
+    list.querySelectorAll('a:not([href^="#"])').forEach(a => a.addEventListener("click", () => sheet.close()));
+  }
+
   // "Search" goes to the search box and puts the cursor in it. From the
   // front page it's a link to discover.html#discover-q, which lands here too.
   const searchBox = document.getElementById("discover-q");

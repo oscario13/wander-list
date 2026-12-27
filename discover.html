@@ -62,11 +62,12 @@
     <form class="discover-form" id="discover-form" role="search" data-rise>
       <label class="discover-or" for="discover-q"><span data-l="en">Looking for something else?</span> <span lang="zh-Hant">想找別的？</span></label>
       <div class="discover-field">
-        <input class="discover-input" id="discover-q" name="q" type="search" autocomplete="off" enterkeyhint="search" maxlength="120" placeholder="jade, dragons, 玉…" data-zh-placeholder="玉、龍、動物…">
+        <input class="discover-input" id="discover-q" name="q" type="search" autocomplete="off" enterkeyhint="search" maxlength="120" placeholder="jade dragon, Ming vase, 305…" data-zh-placeholder="玉龍、明 瓶、305…" aria-describedby="discover-help">
         <button class="discover-go" type="submit" aria-label="Find" data-zh-label="搜尋">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
         </button>
       </div>
+      <p class="discover-help" id="discover-help"><span data-l="en">Search by name, kind, dynasty or room. Use two words to narrow it down: “jade dragon”, “Ming vase”, “305”.</span><span data-l="zh">可以用名稱、種類、朝代或陳列室號碼找。打兩個關鍵字可以縮小範圍：「玉龍」、「明 瓶」、「305」。</span></p>
     </form>
 
     <div class="discover-ideas" id="discover-chips" data-rise role="group" aria-label="Ideas" data-zh-label="搜尋靈感">

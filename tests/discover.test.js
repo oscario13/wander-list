@@ -118,4 +118,22 @@ test("calligraphy no longer quietly turns into bronze inscriptions", () => {
   assert.ok(!parse("書法").tags.includes("writing"));
 });
 
+test("two words find only pieces that have both, the rest wait in partial", () => {
+  assert.deepStrictEqual(ids(search("jade dragon")).sort(), ["dragon-phoenix-jade", "pig-dragon"]);
+  assert.ok(search("jade dragon").partial.length > 0);
+  assert.deepStrictEqual(ids(search("chicken cup")), ["doucai-chicken-cup"]);
+  assert.deepStrictEqual(ids(search("revolving vase")), ["qianlong-vase"]);
+});
+test("blue and white is the porcelain, not anything blue or white", () => {
+  assert.deepStrictEqual(ids(search("blue and white")), ["blue-white-flask"]);
+  assert.deepStrictEqual(ids(search("青花")), ["blue-white-flask"]);
+});
+test("a word still being typed finds what it starts", () => {
+  assert.deepStrictEqual(ids(search("drag")).sort(), ids(search("dragon")).sort());
+  assert.strictEqual(ids(search("zon"))[0], "zhou-bell");
+});
+test("a word only in a piece's story still finds it", () => {
+  assert.ok(ids(search("bear")).includes("pig-dragon"));
+});
+
 console.log(`${passed} passed${process.exitCode ? ", some failed" : ""}`);

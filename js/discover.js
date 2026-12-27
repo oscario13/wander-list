@@ -14,6 +14,7 @@
 */
 (function (root) {
   const COLLECTION = root.COLLECTION || (typeof require === "function" ? require("./collection.js") : []);
+  const STORIES = root.STORIES || (typeof require === "function" ? (() => { try { return require("./stories.js"); } catch (e) { return {}; } })() : {});
 
   // ---- words → tags ----
 
@@ -58,7 +59,7 @@
     tiny: "小巧 迷你 精巧 小", huge: "巨大 大型 大", writing: "銘文 文字 字",
     wine: "酒", food: "食物 吃", water: "水", music: "音樂 鐘", people: "人物 仕女 人",
     sports: "運動 馬球", emperor: "皇帝 皇家 宮廷", gold: "黃金 金", silver: "銀",
-    turquoise: "綠松石", blue: "藍 青花", green: "綠 青瓷", red: "紅", white: "白", black: "黑", yellow: "黃",
+    turquoise: "綠松石", blue: "藍", green: "綠 青瓷", red: "紅", white: "白", black: "黑", yellow: "黃",
     trick: "機關 秘密 祕密 轉", kids: "小孩 兒童 孩子 可愛 好玩", famous: "國寶 有名 必看 名品",
     ancient: "史前 新石器 古老 最早", ritual: "祭祀 禮器", weapon: "武器 兵器", measure: "度量 科學 量",
     foreign: "外國 西洋 瑞士", time: "鐘錶 懷錶 時間 錶", mythical: "神話 傳說 神仙 仙",
@@ -138,7 +139,8 @@
   // the word itself in the pieces' own text.
   function termsOf(query) {
     const terms = [];
-    let rest = String(query || "").toLowerCase().slice(0, MAX_QUERY).replace(NOT_HERE, " ");
+    let rest = String(query || "").toLowerCase().slice(0, MAX_QUERY).replace(NOT_HERE, " ")
+      .replace(/\bblue[\s-]+and[\s-]+white\b/g, " 青花 ");   // the porcelain, by its own name, not "blue" and "white"
 
     // a room by its number: "305", "Room 305", 305陳列室
     rest = rest.replace(/(?:\brooms?\s*)?(?<!\d)(\d{3})(?!\d)\s*(?:陳列室|室)?/g, (said, room) => {
@@ -161,11 +163,19 @@
 
     rest.split(/[^a-z-]+/).filter(Boolean).forEach(word => {
       if (STOP.has(word)) return;
-      const tag = stems(word).map(s => WORD_TAG.get(s)).find(Boolean);
+      const tag = stems(word).map(s => WORD_TAG.get(s)).find(Boolean) || startOf(word);
       if (tag) terms.push({ word, tags: [tag] });
       else if (word.length > 2 || NAME_WORDS.has(word)) terms.push({ word, tags: [], loose: true });
     });
     return terms;
+  }
+
+  // the one tag whose words start with this unfinished word ("drag" → dragon), if there's just one
+  const PREFIX_MIN = 3;
+  function startOf(word) {
+    if (word.length < PREFIX_MIN) return null;
+    const tags = new Set([...WORD_TAG].filter(([w]) => w.startsWith(word)).map(([, t]) => t));
+    return tags.size === 1 ? [...tags][0] : null;
   }
 
   // the same, as the tags it names and the words left over
@@ -212,7 +222,18 @@
     ? stems(word).some(s => new RegExp(`\\b${escaped(s)}\\b`).test(text))
     : text.includes(word));
 
-  const SCORE = { TAG: 3.5, UNDER: 3, NAME: 2, TEXT: 1, FAMOUS: 0.5 };
+  const SCORE = { TAG: 3.5, UNDER: 3, NAME: 2, START: 1.5, TEXT: 1, STORY: 0.75, PHRASE: 6, FAMOUS: 0.5 };
+
+  // all of a piece's own words: the name, its line, and its story, in both languages
+  const storyCache = new Map();
+  function storyOf(p) {
+    if (!storyCache.has(p.id)) {
+      const st = STORIES[p.id] || {};
+      storyCache.set(p.id, [st.intro, st.more, st.look, st.introZh, st.moreZh, st.lookZh].filter(Boolean).join(" ").toLowerCase());
+    }
+    return storyCache.get(p.id);
+  }
+  const startsWord = (text, word) => new RegExp(`\\b${escaped(word)}`).test(text);
 
   // how well one piece answers one term; 0 if it doesn't
   function scoreTerm(p, term) {
@@ -222,9 +243,13 @@
     if (term.tags.length && term.tags.every(t => has(p, t))) {
       score += term.tags.reduce((sum, t) => sum + (tagsOf(p).includes(t) ? SCORE.TAG : SCORE.UNDER), 0);
     }
-    if (says(`${p.name} ${p.label || ""} ${p.zh}`.toLowerCase(), term.word)) score += SCORE.NAME;
+    const name = `${p.name} ${p.label || ""} ${p.zh}`.toLowerCase();
+    if (says(name, term.word)) score += SCORE.NAME;
+    // a word still being typed: "zon" for Zong Zhou
+    else if (term.loose && /^[a-z]{3,}$/.test(term.word) && startsWord(name, term.word)) score += SCORE.START;
     // a single Chinese character turns up in unrelated words (周 in 周圍), so it's only looked for in names
     else if (term.loose && term.word.length > 1 && says(`${p.date} ${p.dateZh} ${p.line} ${p.lineZh}`.toLowerCase(), term.word)) score += SCORE.TEXT;
+    else if (term.loose && term.word.length > 2 && says(storyOf(p), term.word)) score += SCORE.STORY;
     return score;
   }
 
@@ -238,19 +263,28 @@
     const items = collection || COLLECTION;
     const terms = termsOf(query);
     const tags = [...new Set(terms.flatMap(t => t.tags))];
+    // the words typed together, as a name would have them ("chicken cup")
+    const phrase = String(query || "").toLowerCase().trim().replace(/\s+/g, " ");
+    const inName = p => terms.length > 1 && phrase.length > 3 && `${p.name} ${p.label || ""} ${p.zh}`.toLowerCase().includes(phrase);
     const rank = list => items.map(p => {
       const scores = list.map(t => scoreTerm(p, t));
       return {
         p,
         answered: scores.filter(Boolean).length,
-        score: scores.reduce((a, b) => a + b, 0) + (p.tags.includes("famous") ? SCORE.FAMOUS : 0)
+        score: scores.reduce((a, b) => a + b, 0) + (inName(p) ? SCORE.PHRASE : 0) + (p.tags.includes("famous") ? SCORE.FAMOUS : 0)
       };
     }).filter(s => s.answered).sort((a, b) => b.answered - a.answered || b.score - a.score);
     // nothing has every meaning in a Chinese run (明清: no piece is both), so take them one at a time
     const apart = terms.flatMap(t => (t.tags.length > 1 ? t.tags.map(tag => ({ word: t.word, tags: [tag] })) : [t]));
-    const found = rank(terms);
-    const pieces = (found.length ? found : rank(apart)).map(s => s.p);
-    return { pieces, tags, suggestions: pieces.length ? [] : nearby(terms.map(t => t.word)) };
+    let found = rank(terms);
+    let need = terms.length;
+    if (!found.length) { found = rank(apart); need = apart.length; }
+    // the pieces that answer everything you typed are the answer; the ones that
+    // answer only some of it wait behind a button (partial)
+    const whole = found.filter(s => s.answered >= need);
+    const pieces = (whole.length ? whole : found).map(s => s.p);
+    const partial = whole.length ? found.filter(s => s.answered < need).map(s => s.p) : [];
+    return { pieces, partial, tags, suggestions: pieces.length ? [] : nearby(terms.map(t => t.word)) };
   }
 
   /*
@@ -352,10 +386,28 @@
   }
 
   // the first FIRST_SHOWN results, and a button for the rest
-  function showResults(pieces, q) {
+  // after the answer: the pieces that match only some of the words, behind a button
+  function addPartial(partial) {
+    if (!partial.length) return;
+    const n = partial.length;
+    const more = el("button", "chip-inline discover-partial", L.t(`${n} more match only some of your words`, `還有${n}件只符合部分關鍵字`));
+    more.type = "button";
+    more.addEventListener("click", () => {
+      const head = el("p", "discover-partial-head", L.t("These match only some of your words:", "以下只符合部分關鍵字："));
+      const rest = partial.map((p, i) => card(p, i));
+      rest.forEach(f => f.classList.add("unhung"));
+      more.replaceWith(head, ...rest);
+      requestAnimationFrame(() => requestAnimationFrame(() => rest.forEach(f => f.classList.remove("unhung"))));
+      const first = rest[0].querySelector("button");
+      if (first) first.focus({ preventScroll: true });
+    });
+    wall.append(more);
+  }
+
+  function showResults(pieces, q, partial = []) {
     const n = pieces.length;
     const all = L.t(`${L.pieces(n)} for “${q}”.`, `「${q}」共有${n}件。`);
-    if (n <= FIRST_SHOWN) { show(pieces, all); return; }
+    if (n <= FIRST_SHOWN) { show(pieces, all); addPartial(partial); return; }
     show(pieces.slice(0, FIRST_SHOWN), L.t(`${n} pieces for “${q}”, showing the first ${FIRST_SHOWN}.`, `「${q}」共有${n}件，先顯示前${FIRST_SHOWN}件。`));
     const more = el("button", "chip-inline discover-more", L.t(`Show all ${n}`, `顯示全部${n}件`));
     more.type = "button";
@@ -368,6 +420,7 @@
       // keep your place: the first new piece takes the focus
       const first = rest[0].querySelector("button");
       if (first) first.focus({ preventScroll: true });
+      addPartial(partial);
     });
     wall.append(more);
   }
@@ -454,7 +507,7 @@
     setNote(null);
     if (!q) { status.textContent = L.t("Type something you're curious about.", "輸入你想找的東西。"); return; }
     const scope = outOfScope(q);
-    const { pieces, suggestions } = search(q);
+    const { pieces, partial, suggestions } = search(q);
     setNote(scope);
     if (!pieces.length && scope) {
       wall.replaceChildren();
@@ -468,7 +521,7 @@
       status.textContent = L.t(`Nothing found for “${q}”.`, `找不到「${q}」。`);
       return;
     }
-    showResults(pieces, q);
+    showResults(pieces, q, partial);
   }
 
   // a sentence with an end date (data-until, Taipei time) goes once that day is over
@@ -476,7 +529,18 @@
     if (Date.now() >= Date.parse(`${node.dataset.until}T24:00:00+08:00`)) node.remove();
   });
 
+  // results follow what you type, after a short pause; Enter still jumps to them
+  const TYPE_PAUSE_MS = 300;
+  let typing = 0;
+  input.addEventListener("input", () => {
+    clearTimeout(typing);
+    const v = input.value.trim();
+    if (v.length < 2 && !/[㐀-鿿]/.test(v)) return;
+    typing = setTimeout(() => run(input.value), TYPE_PAUSE_MS);
+  });
+
   form.addEventListener("submit", e => {
+    clearTimeout(typing);
     e.preventDefault();
     run(input.value);
     // on a phone the keyboard covers the results: put it away
