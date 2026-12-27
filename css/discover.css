@@ -166,8 +166,8 @@
   margin: 28px auto 0;
 }
 .discover-wall:empty { display: none; }
-.discover-more { grid-column: 1 / -1; justify-self: center; padding: 0 26px; color: var(--gold); border-color: rgba(201, 164, 92, 0.6); }
-.discover-partial { grid-column: 1 / -1; justify-self: center; padding: 0 22px; color: var(--paper-2); border-color: rgba(243, 237, 226, 0.25); }
+.discover-more { grid-column: 1 / -1; justify-self: center; margin-top: 20px; padding: 0 26px; color: var(--gold); border-color: rgba(201, 164, 92, 0.6); }
+.discover-partial { grid-column: 1 / -1; justify-self: center; margin-top: 20px; padding: 0 22px; color: var(--paper-2); border-color: rgba(243, 237, 226, 0.25); }
 .discover-partial-head { grid-column: 1 / -1; margin: 8px 0 0; padding-top: 18px; color: var(--paper-2); border-top: 1px solid rgba(201, 164, 92, 0.2); font-size: 14px; }
 
 .work {
@@ -235,10 +235,17 @@
 /* ---- phones: two across ---- */
 @media (max-width: 640px) {
   .discover-head { grid-template-columns: 1fr; }
-  .discover-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 14px; }
-  .work-line { font-size: 13px; }
-  .work-name { font-size: 16px; }
-  /* two across is narrow: the labels keep just floor and room */
+  /* one result per row: the photo beside its label, so nothing is squeezed */
+  .discover-wall { grid-template-columns: 1fr; gap: 0; }
+  .work { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 0; border-bottom: 1px solid rgba(201, 164, 92, 0.14); }
+  .work-frame { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
+  .work-label { padding: 0; }
+  .work-where { margin-bottom: 4px; font-size: 11px; letter-spacing: 0.12em; }
+  .work-name { font-size: 17px; }
+  .work-zh { margin-top: 2px; font-size: 14px; }
+  .work-date { margin-top: 4px; font-size: 12px; }
+  /* the first line of its story, cut to two lines: the whole story is one tap away */
+  .work-line { margin-top: 6px; font-size: 13.5px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .work-ex { display: none; }
   .discover-input { font-size: 21px; }
 }
