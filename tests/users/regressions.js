@@ -28,7 +28,12 @@ function serve() {
   });
 }
 
+// "node tests/users/regressions.js 1/2" and "2/2" are the same checks in two halves, to run side by side
+const [PART, PARTS] = (process.argv[2] || "1/1").split("/").map(Number);
+let pageCount = 0;
+
 async function page(base, url, device, run, media = []) {
+  if (pageCount++ % PARTS !== PART - 1) return;
   const c = await cdp.launch();
   const errors = [];
   try {
@@ -226,6 +231,75 @@ async function keptStill(v) {
     await v.look(`({ nodes: [...document.querySelectorAll(".flying, .away, .rise-wait")].map(n => n.className), running: document.getAnimations().map(a => [a.animationName || a.transitionProperty, a.effect.target.className, a.effect.pseudoElement]), open: document.getElementById("piece-sheet").open })`));
 }
 
+// the faded "Scroll" hint used to lie over the ring's pause button and take its clicks
+async function ringButtons(v, where) {
+  await v.look(`scrollTo({ top: innerHeight * 0.5, behavior: "instant" })`); await v.wait(3600);
+  const under = await v.look(`[...document.querySelectorAll(".ring-btn")].map(b => { const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return b.contains(hit) ? "" : (hit && (hit.parentElement.className + " " + hit.tagName)); }).filter(Boolean)`);
+  check(`${where}: nothing lies over the ring's three buttons`, !under.length, under);
+  const [x, y] = await v.look(`(() => { const r = document.querySelector(".ring-btn:nth-child(2)").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  await v.at(x, y);   // where it is: the ring is pinned, so scrolling to it would scroll past it
+  check(`${where}: a click on pause pauses it`, await v.look(`document.querySelector(".ring-btn:nth-child(2)").classList.contains("paused")`));
+}
+
+// phones go on calling the last thing you tapped :hover, which used to stop the ring for good
+async function tapThenTurn(v) {
+  await v.look(`scrollTo({ top: innerHeight * 0.5, behavior: "instant" })`); await v.wait(3600);
+  const [x, y] = await v.look(`(() => { const r = document.querySelector(".ring-want .want").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  await v.c.send("Input.synthesizeTapGesture", { x, y, gestureSourceType: "touch" }); await v.wait(300);
+  const picked = await v.look(`JSON.stringify(document.querySelector(".ring-want .want").getAttribute("aria-pressed"))`);
+  const before = await v.look("WanderRing.front");
+  await v.wait(7500);
+  check("phone: the ring turns on after a tap on Want to see", before !== await v.look("WanderRing.front"), { picked, before });
+}
+
+// a finger: down, along these heights, up
+async function finger(v, ys, x = 195) {
+  const send = (type, y) => v.c.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x, y }] });
+  await send("touchStart", ys[0]);
+  for (const y of ys.slice(1)) { await send("touchMove", y); await v.wait(16); }
+  await send("touchEnd");
+}
+
+// a swipe in a panel opened before the first scroll used to play the opening behind it and freeze the panel
+async function swipeInPanel(v) {
+  await v.look(`["mao-gong-ding", "jade-duck", "zhou-bell", "sanshi-pan"].forEach(id => WanderVisit.add(id))`);
+  await v.look(`document.getElementById("nav-visit").click()`); await v.wait(900);
+  await finger(v, [700, 690, 640, 560, 460, 360]); await v.wait(500);
+  const now = await v.look(`({ page: scrollY, panel: document.getElementById("visit-route").scrollTop, held: document.documentElement.classList.contains("opening"), gone: WanderIntro.scrollGone })`);
+  check("a swipe in My visit moves My visit, not the page behind", now.page === 0 && now.panel > 100 && !now.held && !now.gone, now);
+  await v.key("Escape"); await v.wait(500);
+  await finger(v, [700, 698, 696, 692, 680, 640, 560]); await v.wait(3600);
+  const after = await v.look(`({ y: scrollY, gone: WanderIntro.scrollGone, held: document.documentElement.classList.contains("opening") })`);
+  check("a swipe that starts slowly still plays the opening and stops at the ring", after.gone && !after.held && Math.abs(after.y - 422) < 3, after);
+}
+
+// nothing in the ring can be reached with Tab until the opening has played: this button plays it
+async function keyboardToRing(v) {
+  const seen = `getComputedStyle(document.getElementById("to-ring")).opacity`;
+  check("Go to the pieces stays out of sight until it has the focus", await v.look(seen) === "0");
+  for (let i = 0; i < 15 && await v.look(`document.activeElement.id`) !== "to-ring"; i++) await v.key("Tab");
+  check("Tab reaches it, and it can be seen", await v.look(`document.activeElement.id`) === "to-ring" && await v.look(seen) === "1");
+  await v.key("Enter"); await v.wait(3400);
+  check("it plays the opening and puts the focus in the ring", await v.look(`WanderIntro.scrollGone && document.getElementById("gallery").contains(document.activeElement)`), await v.look(`document.activeElement.outerHTML.slice(0, 80)`));
+}
+
+// a phone from before <dialog>: js/compat.js stands in for it
+async function olderPhone(v) {
+  await v.c.send("Page.addScriptToEvaluateOnNewDocument", { source: `["showModal", "show", "close", "open"].forEach(k => delete HTMLDialogElement.prototype[k]);` });
+  await v.go("discover.html");
+  const isOpen = s => v.look(`document.querySelector("${s}").hasAttribute("open")`);
+  await v.click("#nav-menu");
+  check("older phone: the menu opens", await isOpen(".nav-sheet"));
+  await v.key("Escape"); await v.wait(300);
+  check("older phone: Escape closes it", !(await isOpen(".nav-sheet")));
+  await v.look(`document.querySelector(".hall").click()`); await v.wait(1200);
+  await v.look(`document.querySelector(".spot .want").click(); document.querySelector(".spot .spot-about").click()`); await v.wait(900);
+  check("older phone: a piece's story opens over the page", await v.look(`(() => { const d = document.getElementById("piece-sheet"); return d.hasAttribute("open") && d.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2)); })()`));
+  await v.key("Escape"); await v.wait(600);
+  await v.look(`document.getElementById("nav-visit").click()`); await v.wait(900);
+  check("older phone: My visit opens with the pick in it", await isOpen("#visit-route") && await v.look(`document.querySelectorAll("#visit-route .route-stop, #visit-route li").length > 0`));
+}
+
 // the switch in the top bar, both ways, and a browser set to Chinese
 async function switching(v) {
   const lang = () => v.look("document.documentElement.lang");
@@ -407,6 +481,12 @@ async function switching(v) {
     for (const device of [LAPTOP, PHONE]) await page(base, "discover.html", device, v => movements(v, `${device.width}px`));
     for (const device of [LAPTOP, PHONE]) await page(base, "index.html", device, v => comingUp(v, `${device.width}px`));
     for (const device of [LAPTOP, PHONE]) await page(base, "index.html", device, v => scrollAnswers(v, `${device.width}px`));
+    for (const device of [LAPTOP, PHONE]) await page(base, "index.html", device, v => ringButtons(v, `${device.width}px`));
+    await page(base, "index.html", PHONE, tapThenTurn);
+    await page(base, "index.html", PHONE, swipeInPanel);
+    await page(base, "index.html", LAPTOP, keyboardToRing);
+    await page(base, "index.html", PHONE, keyboardToRing, [{ name: "prefers-reduced-motion", value: "reduce" }]);
+    await page(base, "index.html", PHONE, olderPhone);
     await page(base, "index.html", LAPTOP, pageTurn);
     await page(base, "index.html", LAPTOP, visualGuide);
     await page(base, "discover.html", LAPTOP, keptStill, [{ name: "prefers-reduced-motion", value: "reduce" }]);

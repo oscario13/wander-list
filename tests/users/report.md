@@ -1,6 +1,6 @@
 # What the test visitors said
 
-Run 2026-12-27 14:34. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
+Run 2026-12-28 10:15. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
 (a button you can't reach, a step that takes too long, a search that comes back empty), not taste.
 
 | Visitor | Device | Got there? | Awkward bits |
@@ -54,11 +54,12 @@ Run 2026-12-27 14:34. These are scripted visitors in headless Chrome, not real p
 - ✅ “See my route” was 21 Tabs away.
 - ✅ Escape closed it and put me back where I was.
 
-## Ken: Look around without things moving by themselves.
+## Ken: Look around without anything rushing, and stop what moves.
 
 *Gets dizzy from motion, so his laptop asks websites for less of it.*
 
-- ✅ The ring stayed still on its own.
+- ✅ The ring turned slowly, with no zooming or blurring.
+- ✅ The pause button stopped it, and it stayed stopped.
 - ✅ Nothing kept looping on the page.
 - ✅ My empty visit pointed me to the must-sees, and took me there.
 

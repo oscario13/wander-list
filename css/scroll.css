@@ -50,7 +50,7 @@ html.opening body { overflow: hidden; }
   position: absolute;
   left: 50%;
   /* centred in the room below the top bar and the cord */
-  top: calc(var(--above) + (100svh - var(--above) - var(--h) - var(--rod) - var(--roller)) / 2);
+  top: calc(var(--above) + (100vh - var(--above) - var(--h) - var(--rod) - var(--roller)) / 2); top: calc(var(--above) + (100svh - var(--above) - var(--h) - var(--rod) - var(--roller)) / 2);
   z-index: 2;
   width: var(--w);
     /* the top rod comes down at half the roller's speed so the ends meet mid-screen;
@@ -65,7 +65,7 @@ html.opening body { overflow: hidden; }
 .hanging::after {
   content: "";
   position: absolute;
-  inset: 4% -6% -4%;
+  top: 4%; right: -6%; bottom: -4%; left: -6%;
   z-index: -1;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
   filter: blur(18px);
@@ -209,7 +209,7 @@ html.opening body { overflow: hidden; }
 .gallery::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   z-index: 3;
   background: radial-gradient(42% 48% at 50% 50%, rgba(255, 220, 160, 0.85), rgba(214, 170, 96, 0.32) 50%, rgba(201, 164, 92, 0.08) 75%, transparent 90%);
   opacity: var(--haze);
@@ -217,7 +217,8 @@ html.opening body { overflow: hidden; }
   pointer-events: none;
 }
 
-.scroll-cue { position: absolute; bottom: 18px; left: 0; right: 0; z-index: 3; display: grid; justify-items: center; gap: 8px; margin: 0; color: var(--paper-2); font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; transition: opacity 400ms; }
+/* only a hint: it lies over the ring's buttons, so it never takes their clicks, even once it has faded */
+.scroll-cue { pointer-events: none; position: absolute; bottom: 18px; left: 0; right: 0; z-index: 3; display: grid; justify-items: center; gap: 8px; margin: 0; color: var(--paper-2); font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; transition: opacity 400ms; }
 /* with picks saved the tray sits where the cue was, and lifting the cue
    would put it on the scroll's roller and its note: the tray (and the
    scroll's own buttons) already say there's more below, so it steps aside */
@@ -255,21 +256,16 @@ body.has-tray .scroll-cue { visibility: hidden; }
 }
 @keyframes hang-in { from { opacity: 0; translate: 0 -12px; } }
 
-/* ---- reduced motion: nothing pinned, no scrolling through emptiness ----
-   The scroll hangs open on the first screen, below the top bar, and the
-   gallery, already settled, is simply the next screen down. */
+/* ---- reduced motion: the same pinned opening, played as plain fades ----
+   js/intro.js fades the scroll out where it hangs and the gallery in behind
+   it; nothing rolls, blurs or zooms. */
 @media (prefers-reduced-motion: reduce) {
-  .scene { height: auto; }
-  .frame {
-    position: relative;
-    display: grid;
-    grid-template-rows: var(--nav-h, 64px) calc(100vh - var(--nav-h, 64px)) auto;
-    grid-template-rows: var(--nav-h, 64px) calc(100svh - var(--nav-h, 64px)) auto;
-    height: auto;
-  }
   /* .frame in front so this wins over css/handscroll.css, which loads later */
-  .frame > .hanging, .frame > .hand { position: relative; left: auto; top: auto; grid-row: 2; grid-column: 1; align-self: center; justify-self: center; transform: none; filter: none; will-change: auto; }
-  .hanging { height: calc(var(--rod) + var(--h) + var(--roller)); margin-top: var(--cord); }
-  .gallery { position: relative; grid-row: 3; grid-column: 1; }
-  .scroll-cue { top: calc(100svh - 70px); bottom: auto; }
+  .frame > .hanging, .frame > .hand { filter: none; }
+  .gallery { filter: none; transform: none; }
+  .gallery::after { display: none; }
 }
+
+/* "Go to the pieces": out of sight until Tab reaches it */
+.to-ring { position: absolute; z-index: 4; top: calc(var(--nav-h, 64px) + 12px); left: 50%; padding: 10px 20px; color: var(--ink); background: var(--gold); border: 0; border-radius: 999px; font: 500 15px/1.4 var(--sans); transform: translateX(-50%); }
+.to-ring:not(:focus) { opacity: 0; pointer-events: none; }

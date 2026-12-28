@@ -21,6 +21,8 @@ const ROOT = path.resolve(__dirname, "../..");
 const SHOTS = path.join(__dirname, "shots");
 const REPORT = path.join(__dirname, "report.md");
 const SERVER_WAIT_MS = 5000;
+const START_GAP_MS = 2000;
+const AT_ONCE = 3;   // each has their own Chrome; more than this and a busy machine starts to miss its timings
 
 function serve() {
   return new Promise((resolve, reject) => {
@@ -109,15 +111,21 @@ async function main() {
   fs.rmSync(SHOTS, { recursive: true, force: true });
   fs.mkdirSync(SHOTS, { recursive: true });
   const { proc, port } = await serve();
-  const results = [];
-  try {
-    for (const person of people) {
+  const results = new Array(people.length);   // in their usual order, whoever finishes first
+  const waiting = people.map((person, i) => ({ person, i }));
+  const next = async () => {
+    for (let turn = waiting.shift(); turn; turn = waiting.shift()) {
+      const { person, i } = turn;
       const r = await visit(person, port);
-      results.push(r);
+      results[i] = r;
       const stuck = r.notes.find(n => n.kind === "stuck");
       const meh = r.notes.filter(n => n.kind === "meh").length;
       console.log(`${stuck ? "❌" : "✅"} ${person.name.padEnd(5)} ${stuck ? "stuck: " + stuck.text : `got there${meh ? `, ${meh} awkward` : ""}`}`);
     }
+  };
+  try {
+    // not all in the same instant: several Chromes starting together can leave one another waiting
+    await Promise.all(Array.from({ length: AT_ONCE }, (_, i) => cdp.sleep(i * START_GAP_MS).then(next)));
   } finally {
     proc.kill();
   }

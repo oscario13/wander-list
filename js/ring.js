@@ -14,7 +14,8 @@
   The piece facing you is lit and sharp; the ones round the back sink into
   shadow and out of focus, and a sheen slides across each glass as it
   turns. The motion itself is in js/motion.js. For anyone who asks their
-  device for less motion, it never turns by itself.
+  device for less motion it turns just the same, slowly and with its pause
+  button, but doesn't lean toward the pointer or open out as you leave.
 
   Tapping the front piece (a press that hardly moves) opens "About this
   piece" (js/piece-sheet.js). Under the caption is a slot for the
@@ -177,11 +178,14 @@
   function paint() {
     const angle = turn.x;
     // leaving: the ring opens out a little and fades, and its words go ahead of it
-    const through = still.matches ? 0 : Math.max(0, Math.min(1, past.x));
-    const r = radius * (1 + through * THROUGH_SPREAD);
+    const through = Math.max(0, Math.min(1, past.x));
+    // with reduced motion it only fades as you leave: it doesn't open out
+    const r = radius * (1 + (still.matches ? 0 : through * THROUGH_SPREAD));
     stage.style.setProperty("--through", through.toFixed(3));
     // faded out (css/style.css, css/visit.css): not there to tab to either
-    wantSlot.inert = controls.inert = through > THROUGH_HIDDEN;
+    const faded = through > THROUGH_HIDDEN;
+    wantSlot.inert = controls.inert = faded;
+    wantSlot.style.visibility = controls.style.visibility = faded ? "hidden" : "";   // for phones that don't know inert
     ring.style.transform =
       `translateZ(${-radius * 0.9}px) rotateX(${-4 + tilt.x}deg) rotateY(${angle + tilt.y}deg)`;
     // the close-up is a camera zoom on the whole picture, so the circle keeps
@@ -223,7 +227,7 @@
   function tick(now) {
     const dt = Math.min(MAX_DT, Math.max(0, (now - last) / 1000));
     last = now;
-    if (!spin(dt) && !dragging) turn = still.matches ? { x: goal, v: 0 } : spring(turn, goal, dt);
+    if (!spin(dt) && !dragging) turn = spring(turn, goal, dt);
     past = spring(past, leaving(screensDown(), sceneEnd()), dt);
     tilt = { x: tilt.x + (tiltGoal.x - tilt.x) * Math.min(1, dt * 4), y: tilt.y + (tiltGoal.y - tilt.y) * Math.min(1, dt * 4) };
     paint();
@@ -260,10 +264,20 @@
   // ring would stop for good after one "Want to see" click.
   const keyboardIn = () => {
     const a = document.activeElement;
-    return Boolean(a && wantSlot.contains(a) && a.matches(":focus-visible"));
+    if (!a || !wantSlot.contains(a)) return false;
+    // Safari before 15.4 throws on :focus-visible; this runs every frame, so that would stop the ring
+    try { return a.matches(":focus-visible"); } catch (e) { return false; }
   };
+  // A mouse resting on the button or the name holds it. Only a real mouse: a
+  // phone goes on calling the last thing you tapped :hover, so one tap would
+  // stop the ring for good.
+  let mouseOver = null;
+  [wantSlot, caption].forEach(node => {
+    node.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") mouseOver = node; });
+    node.addEventListener("pointerleave", () => { if (mouseOver === node) mouseOver = null; });
+  });
   // a panel open in front holds it too, or the button that opened it would be gone by the time you close it
-  const held = () => Boolean(document.querySelector("dialog[open]")) || wantSlot.matches(":hover") || caption.matches(":hover") || keyboardIn();
+  const held = () => Boolean(document.querySelector("dialog[open]")) || mouseOver !== null || keyboardIn();
 
   // spin slowly round whenever nobody's holding it; a flick eases back into
   // the spin. When it may not spin, it settles on the piece just ahead.
@@ -282,7 +296,7 @@
       spinning = false;
       return false;
     }
-    const free = !dragging && !paused && !still.matches && scrollGone() && !movedOn();
+    const free = !dragging && !paused && scrollGone() && !movedOn();
     if (!free) {
       if (spinning && !dragging) goal = nearestSlot(turn.x - STEP * 0.3, STEP);
       spinning = false;
@@ -309,7 +323,7 @@
     const now = walked(screensDown(), sceneEnd());
     const by = now - lastWalk;
     lastWalk = now;
-    if (!by || still.matches || dragging || !scrollGone()) return;
+    if (!by || dragging || !scrollGone() || document.querySelector("dialog[open]")) return;
     if (!walking) goal = spinning ? turn.x : goal;
     walking = true;
     spinning = false;

@@ -41,7 +41,7 @@
   background: radial-gradient(90% 80% at 50% 45%, var(--ink-2) 0%, var(--ink) 100%);
   border: 1px solid rgba(201, 164, 92, 0.18);
 }
-.fmap-svg { display: block; width: 100%; height: auto; max-height: calc(100svh - 230px); min-height: 220px; }
+.fmap-svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 230px); max-height: calc(100svh - 230px); min-height: 220px; }
 
 
 .fmap-room.open path { fill: var(--gold); transition: fill 0.2s var(--ease); }

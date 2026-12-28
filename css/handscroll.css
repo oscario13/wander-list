@@ -40,7 +40,7 @@
 /* the silk mount: brocade bands above and below the painting */
 .hand-mount {
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   padding: clamp(16px, 4.5%, 26px) 2.4% clamp(16px, 4.5%, 26px) 0;
   background: var(--silk);
   clip-path: inset(0 0 0 calc(var(--roll) * 100%));
@@ -199,7 +199,7 @@
 .hand::after {
   content: "";
   position: absolute;
-  inset: 8% 2% -8% calc(var(--roll) * 100% - 3%);
+  top: 8%; right: 2%; bottom: -8%; left: calc(var(--roll) * 100% - 3%);
   z-index: -1;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent);
   filter: blur(22px);

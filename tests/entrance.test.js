@@ -1,6 +1,6 @@
 // node tests/entrance.test.js — the intro never leaves an empty screen
 const assert = require("assert");
-const { frameAt, wantOpen, SETTLED, STILL_FRAME, ROLL_END, LIFT_END, ZOOM_FROM } = require("../js/intro.js");
+const { frameAt, fadeFrameAt, wantOpen, SETTLED, ROLL_END, LIFT_END, ZOOM_FROM } = require("../js/intro.js");
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; };
@@ -62,13 +62,26 @@ test("the headline arrives once the whole ring is in view", () => {
   assert.ok(Math.abs(frameAt(firstHead).zoom - 1) < 1e-9, `zoom ${frameAt(firstHead).zoom} when the headline starts`);
 });
 
-test("reduced motion: the scroll is open and the gallery already settled, together", () => {
-  assert.strictEqual(STILL_FRAME.gone, 0);
-  assert.strictEqual(STILL_FRAME.hidden, false);
-  assert.strictEqual(STILL_FRAME.show, 1);
-  assert.strictEqual(STILL_FRAME.zoom, 1);
-  assert.strictEqual(STILL_FRAME.front, 1);
-  assert.ok(Object.isFrozen(STILL_FRAME));
+test("reduced motion: the same opening, as plain fades with nothing rolling or zooming", () => {
+  progress.forEach(p => {
+    const f = fadeFrameAt(p);
+    assert.strictEqual(f.roll, 0, `roll at ${p}`);
+    assert.strictEqual(f.lift, 0, `lift at ${p}`);
+    assert.strictEqual(f.zoom, 1, `zoom at ${p}`);
+    assert.strictEqual(f.haze, 0, `haze at ${p}`);
+  });
+  assert.strictEqual(fadeFrameAt(0).gone, 0);
+  assert.strictEqual(fadeFrameAt(0).show, 0);
+  assert.strictEqual(fadeFrameAt(SETTLED).hidden, true);
+  assert.strictEqual(fadeFrameAt(SETTLED).show, 1);
+  assert.strictEqual(fadeFrameAt(SETTLED).front, 1);
+});
+
+test("reduced motion: the screen is never empty while it fades", () => {
+  progress.forEach(p => {
+    const f = fadeFrameAt(p);
+    assert.ok((1 - f.gone) + f.show > 0.9, `at ${p}: scroll ${1 - f.gone}, gallery ${f.show}`);
+  });
 });
 
 test("the scroll no longer asks how long you have", () => {

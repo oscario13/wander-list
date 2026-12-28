@@ -158,6 +158,8 @@ async function key(client, keyName, { shift = false } = {}) {
   const modifiers = shift ? 8 : 0;
   await client.send("Input.dispatchKeyEvent", { type: k.text ? "keyDown" : "rawKeyDown", key: k.key, code: k.code, windowsVirtualKeyCode: k.keyCode, nativeVirtualKeyCode: k.keyCode, text: k.text, modifiers });
   await client.send("Input.dispatchKeyEvent", { type: "keyUp", key: k.key, code: k.code, windowsVirtualKeyCode: k.keyCode, nativeVirtualKeyCode: k.keyCode, modifiers });
+  // headless Chrome hides its window on Escape, on any page at all, and a hidden page stops moving
+  if (keyName === "Escape") await client.send("Page.bringToFront");
   await sleep(30);
 }
 

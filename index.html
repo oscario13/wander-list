@@ -25,7 +25,9 @@
   <link rel="stylesheet" href="css/glide.css">
   <link rel="stylesheet" href="css/page-turn.css">
   <link rel="stylesheet" href="css/zh.css">
+  <link rel="stylesheet" href="css/compat.css">
   <link rel="stylesheet" href="css/print.css" media="print">
+  <script src="js/compat.js"></script>
   <script src="js/lang.js"></script>
   <script src="js/page-turn.js"></script>
   <!-- first drawn once the scripts have put everything in its place, so the page turns in whole -->
@@ -55,6 +57,9 @@
     <div class="frame">
       <!-- the page's heading for screen readers: the one on the scroll goes when it rolls up -->
       <h1 class="sr-only"><span data-l="en">Wander List</span><span data-l="zh">漫遊清單</span></h1>
+
+      <!-- for the keyboard and screen readers: plays the opening and goes to the ring (js/intro.js) -->
+      <button class="to-ring" id="to-ring" type="button"><span data-l="en">Go to the pieces</span><span data-l="zh">前往文物</span></button>
 
       <!-- the gallery: the museum's pieces turning in a ring under a spotlight -->
       <div class="gallery" id="gallery">

@@ -10,6 +10,7 @@ const TABLET = { width: 820, height: 1180, touch: true, label: "tablet" };
 const LAPTOP = { width: 1280, height: 800, touch: false, label: "laptop" };
 const STILL = [{ name: "prefers-reduced-motion", value: "reduce" }];
 
+const OPENING_WAIT_MS = 3600;      // the opening plays, then lets go of the page
 const RING_DWELL_WAIT_MS = 7000;   // long enough for the drifting ring to bring a new piece to the front
 const TOO_MANY_SCROLLS = 10;       // more swipes than this to reach the galleries feels long
 const TOO_MANY_TABS = 30;          // more Tab presses than this to reach something feels long
@@ -177,14 +178,26 @@ const VISITORS = [
   {
     id: "ken", name: "Ken", device: { ...LAPTOP, media: STILL },
     who: "Gets dizzy from motion, so his laptop asks websites for less of it.",
-    goal: "Look around without things moving by themselves.",
+    goal: "Look around without anything rushing, and stop what moves.",
     async run(v) {
-      await v.scrollUntil("#viewport", "the ring of pieces");
+      await v.scroll(200);
+      await v.wait(OPENING_WAIT_MS);
+      if (!(await v.look(`window.WanderIntro.scrollGone`))) v.stuck("I scrolled, but the opening scroll never made way for the ring.");
       const before = await v.look(`window.WanderRing.front`);
       await v.wait(RING_DWELL_WAIT_MS);
       const after = await v.look(`window.WanderRing.front`);
-      if (before !== after) v.stuck("The ring turned by itself even though I asked for less motion.");
-      v.good("The ring stayed still on its own.");
+      if (before === after) v.meh("The ring just sat there, so I wasn't sure it worked.");
+      else v.good("The ring turned slowly, with no zooming or blurring.");
+      const pause = await v.look(`!!document.querySelector(".ring-btn:nth-child(2)").offsetParent`);
+      if (!pause) v.stuck("There was no pause button to stop the ring moving.");
+      // pressed where it is: the ring is pinned, so scrolling to it would only scroll past it
+      const spot = await v.look(`(() => { const b = document.querySelector(".ring-btn:nth-child(2)"), r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return { x, y, clear: b.contains(document.elementFromPoint(x, y)) }; })()`);
+      if (!spot.clear) v.stuck("Something lies over the pause button, so I can't press it.");
+      await v.pressAt(spot.x, spot.y);
+      const paused = await v.look(`window.WanderRing.front`);
+      await v.wait(RING_DWELL_WAIT_MS);
+      if ((await v.look(`window.WanderRing.front`)) !== paused) v.stuck("I paused the ring but it kept turning.");
+      v.good("The pause button stopped it, and it stayed stopped.");
       const looping = await v.look(`document.getAnimations().filter(a => a.playState === "running" && a.effect && a.effect.getComputedTiming().iterations === Infinity).length`);
       if (looping) v.meh(`${looping} animation(s) still loop forever on the page.`);
       else v.good("Nothing kept looping on the page.");

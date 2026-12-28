@@ -5,7 +5,8 @@
 */
 body.route-open { background: #fff; }
 body.route-open > *:not(.route) { display: none !important; }
-body.route-open, html:has(body.route-open) { overflow: visible !important; height: auto !important; }
+body.route-open { overflow: visible !important; height: auto !important; }
+html:has(body.route-open) { overflow: visible !important; height: auto !important; }
 
 .route[open] {
   position: static;

@@ -29,9 +29,9 @@
 
   The same values drive both scrolls: the handscroll on wide screens and
   the hanging scroll on tall ones (only one is shown). The ring reads how
-  close up it is from window.WanderIntro.zoom. With reduced motion nothing
-  plays: the scroll hangs open on the first screen and the gallery sits,
-  already settled, on the next.
+  close up it is from window.WanderIntro.zoom. With reduced motion it
+  plays the same way as a plain fade from the scroll to the ring, with no
+  rolling, zooming or blurring (fadeFrameAt).
 */
 (function (root) {
   const ROLL_END = 0.40;     // fully wound here
@@ -76,8 +76,27 @@
     };
   }
 
-  // reduced motion: the scroll stays open, the gallery is already settled
-  const STILL_FRAME = Object.freeze({ roll: 0, lift: 0, gone: 0, hidden: false, show: 1, haze: 0, head: 1, headZh: 1, zoom: 1, front: 1, cue: 1 });
+  /*
+    Reduced motion: the same opening, played as plain fades. Nothing rolls,
+    zooms or blurs: the scroll fades away where it hangs, and the gallery
+    fades in behind it, already in focus, so every phone gets the same
+    page whatever its motion setting.
+  */
+  const FADE_OUT = [0.15, 0.55];   // the scroll fades where it hangs...
+  const FADE_IN = FADE_OUT;        // ...as the gallery fades in behind it, so one takes the other's place
+  function fadeFrameAt(p) {
+    const f = frameAt(p);
+    return {
+      ...f,
+      roll: 0,
+      lift: 0,
+      gone: smooth(between(p, FADE_OUT[0], FADE_OUT[1])),
+      hidden: p >= FADE_OUT[1],
+      show: smooth(between(p, FADE_IN[0], FADE_IN[1])),
+      haze: 0,
+      zoom: 1
+    };
+  }
 
   const SETTLED = 0.76;       // everything has arrived by here (HEAD_ZH)
   const START_PX = 4;         // scrolling down this far starts it
@@ -90,7 +109,7 @@
     return !(y < lastY && y < screen * REWIND_SCREENS);
   }
 
-  const api = { frameAt, wantOpen, SETTLED, STILL_FRAME, ROLL_END, LIFT_END, ZOOM_FROM };
+  const api = { frameAt, fadeFrameAt, wantOpen, SETTLED, ROLL_END, LIFT_END, ZOOM_FROM };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   if (typeof document === "undefined") return;
 
@@ -128,11 +147,15 @@
     // the piece's name and its button come in once the ring is sharp
     gallery.style.setProperty("--front", fix(f.front));
     // until you can see its buttons, they can't be clicked or tabbed to either
-    gallery.inert = f.front < FRONT_READY;
+    const ready = f.front >= FRONT_READY;
+    gallery.inert = !ready;
+    // the same for phones that don't know inert (iOS before 15.5)
+    gallery.style.pointerEvents = ready ? "" : "none";
+    gallery.style.visibility = f.show > 0 ? "" : "hidden";
     cue.style.opacity = String(f.cue);
   }
 
-  const paintAt = p => paint(still.matches ? STILL_FRAME : frameAt(p));
+  const paintAt = p => paint(still.matches ? fadeFrameAt(p) : frameAt(p));
 
   // ---- playing it ----
 
@@ -147,8 +170,9 @@
     last = now;
     const pace = pushes >= PUSHES ? HURRY : 1;
     const step = open ? SETTLED * dt * pace / PLAY_MS : -SETTLED * dt / REWIND_MS;
-    shown = still.matches ? (open ? SETTLED : 0) : Math.max(0, Math.min(SETTLED, shown + step));
+    shown = Math.max(0, Math.min(SETTLED, shown + step));
     paintAt(shown);
+    arriveAtRing();
     if (shown !== (open ? SETTLED : 0)) { requestAnimationFrame(frame); return; }
     running = false;
     release();
@@ -172,8 +196,12 @@
     if (now - lastPush > PUSH_GAP_MS) pushes++;
     lastPush = now;
   };
+  // older Safari doesn't know "instant"
+  function jumpTo(y) {
+    try { window.scrollTo({ top: y, behavior: "instant" }); } catch (e) { window.scrollTo(0, y); }
+  }
   function hold(y) {
-    window.scrollTo({ top: y, behavior: "instant" });   // the scene is pinned, so this doesn't show
+    jumpTo(y);   // the scene is pinned, so this doesn't show
     clearTimeout(holdTimer);
     holdTimer = setTimeout(release, PLAY_MS + INPUT_MS);   // whatever happens, it lets go
     if (held) return;
@@ -196,6 +224,9 @@
 
   // ---- what starts it ----
 
+  // the menu, a piece's story or "My visit" open in front
+  const panelOpen = () => Boolean(document.querySelector("dialog[open]"));
+
   const SCROLL_KEYS = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home"];
   let lastInput = -Infinity;
   let lastY = window.scrollY;
@@ -209,6 +240,7 @@
   window.addEventListener("scroll", () => {
     if (held) return;
     const y = window.scrollY;
+    if (panelOpen()) { lastY = y; return; }   // scrolling in a panel is about the panel
     const next = wantOpen(open, y, lastY, window.innerHeight);
     lastY = y;
     if (next === open) return;
@@ -216,30 +248,55 @@
     play();
     const inScene = y < scene.offsetTop + scene.offsetHeight - window.innerHeight;
     const own = performance.now() - lastInput < INPUT_MS;
-    if (own && inScene && !still.matches) hold(open ? window.innerHeight * REST_SCREENS : 0);
+    if (own && inScene) hold(open ? window.innerHeight * REST_SCREENS : 0);
   }, { passive: true });
   /*
-    Phones: Safari won't let a page stop a swipe once the page has started
-    to move, so waiting for the scroll event lets the first swipe carry you
-    straight past the opening. Instead the very first movement of a finger
-    on the first screen is caught before anything moves, and starts it.
+    Phones: Safari only lets a page stop a swipe from its very first
+    movement, so waiting for the scroll event lets the first swipe carry you
+    straight past the opening. Instead a finger moving up the first screen
+    is claimed at once, and starts the opening when it has gone a little way.
   */
   const SWIPE_PX = 6;          // a finger this far up the screen is a scroll down
+  const ZOOMED = 1.01;         // pinched in further than this, a finger is moving round the page, not scrolling it
+  const zoomedIn = () => Boolean(window.visualViewport) && window.visualViewport.scale > ZOOMED;
   let touchFrom = null;
   window.addEventListener("touchstart", e => {
-    touchFrom = e.touches.length === 1 ? e.touches[0].clientY : null;
+    const alone = e.touches.length === 1 && !panelOpen() && !zoomedIn();
+    touchFrom = alone ? { x: e.touches[0].clientX, y: e.touches[0].clientY, onLink: Boolean(e.target.closest && e.target.closest("a, button")) } : null;
   }, { passive: true });
   window.addEventListener("touchmove", e => {
-    if (touchFrom === null || open || held || still.matches || !e.cancelable) return;
-    if (window.scrollY > START_PX) return;
-    if (touchFrom - e.touches[0].clientY < SWIPE_PX) return;
+    if (touchFrom === null || open || held || !e.cancelable) return;
+    if (e.touches.length !== 1 || window.scrollY > START_PX) return;
+    const up = touchFrom.y - e.touches[0].clientY;
+    if (up <= 0 || up < Math.abs(e.touches[0].clientX - touchFrom.x)) return;
+    // a slightly shaky tap on a link is still a tap
+    if (up < SWIPE_PX && touchFrom.onLink) return;
     e.preventDefault();
+    if (up < SWIPE_PX) return;
     touchFrom = null;
     lastInput = performance.now();
     open = true;
     play();
     hold(window.innerHeight * REST_SCREENS);
   }, { passive: false });
+
+  // ---- straight to the ring, for the keyboard and screen readers ----
+
+  // Until the opening has played the gallery can't be reached with Tab, so
+  // this button, seen only when it has the focus, plays it and goes there.
+  const toRing = document.getElementById("to-ring");
+  let goingToRing = false;
+  function arriveAtRing() {
+    if (!goingToRing || gallery.inert) return;
+    goingToRing = false;
+    const first = gallery.querySelector(".ring-want button, .ring-btn");
+    if (first) first.focus({ preventScroll: true });
+  }
+  toRing.addEventListener("click", () => {
+    goingToRing = true;
+    jumpTo(window.innerHeight * REST_SCREENS);
+    arriveAtRing();
+  });
 
   still.addEventListener("change", () => { release(); play(); });
   paintAt(shown);

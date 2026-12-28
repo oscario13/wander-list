@@ -85,8 +85,9 @@ the museum's page that day (`roomUnlisted` in js/collection.js) and says so.
 
 Plain HTML, CSS and JavaScript, no libraries. The 3D is CSS 3D transforms:
 there are no 3D models of these pieces, so the museum's own photographs
-hang in the ring. Reduced motion is respected (the ring holds still until
-dragged).
+hang in the ring. With reduced motion the opening is a plain fade instead
+of rolling and zooming, and the ring still turns slowly, with its pause button.
+Older phones (iOS before 15.4) get js/compat.js and css/compat.css.
 
 Going between the two pages is a quick fade (css/page-turn.css,
 js/page-turn.js). It's the browser's own page transition; older browsers
@@ -96,7 +97,7 @@ The small movements are in js/glide.js and css/glide.css: a picked piece
 flies into the tray, the picture you tapped grows into the "About" panel,
 panels fade out when closed, the route slides and its bar fills when you
 tick or remove a stop, and the front page comes up as you reach it.
-Nothing waits for a movement to finish, and with reduced motion none runs.
+Nothing waits for a movement to finish, and with reduced motion none of these run.
 
 ## Running it
 

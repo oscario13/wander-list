@@ -143,7 +143,8 @@
       .replace(/\bblue[\s-]+and[\s-]+white\b/g, " 青花 ");   // the porcelain, by its own name, not "blue" and "white"
 
     // a room by its number: "305", "Room 305", 305陳列室
-    rest = rest.replace(/(?:\brooms?\s*)?(?<!\d)(\d{3})(?!\d)\s*(?:陳列室|室)?/g, (said, room) => {
+    // (the whole run of digits, so 1305 isn't room 305; no lookbehind, which Safari before 16.4 can't read)
+    rest = rest.replace(/(?:\brooms?\s*)?(\d+)\s*(?:陳列室|室)?/g, (said, room) => {
       if (!ROOMS.has(room)) return said;
       terms.push({ word: room, tags: [], room });
       return " ";
