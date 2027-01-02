@@ -1,0 +1,172 @@
+/*
+  A closer look (js/zoom.js): the "Zoom in" tag on the photos, and the
+  full-screen view it opens.
+*/
+
+/* the button stays inside its photo: never over a panel's × or strip */
+.sheet-frame, .spot-photo, .work-frame { isolation: isolate; }
+/* the whole photo is the button; the tag in its corner says so */
+.zoom-btn {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  cursor: zoom-in;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.zoom-tag {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px 0 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  font: 500 15px/1 var(--sans);
+  transition: background 200ms;
+}
+.zoom-tag svg { width: 22px; height: 22px; }
+.zoom-tag span { margin-left: 8px; }
+.zoom-btn.small .zoom-tag { right: 8px; bottom: 8px; justify-content: center; width: 36px; height: 36px; padding: 0; }
+.zoom-btn.small .zoom-tag svg { width: 20px; height: 20px; }
+.zoom-btn:hover .zoom-tag { background: var(--gold); }
+.zoom-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+.photo-none ~ .zoom-btn { display: none; }   /* nothing to zoom in on */
+
+/* ---- the view ---- */
+.zoom {
+  width: 100vw;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--paper);
+  background: #080706;
+  border: 0;
+}
+.zoom[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  animation: fade 200ms ease-out;
+}
+body.zoom-open { overflow: hidden; }
+.zoom button:focus-visible, .zoom a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.zoom-name:focus { outline: none; }
+
+.zoom-stage {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.zoom-stage.in { cursor: move; cursor: grab; }
+.zoom-stage.in:active { cursor: grabbing; }
+.zoom-photo { position: absolute; top: 50%; left: 50%; max-width: none; opacity: 0; -webkit-user-drag: none; }
+.zoom-photo.ready { opacity: 1; }
+.zoom-photo.smooth { transition: transform 280ms var(--ease); }
+.zoom-none { position: absolute; top: 0; left: 0; z-index: 1; }
+.zoom-hint {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 9px 18px;
+  color: var(--paper);
+  background: rgba(14, 12, 10, 0.82);
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+  transition: opacity 250ms;
+  pointer-events: none;
+}
+.zoom.tried .zoom-hint { opacity: 0; }
+
+/* the next piece on one side, closer and further on the other */
+.zoom-bar { grid-column: 1; grid-row: 2; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-top: 1px solid rgba(201, 164, 92, 0.2); }
+.zoom-turns, .zoom-steps { display: flex; align-items: center; }
+.zoom-at { min-width: 76px; color: var(--paper-2); font-size: 14px; text-align: center; }
+.zoom-turn, .zoom-step {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  color: var(--paper);
+  background: none;
+  border: 1px solid rgba(243, 237, 226, 0.35);
+  border-radius: 50%;
+  font: 400 18px/1 var(--sans);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.zoom-step { color: var(--ink); background: var(--paper); border-color: var(--paper); font-size: 26px; }
+.zoom-step + .zoom-step { margin-left: 10px; }
+.zoom-step:disabled { opacity: 0.35; cursor: default; }
+.zoom-turn:hover { color: var(--gold); border-color: var(--gold); }
+
+.zoom-side { grid-column: 2; grid-row: 1 / span 2; overflow: auto; padding: 84px 32px 32px; background: var(--ink-2); border-left: 1px solid rgba(201, 164, 92, 0.2); }
+.zoom-name { margin: 0; font: 400 30px/1.15 var(--display); text-wrap: balance; }
+.zoom-sub { margin: 8px 0 26px; color: var(--paper-2); font-size: 16px; letter-spacing: 0.08em; }
+.zoom-look { margin: 8px 0 24px; font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+.zoom-about {
+  display: block;
+  min-height: 44px;
+  margin: 0 0 14px;
+  padding: 0 22px;
+  color: var(--gold);
+  background: none;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font: 500 15px/1.2 var(--sans);
+  cursor: pointer;
+}
+.zoom-about:hover { background: rgba(201, 164, 92, 0.14); }
+.zoom-words .sheet-page { display: inline-block; padding: 8px 0; }
+.zoom-words .sheet-credit { margin: 14px 0 0; padding: 0; }
+
+/* ---- phones: the photo on top, what to look for under it ---- */
+@media (max-width: 720px) {
+  .zoom[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
+  .zoom-side { grid-column: 1; grid-row: 3; max-height: 38vh; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); border-left: 0; overscroll-behavior: contain; }
+  .zoom-bar { padding: 8px 20px; }
+  .zoom-name { font-size: 21px; }
+  .zoom-sub { margin: 2px 0 10px; font-size: 14px; }
+  .zoom-look { margin: 4px 0 14px; font-size: 16px; line-height: 1.5; }
+  .zoom-about { margin-bottom: 6px; }
+  .zoom-close { top: max(14px, env(safe-area-inset-top)); right: 14px; }
+}
+/* held sideways: the words stay beside it, in less room */
+@media (min-width: 721px) and (max-height: 520px) {
+  .zoom[open] { grid-template-columns: minmax(0, 1fr) 280px; }
+  .zoom-side { padding: 64px 20px 20px; }
+  .zoom-name { font-size: 22px; }
+  .zoom-sub { margin-bottom: 12px; }
+  .zoom-look { font-size: 15px; }
+  .zoom-bar { padding: 6px 20px; }
+}
+:root[lang^="zh"] .zoom-sub { font-family: var(--sans); letter-spacing: 0.01em; }
+:root[lang^="zh"] .zoom-look { line-height: 1.8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom[open] { animation: none; }
+  .zoom-photo.smooth, .zoom-hint { transition: none; }
+}

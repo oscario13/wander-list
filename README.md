@@ -70,13 +70,17 @@ third: the museum's real floor plan, with the four exhibitions marked.
    lists each floor's. On phones the tab is a small gallery icon, in Search's
    place (the must-sees page has the search).
 
-**English and 中文.** The whole site is in both. The switch in the top bar
-changes it and remembers; a browser set to Chinese opens in Chinese by
-itself; and `?lang=zh` (or `?lang=en`) on the address opens it in that
-language for someone else. Words in the pages are written in pairs
-(`data-l="en"` / `data-l="zh"`), words made by the scripts go through
-`WanderLang.t(english, chinese)` (js/lang.js), and the Chinese type is in
-css/zh.css.
+**English, 中文, 日本語 and 한국어.** The whole site is in all four. The globe
+in the top bar changes it and remembers; a browser set to one of them opens
+in it by itself; and `?lang=zh` (or `en`, `ja`, `ko`) on the address opens
+it in that language for someone else. English and Chinese are written side
+by side: in pairs in the pages (`data-l="en"` / `data-l="zh"`) and through
+`WanderLang.t(english, chinese)` in the scripts (js/lang.js). Japanese and
+Korean are looked up by the English in js/i18n/ja.js and ko.js, so when an
+English sentence changes, its two translations need changing too:
+`node tests/i18n.test.js` says which are missing. They were translated with
+AI and haven't been checked by a native speaker yet. The type for each is in
+css/zh.css and css/ja-ko.css.
 
 **Rooms, dates and sizes** were last checked against the museum's pages on
 19 December 2026. Check them again before sharing widely, and change the date in the small
@@ -87,6 +91,9 @@ Plain HTML, CSS and JavaScript, no libraries. The 3D is CSS 3D transforms:
 there are no 3D models of these pieces, so the museum's own photographs
 hang in the ring. With reduced motion the opening is a plain fade instead
 of rolling and zooming, and the ring still turns slowly, with its pause button.
+Every large photo opens a closer look, full screen: tap, pinch or + to zoom
+in, with what to look for beside it (js/zoom.js, css/zoom.css).
+
 Older phones (iOS before 15.4) get js/compat.js and css/compat.css.
 
 Going between the two pages is a quick fade (css/page-turn.css,

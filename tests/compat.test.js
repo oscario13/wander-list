@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, "..");
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; };
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const scripts = fs.readdirSync(path.join(ROOT, "js")).map(f => `js/${f}`);
+const scripts = ["js", "js/i18n"].flatMap(dir => fs.readdirSync(path.join(ROOT, dir)).filter(f => f.endsWith(".js")).map(f => `${dir}/${f}`));
 
 // each of these is a syntax error there, which stops the whole file from running, or a missing method
 const TOO_NEW = {

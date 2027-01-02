@@ -57,8 +57,20 @@
 /* the page you're on */
 .topnav-links a[aria-current="page"] { color: var(--paper); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 8px; }
 
-/* the switch to the other language: 中文, or EN on the Chinese pages */
-.topnav-links .nav-lang { justify-content: center; min-width: var(--tap); padding: 0 8px; color: var(--gold); }
+/* the language menu: a globe, and the language you're reading in */
+.nav-langs { position: relative; }
+.nav-lang { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: var(--tap); height: 44px; padding: 0 10px; color: var(--gold); font-size: 14px; white-space: nowrap; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.nav-lang::-webkit-details-marker { display: none; }
+.nav-lang svg { flex: none; width: 21px; height: 21px; }
+.nav-lang .nav-lang-arrow { width: 12px; height: 12px; transition: transform 200ms; }
+.nav-langs[open] .nav-lang-arrow { transform: rotate(180deg); }
+.nav-lang-short { display: none; }
+.nav-lang:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.nav-lang-list { position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; min-width: 150px; padding: 6px; background: var(--ink-2); border: 1px solid rgba(201, 164, 92, 0.4); border-radius: 10px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); }
+.topnav-links .nav-lang-list a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: var(--paper); font-size: 16px; letter-spacing: 0.02em; border-radius: 6px; }
+.topnav-links .nav-lang-list a:hover { background: rgba(201, 164, 92, 0.14); }
+.topnav-links .nav-lang-list a[aria-current] { color: var(--gold); }
+.topnav-links .nav-lang-list a[aria-current]::after { content: "✓"; margin-left: auto; padding-left: 16px; }
 
 /* the one filled button: your plan (outlined while it's empty) */
 #nav-visit {
@@ -122,7 +134,13 @@ html:has(body.has-tray) { scroll-padding-bottom: calc(var(--tray-h, 72px) + 12px
   /* on a phone, Search is a magnifier so it still fits beside My visit */
   #nav-search { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; }
   .nav-search-text { display: none; }
-  .topnav-links a.nav-lang { padding: 0 4px; }
+  /* the globe, the language in short and the arrow: 🌐 EN ▾ */
+  .nav-lang { gap: 3px; padding: 0 2px; }
+  .nav-lang svg { width: 18px; height: 18px; }
+  .nav-lang .nav-lang-arrow { width: 10px; height: 10px; }
+  .nav-lang-now { display: none; }
+  .nav-lang-list { right: auto; left: 0; }   /* opens under the globe, toward the middle of the screen */
+  .nav-lang-short { display: inline; font-size: 13px; letter-spacing: 0; }
   .nav-search-icon { display: block; width: 22px; height: 22px; }
   /* the Visual guide becomes a little gallery front, and takes Search's place:
      the must-sees page opens with its own search */
@@ -217,13 +235,28 @@ html:has(body.has-tray) { scroll-padding-bottom: calc(var(--tray-h, 72px) + 12px
 .nav-sheet-link[aria-current="page"] .nav-sheet-name { color: var(--gold); }
 .nav-sheet-here { margin-left: 12px; padding: 3px 8px; color: var(--ink); background: var(--gold); border-radius: 999px; font: 500 11px/1 var(--sans); letter-spacing: 0.06em; vertical-align: middle; }
 .nav-sheet-foot { margin-top: auto; padding-top: 24px; }
-.nav-sheet-lang { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; color: var(--gold); border: 1px solid var(--gold); border-radius: 999px; text-decoration: none; }
+.nav-sheet-langs { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--paper-2); font-size: 15px; }
+.nav-sheet-lang {
+  flex: 0 1 200px;
+  min-height: 48px;
+  padding: 0 42px 0 18px;
+  color: var(--gold);
+  background: var(--ink-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23c9a45c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center / 13px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;   /* smaller, and an iPhone zooms the page in */
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.nav-sheet-lang option { color: var(--paper); background: var(--ink-2); }
 .nav-sheet-note { margin: 16px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
-.nav-sheet a:focus-visible, .nav-sheet button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.nav-sheet a:focus-visible, .nav-sheet button:focus-visible, .nav-sheet select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 :root[lang^="zh"] .nav-sheet-name { font-family: var(--display-zh); letter-spacing: 0.06em; }
 :root[lang^="zh"] .nav-sheet-title { letter-spacing: 0.3em; }
 
 @media (prefers-reduced-motion: reduce) {
-  .topnav, .topnav-links a, #nav-visit { transition: none; }
+  .topnav, .topnav-links a, #nav-visit, .nav-lang-arrow { transition: none; }
   .nav-sheet[open] { animation: none; }
 }

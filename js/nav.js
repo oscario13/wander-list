@@ -71,12 +71,27 @@
     a.append(n, w);
     return a;
   }
+  // the language menu: shows the one you're reading in, and closes when you tap anywhere else
+  const langMenu = document.getElementById("nav-langs");
+  if (langMenu && L) {
+    document.getElementById("nav-lang-now").textContent = L.OWN_NAMES[L.code()];
+    document.getElementById("nav-lang-short").textContent = L.SHORT_NAMES[L.code()];
+    langMenu.querySelector("summary").setAttribute("aria-label", `${tr("Language", "語言")}: ${L.OWN_NAMES[L.code()]}`);
+    const now = langMenu.querySelector(`[data-set-lang="${L.code()}"]`);
+    if (now) now.setAttribute("aria-current", "true");
+    document.addEventListener("click", e => { if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false; });
+    langMenu.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || !langMenu.open) return;
+      langMenu.open = false;
+      langMenu.querySelector("summary").focus();
+    });
+  }
   if (links && visitBtn) {
     const home = bar.querySelector(".topnav-home");
     const must = links.querySelector('a[href="discover.html"], a[href="#discover"]');
     const guide = document.getElementById("nav-guide");
     const find = document.getElementById("nav-search");
-    const lang = links.querySelector(`.nav-lang[data-l="${L && L.isZh() ? "zh" : "en"}"]`);
+    const langs = links.querySelectorAll("a[data-set-lang]");
 
     const open = document.createElement("button");
     open.type = "button";
@@ -127,12 +142,26 @@
 
     const foot = document.createElement("div");
     foot.className = "nav-sheet-foot";
-    if (lang) {
-      const other = lang.cloneNode(true);
-      other.className = "nav-sheet-lang";
-      other.textContent = tr("中文版", "English version");
-      other.removeAttribute("aria-label");
-      foot.append(other);
+    // a dropdown, the phone's own: choosing one taps its link in the top bar
+    if (L && langs.length) {
+      const label = document.createElement("label");
+      label.className = "nav-sheet-langs";
+      const word = document.createElement("span");
+      word.textContent = tr("Language", "語言");
+      const pick = document.createElement("select");
+      pick.className = "nav-sheet-lang";
+      pick.id = "nav-sheet-lang";
+      langs.forEach(a => {
+        const option = document.createElement("option");
+        option.value = a.dataset.setLang;
+        option.lang = a.lang;
+        option.textContent = a.textContent;
+        option.selected = option.value === L.code();
+        pick.append(option);
+      });
+      pick.addEventListener("change", () => [...langs].find(a => a.dataset.setLang === pick.value).click());
+      label.append(word, pick);
+      foot.append(label);
     }
     const note = document.createElement("p");
     note.className = "nav-sheet-note";

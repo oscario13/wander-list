@@ -193,7 +193,7 @@
       : extra
         ? `the ${must.length} must-sees and ${extra} more piece${extra === 1 ? "" : "s"} from the four galleries`
         : `the ${must.length} must-sees`;
-    return `${head}${what}, ${time}. Add or remove anything.`;
+    return L.t(`${head}${what}, ${time}. Add or remove anything.`);
   }
 
   // ---- share links: piece ids only ----

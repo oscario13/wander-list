@@ -283,6 +283,47 @@ async function keyboardToRing(v) {
   check("it plays the opening and puts the focus in the ring", await v.look(`WanderIntro.scrollGone && document.getElementById("gallery").contains(document.activeElement)`), await v.look(`document.activeElement.outerHTML.slice(0, 80)`));
 }
 
+// a closer look (js/zoom.js): from a photo on the page and from a piece's story
+async function closerLook(v, size) {
+  const say = t => `${size}: ${t}`;
+  const k = () => v.look("WanderZoom.view().k");
+  const isOpen = () => v.look(`document.getElementById("zoom").open`);
+  const centre = s => v.look(`(() => { const r = document.querySelector("${s}").getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  await v.look(`document.querySelectorAll(".hall")[1].click()`); await v.wait(1500);
+  await v.click(".spot .spot-photo .zoom-btn"); await v.wait(600);
+  check(say("a tap on the big photo opens the closer look"), await isOpen() && await v.look(`document.querySelector(".zoom-photo").classList.contains("ready") && document.querySelector(".zoom-look").textContent.length > 10`));
+  check(say("it starts with the whole photo, and every control is on the screen"), await k() === 1 && await v.look(`[...document.querySelectorAll(".zoom-close, .zoom-step, .zoom-turn, .zoom-about")].every(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.top < innerHeight; }) && document.querySelector(".zoom").scrollWidth <= innerWidth`));
+  const mid = await centre(".zoom-stage");
+  await v.at(mid.x + 40, mid.y); await v.wait(200);
+  check(say("a tap zooms in"), await k() > 2, await k());
+  await v.at(mid.x, mid.y); await v.wait(200);
+  check(say("another tap shows it all again"), await k() === 1, await k());
+  await v.click(".zoom-step:last-child"); await v.click(".zoom-step:last-child");
+  check(say("+ zooms in"), await k() > 2, await k());
+  const first = await v.look(`document.querySelector(".zoom-name").textContent`);
+  await v.click(".zoom-turn.prev"); await v.wait(300);   // the next one's photo comes from the museum, which turns automated browsers away
+  const second = await v.look(`({ name: document.querySelector(".zoom-name").textContent, at: document.querySelector(".zoom-at").textContent })`);
+  check(say("← goes to the piece before, whole again"), second.name !== first && await k() === 1, second);
+  await v.click(".zoom-about"); await v.wait(1200);
+  const sheet = () => v.look(`({ open: document.getElementById("piece-sheet").open, name: document.querySelector(".sheet-name") && document.querySelector(".sheet-name").textContent, hash: location.hash })`);
+  const story = await sheet();
+  check(say("Read its story opens that piece's story"), !(await isOpen()) && story.open && story.name === second.name && story.hash.length > 7, story);
+  check(say("the story's × is clear of the photo's button"), await v.look(`(() => { const r = document.querySelector(".sheet .sheet-close").getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(e.closest(".sheet-close")); })()`));
+  await v.click(".sheet .zoom-btn"); await v.wait(500);
+  await v.key("ArrowRight"); await v.wait(200);
+  const third = await v.look(`document.querySelector(".zoom-name").textContent`);
+  await v.look("history.back()"); await v.wait(900);
+  const back = await sheet();
+  check(say("the phone's Back closes only the closer look, and the story follows where you went"), !(await isOpen()) && back.open && back.name === third && third !== second.name, { back, third });
+  await v.look("history.back()"); await v.wait(900);
+  check(say("Back again closes the story and stays on the page"), !(await sheet()).open && await v.look(`location.pathname.endsWith("discover.html") && !document.body.classList.contains("zoom-open")`));
+  await v.look(`(() => { const q = document.getElementById("discover-q"); q.value = "jade"; q.dispatchEvent(new Event("input", { bubbles: true })); })()`); await v.wait(1200);
+  await v.click(".work .zoom-btn"); await v.wait(500);
+  check(say("search results open it too"), await isOpen());
+  await v.key("Escape"); await v.wait(900);
+  check(say("Escape closes it and the focus goes back to the photo"), !(await isOpen()) && await v.look(`document.activeElement.classList.contains("zoom-btn")`));
+}
+
 // a phone from before <dialog>: js/compat.js stands in for it
 async function olderPhone(v) {
   await v.c.send("Page.addScriptToEvaluateOnNewDocument", { source: `["showModal", "show", "close", "open"].forEach(k => delete HTMLDialogElement.prototype[k]);` });
@@ -300,18 +341,48 @@ async function olderPhone(v) {
   check("older phone: My visit opens with the pick in it", await isOpen("#visit-route") && await v.look(`document.querySelectorAll("#visit-route .route-stop, #visit-route li").length > 0`));
 }
 
+// the dropdown in the phone's menu, and the one in its top bar, at the narrowest and the usual size
+async function languageDropdown(v) {
+  for (const [code, short] of [["ja", "日"], ["ko", "한"], ["zh", "中"], ["en", "EN"]]) {
+    await v.click("#nav-menu"); await v.wait(500);
+    await v.look(`(() => { const s = document.getElementById("nav-sheet-lang"); s.value = ${JSON.stringify(code)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`); await v.wait(1500);
+    check(`phone menu: the Language dropdown changes it to ${code}`, await v.look("WanderLang.code()") === code && await v.look(`document.getElementById("nav-sheet-lang").value`) === code);
+    check(`phone bar in ${code}: globe, ${short} and an arrow, on one line that fits`, await v.look(`(() => {
+      const bar = document.getElementById("topnav"), parts = [...document.querySelectorAll(".topnav-home, .nav-lang, #nav-visit, #nav-menu")].map(e => e.getBoundingClientRect()).filter(r => r.width);
+      return document.getElementById("nav-lang-short").textContent === ${JSON.stringify(short)} && document.querySelector(".nav-lang-arrow").getBoundingClientRect().width > 0
+        && parts.every((r, i) => r.right <= innerWidth && (!i || r.left >= parts[i - 1].right - 1)) && document.documentElement.scrollWidth <= innerWidth && bar.scrollWidth <= innerWidth;
+    })()`));
+  }
+  await v.click(".nav-lang"); await v.wait(300);
+  check("phone bar: the list opens inside the screen", await v.look(`(() => { const r = document.querySelector(".nav-lang-list").getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth; })()`));
+}
+
 // the switch in the top bar, both ways, and a browser set to Chinese
 async function switching(v) {
   const lang = () => v.look("document.documentElement.lang");
   check("a browser in English opens in English", await lang() === "en");
   await v.look(`WanderVisit.add("jade-duck")`);
   await v.look(`localStorage.setItem("wander-list-2-lang", "en")`);
-  await v.click(`.nav-lang[data-set-lang="zh"]`); await v.wait(1200);
+  await v.click(".nav-lang"); await v.wait(200);
+  check("the globe opens all four languages by name", await v.look(`[...document.querySelectorAll(".nav-lang-list a")].filter(a => a.getBoundingClientRect().height >= 44).map(a => a.textContent).join()`) === "English,中文,日本語,한국어");
+  await v.click(`.nav-lang-list [data-set-lang="zh"]`); await v.wait(1200);
   check("中文 in the top bar turns the page Chinese and keeps your picks", await lang() === "zh-Hant" && await v.look("WanderVisit.list().length === 1"));
   check("the story panel follows the site", await v.look(`localStorage.getItem("wander-list-2-lang") === null`));
   await v.turnTo("discover.html", 1200);
   check("it's still Chinese on the other page", await lang() === "zh-Hant");
-  await v.click(`.nav-lang[data-set-lang="en"]`); await v.wait(1200);
+  for (const [code, name, visit] of [["ja", "毛公鼎", "見学プラン"], ["ko", "모공정", "내 관람"]]) {
+    await v.click(".nav-lang"); await v.wait(200);
+    await v.click(`.nav-lang-list [data-set-lang="${code}"]`); await v.wait(1400);
+    check(`${code}: the page, its title and your plan are in it, picks kept`, await lang() === code && await v.look(`document.getElementById("nav-visit").textContent.includes(${JSON.stringify(visit)}) && !/[a-z]{4}/.test(document.title.replace("Wander List", "")) && WanderVisit.list().length === 1`), await v.look("document.title"));
+    await v.look(`(() => { const q = document.getElementById("discover-q"); q.value = ${JSON.stringify(name)}; q.form.requestSubmit(); })()`); await v.wait(500);
+    check(`${code}: a piece's own name finds it`, await v.look(`document.querySelector(".discover-wall .work-name").textContent`) === name);
+    await v.look(`document.querySelector(".discover-wall .work-about").click()`); await v.wait(900);
+    check(`${code}: its story opens in it, with English and Chinese beside`, await v.look(`document.querySelector(".sheet-story").lang === ${JSON.stringify(code)} && document.querySelectorAll(".sheet-lang-btn").length === 3`));
+    await v.look(`document.getElementById("piece-sheet").close()`); await v.wait(900);
+    check(`${code}: nothing on the page is missing its translation`, (await v.look(`WanderLang.missing.size`)) === 0, await v.look(`[...WanderLang.missing].join(" | ").slice(0, 200)`));
+  }
+  await v.click(".nav-lang"); await v.wait(200);
+  await v.click(`.nav-lang-list [data-set-lang="en"]`); await v.wait(1200);
   check("EN turns it back", await lang() === "en" && await v.look(`document.title.includes("Wander List")`));
   await v.look("localStorage.clear()");
   await v.c.send("Emulation.setUserAgentOverride", { userAgent: await v.look("navigator.userAgent"), acceptLanguage: "zh-TW,zh,en" });
@@ -476,6 +547,7 @@ async function switching(v) {
       check("every button's spoken name has its visible words", !odd.length, odd);
     });
 
+    for (const device of [PHONE, SMALL]) await page(base, "index.html", device, languageDropdown);
     for (const device of [LAPTOP, PHONE, SMALL]) await page(base, "index.html?lang=zh", device, v => inChinese(v, `${device.width}px`));
     await page(base, "index.html", LAPTOP, switching);
     for (const device of [LAPTOP, PHONE]) await page(base, "discover.html", device, v => movements(v, `${device.width}px`));
@@ -486,6 +558,7 @@ async function switching(v) {
     await page(base, "index.html", PHONE, swipeInPanel);
     await page(base, "index.html", LAPTOP, keyboardToRing);
     await page(base, "index.html", PHONE, keyboardToRing, [{ name: "prefers-reduced-motion", value: "reduce" }]);
+    for (const device of [LAPTOP, PHONE]) await page(base, "discover.html", device, v => closerLook(v, `${device.width}px`));
     await page(base, "index.html", PHONE, olderPhone);
     await page(base, "index.html", LAPTOP, pageTurn);
     await page(base, "index.html", LAPTOP, visualGuide);

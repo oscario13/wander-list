@@ -154,7 +154,8 @@
     both.lang = "zh-Hant";
     const fig = el("figure", "spot-piece");
     const frame = el("div", "spot-photo");
-    frame.append(...Photo.framed(p, L.t(`${p.name} (${p.zh})`, p.zh), true));
+    frame.append(...Photo.framed(p, (L.code() === "en" ? `${p.name} (${p.zh})` : L.t(p.name, p.zh)), true));
+    if (root.WanderZoom) frame.append(root.WanderZoom.button(p));
 
     const cap = el("figcaption", "spot-label");
     const num = el("p", "spot-n");
@@ -163,7 +164,8 @@
       num,
       el("h3", "spot-name", L.names(p).main),
       subEl("p", "spot-zh", p),
-      ...(L.isZh() ? [el("p", "spot-line", lineZh)] : [el("p", "spot-line", story.intro || p.line), both]),
+      el("p", "spot-line", L.t(story.intro || p.line, lineZh)),
+      ...(L.code() === "en" ? [both] : []),
       el("p", "spot-where", `${L.where(p.floor, p.room)} · ${L.t(p.date, p.dateZh)}`),
       wantButton(p, "want-big"),
       aboutButton(p, "spot-about", L.t("About this piece", "看介紹"))

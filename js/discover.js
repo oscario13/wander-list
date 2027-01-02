@@ -115,6 +115,26 @@
     .flatMap(([tag, list]) => list.split(" ").map(w => [w, tag]))
     .concat(ERAS.flatMap(([era, , , words]) => words.split(" ").map(w => [w, eraTag(era)])))
     .sort((a, b) => b[0].length - a[0].length);
+  /*
+    Japanese and Korean words for each tag come with the page's language
+    (js/i18n/), and are found before the Chinese ones. A word of one
+    character counts only on its own: 용 (dragon), not the 용 inside 내용.
+  */
+  const Lang = root.WanderLang || null;
+  const OWN_SCRIPT = /[\u3040-\u30ff\uac00-\ud7af]/;
+  const PARTICLE = "(?:을|를|이|가|은|는|의|과|와|도|の|を|が|は|と|に)?";
+  let ownFor = null, ownKeys = [];
+  function ownWords() {
+    const code = Lang ? Lang.code() : "en";
+    if (ownFor === code) return ownKeys;
+    ownFor = code;
+    ownKeys = Object.entries(Lang ? Lang.words() : {})
+      .flatMap(([tag, list]) => list.split(" ").filter(Boolean).map(w => [w.toLowerCase(), tag]))
+      .sort((a, b) => b[0].length - a[0].length)
+      .map(([w, tag]) => [w, tag, w.length > 1 ? null : new RegExp(`(^|[\\s、,\u3040-\u309f])${w}(?:${PARTICLE}(?=$|[\\s、,])|(?=[\u3040-\u309f]))`)]);
+    return ownKeys;
+  }
+  const ownText = text => (Lang && Lang.own ? Lang.own(text) : "");
   const ZH_ONE = new Map(ZH_KEYS.filter(([w]) => w.length === 1));
   // Chinese words that carry no meaning here (我想看有龍的 → 龍)
   const ZH_STOP = /我們|我|想|看|找|給|有|的|和|與|跟|什麼|東西|文物/g;
@@ -144,11 +164,27 @@
 
     // a room by its number: "305", "Room 305", 305陳列室
     // (the whole run of digits, so 1305 isn't room 305; no lookbehind, which Safari before 16.4 can't read)
-    rest = rest.replace(/(?:\brooms?\s*)?(\d+)\s*(?:陳列室|室)?/g, (said, room) => {
+    rest = rest.replace(/(?:\brooms?\s*)?(\d+)\s*(?:陳列室|展示室|室|전시실|호실|호)?/g, (said, room) => {
       if (!ROOMS.has(room)) return said;
       terms.push({ word: room, tags: [], room });
       return " ";
     });
+
+    // a piece's whole name in the page's language, then that language's own words
+    if (Lang && ownWords().length) {
+      const named = COLLECTION.filter(p => rest.trim().length > 1 && ownText(p.name).toLowerCase().includes(rest.trim()));
+      if (named.length) return [...terms, { word: rest.trim(), tags: [], own: true }];
+      for (const [w, tag, alone] of ownWords()) {
+        if (alone ? !alone.test(rest) : !rest.includes(w)) continue;
+        terms.push({ word: w, tags: [tag] });
+        rest = alone ? rest.replace(alone, " ") : rest.split(w).join(" ");
+      }
+      // what's left counts if a piece says it; the rest is grammar (見たい, 보고 싶어요)
+      const left = rest.split(/[\s、。,.?!？！]+/).filter(w => OWN_SCRIPT.test(w));
+      const said = left.filter(w => w.length > 1 && COLLECTION.some(p => `${ownText(p.name)} ${ownText(p.line)}`.toLowerCase().includes(w)));
+      (said.length || terms.length ? said : left).forEach(w => terms.push({ word: w, tags: [], own: true }));
+      left.forEach(w => { rest = rest.split(w).join(" "); });
+    }
 
     // Chinese first: take out each known word of two characters or more, longest first
     for (const [w, tag] of ZH_KEYS) {
@@ -244,6 +280,7 @@
     if (term.tags.length && term.tags.every(t => has(p, t))) {
       score += term.tags.reduce((sum, t) => sum + (tagsOf(p).includes(t) ? SCORE.TAG : SCORE.UNDER), 0);
     }
+    if (term.own) return ownText(p.name).toLowerCase().includes(term.word) ? SCORE.NAME + SCORE.TAG : ownText(p.line).toLowerCase().includes(term.word) ? SCORE.TEXT : 0;
     const name = `${p.name} ${p.label || ""} ${p.zh}`.toLowerCase();
     if (says(name, term.word)) score += SCORE.NAME;
     // a word still being typed: "zon" for Zong Zhou
@@ -347,7 +384,8 @@
     fig.dataset.piece = p.id;
     fig.style.setProperty("--i", String(i));
     const frame = el("div", "work-frame");
-    frame.append(...root.WanderPhoto.framed(p, L.t(`${p.name} (${p.zh})`, p.zh)));
+    frame.append(...root.WanderPhoto.framed(p, L.code() === "en" ? `${p.name} (${p.zh})` : L.t(p.name, p.zh)));
+    if (root.WanderZoom) frame.append(root.WanderZoom.button(p, true));
 
     const label = el("figcaption", "work-label");
     const where = el("p", "work-where", L.where(p.floor, p.room));

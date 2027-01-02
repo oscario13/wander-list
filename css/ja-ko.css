@@ -1,0 +1,33 @@
+/*
+  The Japanese and Korean pages (js/lang.js sets <html lang="ja"> or "ko">).
+  They're the English pages with the words changed, in type made for them:
+  a Mincho or Myeongjo where English has Didot, more air between the lines,
+  and no tracking made for Latin capitals. The Chinese the English pages
+  carry beside their headings is left out.
+*/
+.filling body { visibility: hidden; }   /* for a moment, until the words are in */
+:root[lang="ja"] { --display: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Noto Serif CJK JP", "MS PMincho", serif; --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif; }
+:root[lang="ko"] { --display: "Nanum Myeongjo", AppleMyungjo, "Noto Serif KR", "Noto Serif CJK KR", Batang, serif; --sans: "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; }
+/* the second line in Chinese, and the small Chinese captions, belong to the English pages */
+:root:is([lang="ja"], [lang="ko"]) :is(.intro-line.zh, .famous-two-zh, .discover-indie > [lang="zh-Hant"]) { display: none; }
+:root[lang="ja"] [data-l="en"][lang="zh-Hant"], :root[lang="ko"] [data-l="en"][lang="zh-Hant"] { display: none !important; }
+:root:is([lang="ja"], [lang="ko"]) body { line-height: 1.75; }
+:root[lang="ja"] body { line-break: strict; }
+:root[lang="ja"] :is(h1, h2, h3, p) { word-break: auto-phrase; }   /* lines break between phrases, where the browser can (Chrome) */
+:root[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }   /* Korean breaks between words, not inside them */
+:root:is([lang="ja"], [lang="ko"]) :is(.headline-en, .about-title, .discover-title, .must-title, .spot-name, .sheet-name, .zoom-name, .work-name, .hall-name) { letter-spacing: 0.02em; line-height: 1.35; }
+:root:is([lang="ja"], [lang="ko"]) .headline-en { font-size: clamp(28px, min(4.8vw, 6vh), 66px); line-height: 1.25; }
+:root:is([lang="ja"], [lang="ko"]) :is(.about-title, .discover-title) { font-size: clamp(29px, 4vw, 52px); }
+:root:is([lang="ja"], [lang="ko"]) :is(.about-why, .step > p, .discover-sub, .spot-line, .work-line, .famous-two p, .zoom-look) { line-height: 1.8; }
+:root:is([lang="ja"], [lang="ko"]) :is(.caption em, .map-note, .spot-n) { font-style: normal; }
+/* the name under it, in English on the Japanese pages */
+:root[lang="ja"] :is(.spot-zh, .work-zh, .hall-zh, .must-title-zh, .sheet-zh, .stop-zh, .pick-zh, .zoom-sub, .caption span) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0.01em; line-height: 1.4; }
+:root[lang="ja"] :is(.spot-zh, .sheet-zh, .work-zh, .hall-zh, .must-title-zh) { font-size: 14px; }
+:root:is([lang="ja"], [lang="ko"]) .topnav-name { font-family: "Didot", "Bodoni 72", "Bodoni MT", Georgia, serif; }   /* the site's name stays in Latin letters */
+/* phones: 見学プラン is long, so the menu is its three lines alone, as on the smallest phones */
+#nav-menu, #nav-visit { white-space: nowrap; }
+@media (max-width: 420px) {
+  :root[lang="ja"] #nav-visit { letter-spacing: 0; padding-left: 12px; }
+  :root[lang="ja"] .nav-menu-text { display: none; }
+  :root[lang="ja"] #nav-menu { justify-content: center; width: var(--tap); padding: 0; }
+}

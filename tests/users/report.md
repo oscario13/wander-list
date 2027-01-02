@@ -1,6 +1,6 @@
 # What the test visitors said
 
-Run 2026-12-28 10:15. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
+Run 2027-01-01 17:29. These are scripted visitors in headless Chrome, not real people: they catch what can be checked
 (a button you can't reach, a step that takes too long, a search that comes back empty), not taste.
 
 | Visitor | Device | Got there? | Awkward bits |
@@ -50,8 +50,8 @@ Run 2026-12-28 10:15. These are scripted visitors in headless Chrome, not real p
 - ✅ My first Tab went to “遊Wander List漫遊清單” and I could see where I was.
 - ✅ “Search” in the top bar took me straight into the search box.
 - ✅ “jade” found 9 pieces.
-- ✅ I reached a “Want to see” in 9 Tabs and Space added it.
-- ✅ “See my route” was 21 Tabs away.
+- ✅ I reached a “Want to see” in 10 Tabs and Space added it.
+- ✅ “See my route” was 27 Tabs away.
 - ✅ Escape closed it and put me back where I was.
 
 ## Ken: Look around without anything rushing, and stop what moves.

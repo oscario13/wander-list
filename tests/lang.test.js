@@ -24,7 +24,9 @@ test("the link decides first, then your last choice, then the browser", () => {
 test("anything unexpected falls back to English", () => {
   assert.equal(L.choose("?lang=fr", "nonsense", []), "en");
   assert.equal(L.choose("", null, undefined), "en");
-  assert.equal(L.choose("?lang=<script>", null, ["ja"]), "en");
+  assert.equal(L.choose("?lang=<script>", null, ["fr"]), "en");
+  assert.equal(L.choose("", null, ["ja-JP", "en"]), "ja");
+  assert.equal(L.choose("?lang=ko", "zh", ["en"]), "ko");
 });
 
 test("the link's language comes off the address, and the rest stays", () => {

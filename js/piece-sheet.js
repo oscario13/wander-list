@@ -31,9 +31,9 @@
   function text(id, lang) {
     const s = STORIES[id];
     if (!s) return null;
-    return lang === "zh"
-      ? { intro: s.introZh, more: s.moreZh, look: s.lookZh, url: s.urlZh }
-      : { intro: s.intro, more: s.more, look: s.look, url: s.url };
+    if (lang === "zh") return { intro: s.introZh, more: s.moreZh, look: s.lookZh, url: s.urlZh };
+    const own = en => (lang === "en" || !root.WanderLang ? en : root.WanderLang.in(lang, en));
+    return { intro: own(s.intro), more: own(s.more), look: own(s.look), url: s.url };
   }
 
   const { DETAILS, PHONE, sizeWords, closeUp } = root.WanderDetails || (typeof require === "function" ? require("./details.js") : {});
@@ -58,8 +58,12 @@
     en: { look: "Look for", page: "Source: the museum's page about it", size: "How big is it?", beside: "Drawn to scale beside a phone", record: "Open Data record" },
     zh: { look: "找找看", page: "資料來源：故宮的文物介紹", size: "實際有多大？", beside: "旁邊是一支手機，按比例繪製", record: "Open Data 典藏資料" }
   };
-  let lang = L.t("en", "zh");
-  try { const chosen = localStorage.getItem(LANG_KEY); if (LABELS[chosen]) lang = chosen; } catch (e) { /* private mode: the page's language */ }
+  // the languages the story can be read in here: the page's own, and always English and Chinese
+  const CHOICES = [...new Set([...(["ja", "ko"].includes(L.code()) ? [L.code()] : []), "en", "zh"])];
+  let lang = L.code();
+  const say = (en, zh) => L.in(lang, en, zh);      // in the story's language
+  const label = key => say(LABELS.en[key], LABELS.zh[key]);
+  try { const chosen = localStorage.getItem(LANG_KEY); if (CHOICES.includes(chosen)) lang = chosen; } catch (e) { /* private mode: the page's language */ }
 
   let current = null;     // the id on show
   let opener = null;      // where focus goes back to
@@ -102,10 +106,10 @@
     const box = el("div", "sheet-lang");
     box.setAttribute("role", "group");
     box.setAttribute("aria-label", L.t("Language for the story", "故事的語言"));
-    [["en", "English"], ["zh", "中文"]].forEach(([code, label]) => {
-      const b = el("button", "sheet-lang-btn", label);
+    CHOICES.forEach(code => {
+      const b = el("button", "sheet-lang-btn", L.OWN_NAMES[code]);
       b.type = "button";
-      b.lang = code === "zh" ? "zh-Hant" : "en";
+      b.lang = L.tag(code);
       b.setAttribute("aria-pressed", String(code === lang));
       b.addEventListener("click", () => {
         if (code === lang) return;
@@ -120,12 +124,11 @@
 
   function story(p) {
     const t = text(p.id, lang);
-    const words = LABELS[lang];
     const box = el("div", "sheet-story");
-    box.lang = lang === "zh" ? "zh-Hant" : "en";
-    if (!t) { box.append(el("p", "sheet-intro", lang === "zh" ? p.lineZh : p.line)); return box; }
+    box.lang = L.tag(lang);
+    if (!t) { box.append(el("p", "sheet-intro", say(p.line, p.lineZh))); return box; }
     const look = el("div", "sheet-look");
-    look.append(el("h3", "sheet-look-head", words.look), el("p", null, t.look));
+    look.append(el("h3", "sheet-look-head", label("look")), el("p", null, t.look));
     box.append(el("p", "sheet-intro", t.intro), el("p", "sheet-more", t.more), look);
     return box;
   }
@@ -141,8 +144,8 @@
     const a = el("a", "sheet-page", words);
     const arrow = el("span", null, "↗");
     arrow.setAttribute("aria-hidden", "true");
-    a.append(arrow, el("span", "sr-only", lang === "zh" ? "（在新分頁開啟）" : "(opens in a new tab)"));
-    a.lang = lang === "zh" ? "zh-Hant" : "en";
+    a.append(arrow, el("span", "sr-only", say("(opens in a new tab)", "（在新分頁開啟）")));
+    a.lang = L.tag(lang);
     a.href = href;
     a.target = "_blank";
     a.rel = "noopener";
@@ -153,14 +156,13 @@
   function links(p) {
     const box = el("div", "sheet-links");
     const d = DETAILS[p.id];
-    const zh = lang === "zh";
-    const photos = !d.photos ? LABELS[lang].record
-      : d.photos === 1 ? (zh ? "放大細看：故宮的高解析圖片" : "Zoom in on the museum's own photo")
-      : (zh ? `放大細看：故宮的${d.photos}張高解析圖片` : `Zoom in on the museum's ${d.photos} photos of it`);
+    const photos = !d.photos ? label("record")
+      : d.photos === 1 ? say("See the museum's high-resolution photo", "看故宮的高解析圖片")
+      : say(`See the museum's ${d.photos} high-resolution photos`, `看故宮的${d.photos}張高解析圖片`);
     box.append(
       outLink(photos, closeUp(p.id)),
-      outLink(zh ? "出發前，查看故宮目前的展覽" : "Before you go, see what's on at the museum", zh ? WHATS_ON.zh : WHATS_ON.en),
-      outLink(LABELS[lang].page, text(p.id, lang).url)
+      outLink(say("Before you go, see what's on at the museum", "出發前，查看故宮目前的展覽"), lang === "zh" ? WHATS_ON.zh : WHATS_ON.en),
+      outLink(label("page"), text(p.id, lang).url)
     );
     return box;
   }
@@ -176,22 +178,22 @@
       return s;
     };
     const box = el("div", "sheet-size");
-    box.lang = lang === "zh" ? "zh-Hant" : "en";
+    box.lang = L.tag(lang);
     const pic = el("div", "sheet-size-pic");
     pic.setAttribute("aria-hidden", "true");
     pic.append(shape(`size-piece${w ? "" : " tall-only"}${kind === "r" ? " round" : ""}`, h, w), shape("size-phone", PHONE.h, PHONE.w));
     const words = el("div", "sheet-size-words");
-    words.append(el("h3", "sheet-look-head", LABELS[lang].size), el("p", "sheet-size-cm", sizeWords(p.id, lang === "zh")), el("p", "sheet-size-note", LABELS[lang].beside));
+    words.append(el("h3", "sheet-look-head", label("size")), el("p", "sheet-size-cm", say(sizeWords(p.id, false), sizeWords(p.id, true))), el("p", "sheet-size-note", label("beside")));
     box.append(pic, words);
     return box;
   }
 
   // the photo's credit, in the words the museum asks for, with the piece's name there and its number
-  function credit(p) {
+  function credit(p, tag) {
     const { title, no } = DETAILS[p.id];
     const piece = el("span", null, L.t(`${title || p.zh} (${no})`, `${title || p.zh}（${no}）`));
     piece.lang = "zh-Hant";
-    const box = el("figcaption", "sheet-credit");
+    const box = el(tag || "figcaption", "sheet-credit");
     box.append(L.t("Photo: ", "圖片："), piece, L.t(", National Palace Museum, Taipei, CC BY 4.0 @ www.npm.gov.tw", "，國立故宮博物院，臺北，CC BY 4.0 @ www.npm.gov.tw"));
     return box;
   }
@@ -219,7 +221,7 @@
   function meltFrom(oldFrame, frame) {
     const ghost = el("div", "sheet-ghost");
     ghost.setAttribute("aria-hidden", "true");
-    ghost.append(...[...oldFrame.childNodes].filter(n => !n.classList.contains("sheet-ghost")));
+    ghost.append(...[...oldFrame.childNodes].filter(n => !n.matches(".sheet-ghost, .zoom-btn")));
     frame.append(ghost);
     const img = frame.querySelector("img.photo-fit");
     const ready = img && img.decode ? img.decode().catch(() => {}) : Promise.resolve();   // a photo that won't load: show its frame
@@ -252,6 +254,7 @@
     const photo = el("figure", "sheet-photo");
     const frame = el("div", "sheet-frame");
     frame.append(...root.WanderPhoto.framed(p, L.t(p.name, p.zh), true));
+    if (root.WanderZoom) frame.append(root.WanderZoom.button(p));
     photo.append(frame);
     photo.append(credit(p));
 
@@ -261,7 +264,7 @@
     title.tabIndex = -1;
     const where = el("p", "sheet-where");
     where.append(el("strong", null, L.where(p.floor, p.room)), document.createTextNode(` · ${L.t(p.ex, p.exZh)}`));
-    if (!L.isZh()) {
+    if (L.code() === "en" || L.code() === "ko") {
       const ex = el("span", null, ` ${p.exZh}`);
       ex.lang = "zh-Hant";
       where.append(ex);
@@ -269,8 +272,8 @@
     const names = L.names(p);
     const sub = el("p", "sheet-zh", names.sub);
     sub.lang = names.subLang;
-    const date = el("p", "sheet-date", lang === "zh" ? p.dateZh : p.date);
-    date.lang = lang === "zh" ? "zh-Hant" : "en";
+    const date = el("p", "sheet-date", say(p.date, p.dateZh));
+    date.lang = L.tag(lang);
     const want = root.WanderVisit ? root.WanderVisit.wantButton(p, "want-big") : document.createTextNode("");
     const act = el("div", "sheet-act");
     act.append(want, mapLink(p));
@@ -279,7 +282,7 @@
       title,
       sub,
       date,
-      p.label && !L.isZh() ? el("p", "sheet-date", `On the museum's label: ${p.label}`) : "",
+      p.label && !L.isZh() ? el("p", "sheet-date", L.t(`On the museum's label: ${p.label}`)) : "",
       p.roomUnlisted ? el("p", "sheet-check", L.t(
         `The museum's own page doesn't list a room for this piece right now. If you can't find it in Room ${p.room}, ask at the information desk.`,
         `故宮的文物介紹頁目前沒有標示這件的陳列室。如果在${L.room(p.room)}找不到，請詢問服務台。`)) : "",
@@ -294,6 +297,7 @@
 
     [...body.children].forEach((node, i) => node.style.setProperty("--n", String(i)));
     dialog.dataset.turn = turn;
+    dialog.dataset.piece = id;
     dialog.style.setProperty("--dir", String(dir || 1));
     if (turn === "step" && oldFrame && moves()) meltFrom(oldFrame, frame);
     // on a phone, the strip behind × once you've scrolled past the photo, so it never sits on the words
@@ -413,5 +417,5 @@
   // a link straight to one piece
   if (hashId()) open(hashId(), null, true);
 
-  root.WanderPiece = { ...api, open };
+  root.WanderPiece = { ...api, open, credit };
 })(typeof globalThis !== "undefined" ? globalThis : this);
